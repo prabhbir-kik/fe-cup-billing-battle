@@ -318,7 +318,7 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>Every number has a second witness</h3>
         <ul>
-          <li>44 checks run on every run. Four of them cover the human review.</li>
+          <li>45 checks run on every run. Four of them cover the human review.</li>
           <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 numbers for October and for the faulty test package.</li>
           <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
         </ul>
@@ -354,7 +354,7 @@ svg text { font-family: var(--font-body); }
       </div>
 
       <div class="card" id="gate-2">
-        <h3>Gate 2 · Checks on the exports<span class="where">engine · C01–C18 · runs before any finding</span></h3>
+        <h3>Gate 2 · Checks on the exports<span class="where">engine · C01–C18 and C22 · runs before any finding</span></h3>
         <p>These checks ask whether the supplied files are complete and consistent. A failure marks the run Not ready, and every number on the page is labelled provisional.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it catches</th><th>October</th></tr></thead>
@@ -362,6 +362,7 @@ svg text { font-family: var(--font-body); }
             <tr class="grp"><td colspan="4">Completeness</td></tr>
             <tr><td class="id">C01</td><td>Columns as documented</td><td>A file whose columns differ from START_HERE, or a row with extra or missing fields. A changed layout would put data in the wrong column with no error.</td><td class="res"><span class="tag ok">pass</span>15 of 15 files</td></tr>
             <tr><td class="id">C02</td><td>Row counts</td><td>An export with fewer or more rows than START_HERE states, such as a cut-off download.</td><td class="res"><span class="tag ok">pass</span>10 of 10 files</td></tr>
+            <tr><td class="id">C22</td><td>Dates and numbers keep their format</td><td>A date that is not YYYY-MM-DD, or a term value with a $ or a comma. This usually means a file was opened and saved in Excel, which would change every date-based calculation.</td><td class="res"><span class="tag ok">pass</span>all 15 files</td></tr>
             <tr class="grp"><td colspan="4">Customer identity</td></tr>
             <tr><td class="id">C03</td><td>One ID per system</td><td>A customer without its own Stripe or NetSuite ID, so its invoices could land on another customer.</td><td class="res"><span class="tag ok">pass</span>30 customers</td></tr>
             <tr><td class="id">C13</td><td>Invoices map to customers</td><td>A Stripe invoice for an unknown customer, which no test would ever look at.</td><td class="res"><span class="tag ok">pass</span>124 invoices</td></tr>

@@ -108,6 +108,9 @@ for pa, u in sorted(unver.items()):
 with open(out_path, "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["customer", "field", "oracle (Python)", "engine (JS)", "result"]); w.writerows(rows)
 print(f"{len(rows)} numbers compared; {bad} differ")
-for r in rows:
-    if r[-1] != "AGREE": print("  ", r)
+diff = [r for r in rows if r[-1] != "AGREE"]
+for c, field, mine, theirs, _ in diff[:20]:
+    print(f"   {c} · {field} · oracle {mine} vs engine {theirs}")
+if len(diff) > 20:
+    print(f"   … and {len(diff) - 20} more (all differences are in {out_path})")
 sys.exit(1 if bad else 0)

@@ -22,7 +22,7 @@ Claude never produces a number that reaches a finding or a JE. Every number come
    - For an amendment, add one row per term it changes. Copy the sentence from the PDF exactly into `source_quote`.
    - An amendment changes only the terms it names; never copy unchanged terms onto it.
    - Increments in the platform rate are rows of `platform_annual_fee_increment`. They are added to the base row, not substituted for it.
-   - First extract the PDF text into `work/contract_text/` (`work/scripts/pdftext.py`).
+   - First extract the PDF text into `work/contract_text/` with `work/scripts/pdftext.py` (needs pypdf; see README section 4 for the one-time `.venv` setup).
 
 3. **Intake messages (AI-read).**
    - Add a row to `reference/approvals.csv` for each message that approves, requests, voids, holds or gives context. Copy the quote exactly.
@@ -34,7 +34,7 @@ Claude never produces a number that reaches a finding or a JE. Every number come
    - Step 1 stops if any quote is not verbatim in its source, or any value is not in its quote.
    - Step 2 writes `outputs/results.json` and the CSVs.
    - Step 3 stops if the independent recompute differs.
-   - If `ready=False`, report the failing checks and **do not** present the findings as final.
+   - Exit code 3 means the run finished but is NOT READY: report the failing checks it printed and **do not** present the findings as final. Exit code 1 means a gate stopped the run.
 
 5. **Report.**
    - Lead with underbilled and overbilled (kept separate), the October revenue change by account, and the open items with conditional exposure (kept apart).
@@ -43,7 +43,7 @@ Claude never produces a number that reaches a finding or a JE. Every number come
 
 6. **Approval loop (optional: Slack).** Only when the user asks, and only to a channel or DM the user names:
    - Post `outputs/summary.csv` as a short digest, with one threaded reply per error or open finding.
-   - Read replies for "approve F-xx" or "reject F-xx", but only from the approver the user names.
+   - Name each finding by its stable key (`review.key`, e.g. `2026-10|437384|Usage|Error`) and its amounts, not only by F-xx: F numbers can change between runs. Read replies for approve or reject, but only from the approver the user names.
    - Record each decision in `reference/decisions.csv` (the format the app's Controller decision fields write), with the replying approver's own initials. The engine then decides whether the approval counts.
    - Never post without the user's explicit go-ahead. Never treat a reply from anyone other than the named approver as approval.
 

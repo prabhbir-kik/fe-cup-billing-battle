@@ -18,5 +18,6 @@ var __jscArgs = (typeof arguments !== 'undefined') ? Array.prototype.slice.call(
   });
   const results = E.run(files, JSON.parse(read(refDir + '/run_config.json')));
   if (mode === 'json') out(JSON.stringify(results, null, 1));
-  else out(E.exportsCSV(results)[mode.slice(4)].replace(/\n$/, ''));
+  // CSV outputs start with a UTF-8 byte-order mark so Windows Excel shows × − · correctly. JSON is unchanged.
+  else out('\uFEFF' + E.exportsCSV(results)[mode.slice(4)].replace(/\n$/, ''));
 })();

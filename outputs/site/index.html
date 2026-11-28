@@ -125,6 +125,7 @@ dialog .db { padding: 12px 16px; max-height: 70vh; overflow: auto; }
   <section class="panel" aria-labelledby="loadH">
     <h2 id="loadH">1. Load the month</h2>
     <p class="sub" style="margin-bottom:12px">Choose the export folder and the reference folder. Files are read in this browser only and are not uploaded or changed.</p>
+    <p class="sub" style="margin:-6px 0 12px">Chrome or Edge may ask "Upload files to this site?". The files are read by this page in your browser only and are not sent anywhere.</p>
     <div class="load">
       <div class="pick"><label for="exportsPick">Exports folder</label><input id="exportsPick" type="file" webkitdirectory directory multiple><small>The 12 CSV exports, for example <code>source/</code></small></div>
       <div class="pick"><label for="refPick">Reference folder</label><input id="refPick" type="file" webkitdirectory directory multiple><small><code>contract_terms.csv</code>, <code>approvals.csv</code>, <code>run_config.json</code></small></div>
@@ -160,8 +161,11 @@ const saveEdits = () => { if (editsFor) store.set('edits|' + editsFor, edits); }
 async function take(list) {
   for (const f of list) { const n = f.name; if (NEED.includes(n) || OPT.includes(n)) files[n] = await f.text(); }
   const have = NEED.filter(n => n in files), miss = NEED.filter(n => !(n in files));
-  $('#loadState').innerHTML = `${have.length} of ${NEED.length} files loaded.` + (miss.length ? ` Still needed: <span class="mono">${miss.join(', ')}</span>` : '');
-  if (files['run_config.json'] && have.length >= 3) runNow();
+  const REF = ['contract_terms.csv', 'approvals.csv', 'run_config.json'];
+  const needRef = miss.some(n => REF.includes(n)), needExp = miss.some(n => !REF.includes(n));
+  const hint = needExp && needRef ? 'Pick the exports folder and the reference folder.' : needExp ? 'Next, pick the exports folder (for example source/).' : needRef ? 'Next, pick the reference folder (reference/).' : '';
+  $('#loadState').innerHTML = `${have.length} of ${NEED.length} files loaded.` + (miss.length ? ` Still needed: <span class="mono">${miss.map(esc).join(', ')}</span>. ${hint}` : '');
+  if (!miss.length) runNow();
 }
 ['#exportsPick', '#refPick', '#filesPick'].forEach(id => $(id).addEventListener('change', e => take(e.target.files)));
 
@@ -216,7 +220,7 @@ function render() {
       </span>`}
     </div>
     ${editCount() ? `<div class="edits" role="status"><strong>${editCount()} review edit(s) are saved in this browser only.</strong>
-      <span>${window.REVIEW_HOSTED ? 'This hosted copy cannot save files.' : 'Download the changed files, put them in <code>reference/</code>, then rerun.'}</span>
+      <span>${window.REVIEW_HOSTED ? 'This hosted copy cannot save files.' : "Download the changed files. If your browser names a repeat download like 'contract_terms (1).csv', rename it to the exact name, replace the file in <code>reference/</code>, then rerun."}</span>
       <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${window.REVIEW_HOSTED ? '' : (Object.keys(edits.terms).length ? '<button data-dl="terms">contract_terms.csv</button>' : '') + (Object.keys(edits.appr).length ? '<button data-dl="approvals">approvals.csv</button>' : '') + (Object.keys(edits.dec).length ? '<button data-dl="decisions">decisions.csv</button>' : '')}
       <button id="discard">${discardArmed ? 'Click again to discard' : 'Discard edits'}</button></span></div>` : ''}
     <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</nav>
@@ -225,6 +229,7 @@ function render() {
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => download(b.dataset.dl));
   const v = $('#view');
   ({ summary, match, findings: findingsView, terms: termsView, jes, billing, checks, followups, method })[tab](v);
+  v.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => download(b.dataset.dl));
   v.querySelectorAll('[data-ev]').forEach(b => b.onclick = e => { e.preventDefault(); showRow(JSON.parse(b.dataset.ev)); });
   v.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { tab = 'findings'; render(); const el = document.getElementById(b.dataset.goto); if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); } });
   const dz = $('#discard'); if (dz) dz.onclick = () => { if (!discardArmed) { discardArmed = true; render(); return; } discardArmed = false; edits = { terms: {}, appr: {}, dec: {} }; saveEdits(); runNow(); };
@@ -248,10 +253,11 @@ function render() {
   });
 }
 
+const dlBtn = (kind, label) => window.REVIEW_HOSTED ? '' : `<button data-dl="${kind}">${label}</button>`;
 function summary(v) {
   const s = results.summary;
   const net = s.usageRevAdj + s.platformRevAdj;
-  v.innerHTML = `
+  v.innerHTML = `<div class="toolbar" style="justify-content:flex-end">${dlBtn('summary', 'Download summary.csv')}</div>
   <div class="tiles">
     <div class="tile"><span class="k">Underbilled, ${s.month} service</span><span class="v">${fmt(s.underbilled)}</span><span class="k">supplemental invoices, ${s.nextMonth} issue date</span></div>
     <div class="tile"><span class="k">Overbilled, ${s.month} service</span><span class="v">${fmt(s.overbilled)}</span><span class="k">credit notes, ${s.nextMonth} issue date</span></div>
@@ -339,14 +345,14 @@ function billing(v) {
 
 function checks(v) {
   const groups = [...new Set(results.checks.map(c => c.group))];
-  v.innerHTML = `<div class="panel"><h2>Completeness and reconciliation checks</h2><p class="sub">These run before any finding is trusted. A failing check marks the whole run Not ready.</p>
+  v.innerHTML = `<div class="panel"><div class="toolbar"><div><h2>Completeness and reconciliation checks</h2><p class="sub">These run before any finding is trusted. A failing check marks the whole run Not ready.</p></div>${dlBtn('checks', 'Download checks.csv')}</div>
   <div class="scroll"><table><thead><tr><th>ID</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
   ${groups.map(gname => `<tr class="group"><th colspan="4">${gname}</th></tr>` + results.checks.filter(c => c.group === gname).map(c => `<tr><td class="mono">${c.id}</td><td>${esc(c.name)}</td><td>${pill(c.status)}</td><td>${esc(c.detail)}${c.evidence.length ? '<div>' + c.evidence.slice(0, 6).map(evBtn).join(' ') + (c.evidence.length > 6 ? ` <span class="muted">+${c.evidence.length - 6} more</span>` : '') + '</div>' : ''}</td></tr>`).join('')).join('')}
   </tbody></table></div></div>`;
 }
 
 function followups(v) {
-  v.innerHTML = `<div class="panel"><h2>Later-service follow-ups</h2><p class="sub">Found while reviewing ${results.summary.month}. They are outside ${results.summary.month}'s books and listed so the next run catches them.</p>
+  v.innerHTML = `<div class="panel"><div class="toolbar"><div><h2>Later-service follow-ups</h2><p class="sub">Found while reviewing ${results.summary.month}. They are outside ${results.summary.month}'s books and listed so the next run catches them.</p></div>${dlBtn('followups', 'Download followups.csv')}</div>
   <table><thead><tr><th>Customer</th><th>Period</th><th>Follow-up</th></tr></thead><tbody>${results.followups.map(x => `<tr><td>${esc(x.customer)}</td><td class="mono">${esc(x.period)}</td><td>${esc(x.text)} ${(x.evidence || []).map(evBtn).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -365,9 +371,9 @@ function method(v) {
     <li><b>T11</b> Contract asset: reverse the prior reclass, recompute per customer, propose only the increment.</li>
     <li><b>T12</b> Usage with no verified owner: kept apart, exposure shown as a range, never booked.</li></ul></div>
     <div class="panel method"><h2>How the numbers are checked</h2><ul>
-    <li><b>Reference files are AI-read, then machine-checked.</b> Claude drafts <code>contract_terms.csv</code> and <code>approvals.csv</code> with page and quote. <code>verify_reference.py</code> confirms every quote is verbatim in the source PDF and every value appears in its quote.</li>
+    <li><b>Reference files are AI-read, then machine-checked by run.sh.</b> Claude drafts <code>contract_terms.csv</code> and <code>approvals.csv</code> with page and quote. <code>run.sh</code> checks every quote against the PDF text (<code>verify_reference.py</code>) and runs the independent recompute. This browser app alone runs the engine and its checks, not those two gates.</li>
     <li><b>The engine is deterministic.</b> No AI runs in this page. Money is integer cents, rounding is half up, once, where policy says.</li>
-    <li><b>An independent recompute agrees.</b> <code>oracle_check.py</code> reads the CSVs and the text extracted from the PDFs, in Python, without this engine or the terms file, and compares every customer number.</li>
+    <li><b>An independent recompute agrees (run.sh).</b> <code>oracle_check.py</code> reads the CSVs and the text extracted from the PDFs, in Python, without this engine or the terms file, and compares every customer number.</li>
     <li><b>People review; code enforces the review.</b> R1: a reviewer signs off each AI-read term and message line (Review terms tab). R2: the Controller decides each finding. An approval counts only when the lines behind the finding are reviewed, the approver did not review them, and the amounts are the ones approved. <code>review_gate_test.py</code> proves each gate blocks.</li>
     <li><b>A break test proves the checks fire.</b> <code>break_test/</code> holds five injected faults; each one turns a check red or raises a finding.</li>
     <li><b>Sources are never edited.</b> Exports are read as supplied; every result cites its file and CSV line.</li></ul></div></div>`;
@@ -390,7 +396,7 @@ function termsView(v) {
   const tRows = T.filter(t => keep('contract_terms.csv', t.term_line_id, rb(t))), mRows = M.filter(m => keep('approvals.csv', m.message_id, rb(m)));
   const withLines = r.findings.filter(f => f.review.relies.length);
   v.innerHTML = `<div class="panel"><h2>Review the AI-read terms and messages (R1)</h2>
-  <p class="sub">Claude drafted these lines from the PDFs. <code>verify_reference.py</code> has already proved that each quote is in its PDF and each value is in its quote. Your review checks the meaning: the right term, value, unit and dates. A finding that relies on an unreviewed line stays Provisional, and the Controller cannot approve it. The Controller must be a different person from the reviewer.</p>
+  <p class="sub">Claude drafted these lines from the PDFs. When you use <code>run.sh</code>, <code>verify_reference.py</code> proves that each quote is in its PDF and each value is in its quote; this browser page does not run that check. Sign off here, not in Excel: Excel changes dates when it saves, and the run then stops (check C22). Your review checks the meaning: the right term, value, unit and dates. A finding that relies on an unreviewed line stays Provisional, and the Controller cannot approve it. The Controller must be a different person from the reviewer.</p>
   <div class="revbar">
     <label for="revBy">Your initials</label><input id="revBy" value="${esc(reviewer)}" size="8" autocomplete="off" placeholder="AB">
     <label for="termFilter">Show</label><select id="termFilter">
@@ -431,10 +437,15 @@ $('#dlgClose').onclick = () => $('#rowDlg').close();
 // ------------------------------------------------------------------ exports (CSV built by the engine, so the app and the CLI write identical files)
 function download(kind) {
   const r = results, all = E.exportsCSV(r);
-  const name = { json: 'results.json', findings: 'findings.csv', jes: 'proposed_october_jes.csv', billing: 'proposed_billing_corrections.csv', match: 'four_way_match.csv',
+  const name = { json: 'results.json', findings: 'findings.csv', jes: 'proposed_jes.csv', billing: 'proposed_billing_corrections.csv', match: 'four_way_match.csv',
+                 checks: 'checks.csv', summary: 'summary.csv', followups: 'followups.csv',
                  terms: 'contract_terms.csv', approvals: 'approvals.csv', decisions: 'decisions.csv' }[kind];
-  const body = kind === 'json' ? JSON.stringify(r, null, 1) : (kind === 'terms' || kind === 'approvals') ? eff[name]
-    : kind === 'decisions' ? E.decisionsCSV(r, files['decisions.csv'] || '', edits.dec) : all[name];
+  const REFS = ['terms', 'approvals', 'decisions'];
+  let body = kind === 'json' ? JSON.stringify(r, null, 1) : (kind === 'terms' || kind === 'approvals') ? eff[name]
+    : kind === 'decisions' ? E.decisionsCSV(r, files['decisions.csv'] || '', edits.dec)
+    : kind === 'jes' ? (all['proposed_jes.csv'] || all['proposed_october_jes.csv']) : all[name];
+  // Output CSVs get a UTF-8 BOM so Windows Excel shows × − · correctly. Reference files stay byte-compatible: no BOM.
+  if (kind !== 'json' && !REFS.includes(kind)) body = '\uFEFF' + body;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: kind === 'json' ? 'application/json' : 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 function pill(cls, text) { return `<span class="pill p-${esc(cls)}">${esc(text || cls)}</span>`; }

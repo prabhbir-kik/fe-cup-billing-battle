@@ -88,6 +88,23 @@ const OPTIONAL = {
   'decisions.csv': ['finding_key','period','customer_internal_id','customer','component','class','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','decision','approver','decided_at','note'],
 };
 const DECISIONS = ['Pending', 'Approved', 'Rejected', 'Needs information'];
+// Date and timestamp columns that must stay ISO (check C22).
+const DATE_COLS = {
+  'contract_register.csv': ['signed_at', 'effective_from', 'effective_to', 'billing_loaded_at'],
+  'netsuite_gl_detail.csv': ['Date', 'Created At'],
+  'netsuite_opening_balances.csv': ['As Of Date'],
+  'netsuite_revenue_plan_detail.csv': ['Recognition Start', 'Recognition End Exclusive', 'Plan Updated At'],
+  'product_account_mapping.csv': ['effective_from', 'effective_to', 'mapping_updated_at'],
+  'product_usage.csv': ['service_date', 'ingested_at'],
+  'stripe_credit_note_lines.csv': ['service_start', 'service_end_exclusive'],
+  'stripe_credit_notes.csv': ['created', 'voided_at'],
+  'stripe_invoice_lines.csv': ['period_start', 'period_end'],
+  'stripe_invoices.csv': ['created', 'finalized_at'],
+  'usage_batch_controls.csv': ['service_date', 'extracted_at'],
+  'contract_terms.csv': ['effective_from', 'effective_to_exclusive'],
+  'approvals.csv': ['sent_at', 'service_start', 'service_end_exclusive'],
+  'decisions.csv': ['decided_at'],
+};
 // A decision is keyed to the finding, not to its amount; the amounts are stored beside it so a later change shows as Stale.
 const findingKey = (period, f) => [period, f.ns || f.customer, f.component, f.class].join('|');
 const AMT_COLS = [['billing_correction_usd', 'bill'], ['rev_4010_adj_usd', 'r4010'], ['rev_4000_adj_usd', 'r4000'], ['reclass_1160_usd', 'rc']];
@@ -114,7 +131,7 @@ function run(files, config) {
       same ? (ragged.length ? `${ragged.length} rows have the wrong number of fields` : `${got.length} columns as documented`) : `Header differs from the file dictionary: ${got.join(', ')}`);
     const exp = C.expected_row_counts && C.expected_row_counts[name];
     if (exp != null) check('C02', 'Completeness', `Row count: ${name}`, T[name].rows.length === exp ? 'PASS' : 'FAIL',
-      `${T[name].rows.length} rows in file; source report states ${exp}`);
+      `${T[name].rows.length} rows in file; START_HERE states ${exp} (set in run_config.json)`);
   });
   Object.keys(OPTIONAL).forEach(name => {
     if (!(name in files)) { T[name] = { header: OPTIONAL[name], rows: [] }; return; }
@@ -123,6 +140,18 @@ function run(files, config) {
     check('C01', 'Completeness', `Header and shape: ${name}`, same ? 'PASS' : 'FAIL', same ? `${got.length} columns as documented; ${T[name].rows.length} decision row(s)` : `Header differs from the documented columns: ${got.join(', ')}`);
     if (!same) T[name].rows = [];
   });
+  // ---- formats: a reference or export file saved by Excel turns 2026-10-16 into 10/16/2026 and breaks every date comparison
+  const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/, PLAIN = /^-?\d+(\.\d+)?$/;
+  const badFmt = []; let nFmt = 0;
+  Object.entries(DATE_COLS).forEach(([name, cols]) => (T[name] ? T[name].rows : []).forEach(r => cols.forEach(col => {
+    const v = r[col]; if (v === undefined || v === '') return; nFmt++;
+    if (!ISO.test(v)) badFmt.push(ev(name, r._line, col, `"${v}" is not YYYY-MM-DD`));
+  })));
+  (T['contract_terms.csv'] ? T['contract_terms.csv'].rows : []).forEach(r => { if (r.value === undefined || r.value === '') return; nFmt++;
+    if (!PLAIN.test(r.value)) badFmt.push(ev('contract_terms.csv', r._line, 'value', `"${r.value}" is not a plain number`)); });
+  check('C22', 'Completeness', 'Dates and numbers keep their format', badFmt.length ? 'FAIL' : 'PASS',
+    badFmt.length ? `${badFmt.length} value(s) are not in their expected format, e.g. ${badFmt[0].file} line ${badFmt[0].line} ${badFmt[0].key} ${badFmt[0].detail}. This usually means the file was opened and saved in Excel. Restore it from the app download or from git; do not save reference files in Excel.`
+      : `${nFmt} date and term values checked: all dates are YYYY-MM-DD and all term values are plain numbers`, badFmt.slice(0, 5));
   const R = n => T[n].rows;
   const cutoff = epoch(C.cutoff), cutoffDate = localDate(C.cutoff);
   const ms = C.period + '-01', me = addMonths(ms, 1), pms = addMonths(ms, -1);
@@ -130,6 +159,9 @@ function run(files, config) {
   const PL = periodLabel(C.period);
   // month words in titles, actions and bookings come from the period, so another month needs no code change
   const MN = monthName(C.period), NXm = monthName(me.slice(0, 7)), NX = `${NXm} ${me.slice(0, 4)}`, NXa = MON[+me.slice(5, 7) - 1];
+  // Who does what once the Controller approves: one step per proposed billing document and per JE.
+  const ownerActions = f => f.billingDocs.map(b => `Billing Ops: after Controller approval, issue the ${b.type.toLowerCase()} for ${fmtUSD(Math.abs(b.amount))} (${b.issue} issue date)${b.linked && !b.linked.startsWith('(') ? `, linked to ${b.linked}` : ''}.`)
+    .concat(f.jes.map(j => `Revenue Accounting: after Controller approval, post the ${MN} JE: Dr ${j.lines[0].account} / Cr ${j.lines[1].account} ${fmtUSD(j.lines[0].debit)}${/reclass/i.test(j.memo) ? ' (contract asset reclass)' : ''}.`));
 
   // ---- customers and identifiers
   const cust = [], bySf = {}, byStripe = {}, byNs = {};
@@ -189,11 +221,11 @@ function run(files, config) {
   const reg = {}; R('contract_register.csv').forEach(r => reg[r.document_id] = r);
   const terms = R('contract_terms.csv').map(t => Object.assign({}, t, { prec: (reg[t.document_id] || {}).signed_at || '' }));
   const missingTerms = Object.keys(reg).filter(d => !terms.some(t => t.document_id === d));
-  check('C10', 'Contracts', 'Every executed document in the register has reviewed term lines', missingTerms.length ? 'FAIL' : 'PASS',
+  check('C10', 'Contracts', 'Every executed document in the register has term lines', missingTerms.length ? 'FAIL' : 'PASS',
     missingTerms.length ? `No terms for ${missingTerms.join(', ')}` : `${Object.keys(reg).length} documents, ${terms.length} term lines with page and quote`);
   const unreviewed = terms.filter(t => !(t.reviewed_by || '').trim()), msgRows = R('approvals.csv'), unreviewedMsg = msgRows.filter(a => !(a.reviewed_by || '').trim());
   check('C11', 'Review', 'AI-read reference lines signed off by a reviewer (R1)', unreviewed.length || unreviewedMsg.length ? 'WARN' : 'PASS',
-    unreviewed.length || unreviewedMsg.length ? `${unreviewed.length} of ${terms.length} term lines and ${unreviewedMsg.length} of ${msgRows.length} message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Every quote is still machine-checked by verify_reference.py.`
+    unreviewed.length || unreviewedMsg.length ? `${unreviewed.length} of ${terms.length} term lines and ${unreviewedMsg.length} of ${msgRows.length} message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.`
       : `All ${terms.length} term lines and ${msgRows.length} message rows reviewed`);
   const termRows = (sf, term) => terms.filter(t => t.salesforce_account_id === sf && t.term === term).sort((a, b) => a.prec < b.prec ? -1 : 1);
   const onDay = (rows, d) => { let v = null; rows.forEach(r => { if (r.effective_from <= d && d < r.effective_to_exclusive) v = r; }); return v; };
@@ -229,7 +261,9 @@ function run(files, config) {
   const glIn = gl.filter(g => epoch(g['Created At']) <= cutoff);
   const jr = {}; glIn.forEach(g => (jr[g['Internal ID']] = jr[g['Internal ID']] || []).push(g));
   const unbal = Object.entries(jr).filter(([, ls]) => ls.reduce((s, g) => s + cents(g.Debit) - cents(g.Credit), 0) !== 0);
-  check('C14', 'Ledger', 'Every GL transaction balances', unbal.length ? 'FAIL' : 'PASS', unbal.length ? `${unbal.length} unbalanced` : `${Object.keys(jr).length} transactions, debits = credits`);
+  check('C14', 'Ledger', 'Every GL transaction balances', unbal.length ? 'FAIL' : 'PASS',
+    unbal.length ? `${unbal.length} unbalanced: ${unbal.map(([id, ls]) => `${id} (${ls[0]['Document Number']}, debits − credits = ${fmtUSD(ls.reduce((s, g) => s + cents(g.Debit) - cents(g.Credit), 0))})`).join('; ')}` : `${Object.keys(jr).length} transactions, debits = credits`,
+    unbal.flatMap(([id, ls]) => ls.map(g => ev('netsuite_gl_detail.csv', g._line, `${id} ${g['Document Number']}`, `${g['Account Number']} Dr ${g.Debit || 0} Cr ${g.Credit || 0}`))));
   check('C15', 'Ledger', 'GL lines available by the close cutoff', 'PASS', `${glAfter.length} line(s) created after cutoff excluded`);
   const kind = ls => { const a = new Set(ls.map(g => g['Account Number'])), t = ls[0]['Transaction Type'];
     if (a.has(A.contractAsset)) return 'reclass';
@@ -318,7 +352,7 @@ function run(files, config) {
 
     const uEv = [];
     allowRows.concat(rateRows).filter(t => t.effective_from < me && ms < t.effective_to_exclusive).forEach(t => uEv.push(ev('contract_terms.csv', t._line, `${t.document_id} ${t.term} = ${t.value}`, `p.${t.source_page}: "${t.source_quote}"`)));
-    uEv.push(ev('product_usage.csv', null, `${myRecs.length} records, ${units.toLocaleString()} runs`, `product accounts ${myPAs.map(p => p.pa).join(' + ')}, service dates ${ms} to ${monthDays[monthDays.length - 1]}, de-duplicated`));
+    uEv.push(ev('product_usage.csv', null, `${myRecs.length} records, ${units.toLocaleString()} runs${myPAs.length ? ` (${myPAs.map(p => p.pa).join(', ')})` : ''}`, `product accounts ${myPAs.map(p => p.pa).join(' + ')}, service dates ${ms} to ${monthDays[monthDays.length - 1]}, de-duplicated`));
     uLines.forEach(l => uEv.push(ev('stripe_invoice_lines.csv', l._line, `${l.inv.number} ${l.id}`, `${(+l.quantity).toLocaleString()} runs × ${fmtRate(l.unitMicro)} = ${fmtUSD(+l.amount)}`)));
     glLines(c.ns, A.usageRev, PL).forEach(x => uEv.push(ev('netsuite_gl_detail.csv', x._line, `${x['Internal ID']} ${x['Document Number']}`, `4010 ${x.Memo}: ${fmtUSD(-x._amt)}`)));
 
@@ -353,7 +387,9 @@ function run(files, config) {
       const f = { id: fid(), customer: c.name, ns: c.ns, sf: c.sf, component: 'Usage', period: C.period, class: 'Error', why,
         billingCorrection: dBill, revenueAdj: { [A.usageRev]: dBooks }, evidence: uEv, jes: [], billingDocs: [], actions: [] };
       f.calc = `Allowance ${allowance.toLocaleString()} (${allowDocs.size > 1 ? 'day-weighted across ' + [...allowDocs].join(' and ') : [...allowDocs].join('')}); ` +
-        `${units.toLocaleString()} − ${allowance.toLocaleString()} = ${overUnits.toLocaleString()} runs × ${fmtRate(rate)} = ${fmtUSD(grossC)}` + (concC ? `, less approved concession ${fmtUSD(concC)} = ${fmtUSD(expNet)}` : '');
+        `${units.toLocaleString()} − ${allowance.toLocaleString()} = ${overUnits.toLocaleString()} runs × ${fmtRate(rate)} = ${fmtUSD(grossC)}` + (concC ? `, less approved concession ${fmtUSD(concC)} = ${fmtUSD(expNet)}` : '') +
+        ` expected. Billed ${fmtUSD(billedNet)}, so ${dBill > 0 ? `supplemental invoice ${fmtUSD(dBill)}` : dBill < 0 ? `credit note ${fmtUSD(-dBill)}` : 'no billing fix'}.` +
+        (dBooks ? ` Posted accrual ${fmtUSD(accrC)}, so ${MN} JE ${fmtUSD(Math.abs(dBooks))}.` : ` Posted accrual equals expected, so no ${MN} JE.`);
       f.title = [dBill > 0 ? `Underbilled ${fmtUSD(dBill)}` : dBill < 0 ? `Overbilled ${fmtUSD(-dBill)}` : 'Billing agrees',
                  dBooks ? `${MN} usage revenue ${dBooks > 0 ? 'understated' : 'overstated'} ${fmtUSD(Math.abs(dBooks))}` : `${MN} books already correct`].join(' · ');
       if (dBill > 0) f.billingDocs.push({ type: 'Supplemental invoice', customer: c.name, stripe: c.stripe, linked: g.usage.invoice || '(none issued)', service: `${ms} to ${me} (end-exclusive)`, issue: NX, amount: dBill,
@@ -367,6 +403,7 @@ function run(files, config) {
       if (why.some(w => w.test === 'T03')) f.actions.push(`Billing Ops: correct the Stripe price for ${c.name} to ${fmtRate(rate)}/run before the next usage run.`);
       if (why.some(w => w.test === 'T05')) f.actions.push('Billing Ops: find why the usage invoice was not generated.');
       if (why.some(w => w.test === 'T06')) f.actions.push('Billing Ops: re-run the usage check at cutoff, or hold usage invoicing until late batches post.');
+      f.actions.unshift(...ownerActions(f));
       findings.push(f);
       g.status.usage = dBill && dBooks ? 'Billing + books' : dBill ? 'Billing only' : 'Books only';
     } else g.status.usage = 'Agrees';
@@ -479,6 +516,8 @@ function run(files, config) {
         billingCorrection: dBillP, revenueAdj: { [A.platformRev]: dRev }, reclass: dReclass, evidence: pEv, jes: [], billingDocs: [], actions: [],
         calc: comps.map(x => `${x.label} = ${fmtUSD(x.c)}`).join(' + ') + ` = ${fmtUSD(expRev)}` };
       f._relyTerms = Object.values(seg).map(x => x.r);
+      f.calc += ` expected revenue. Billing due ${fmtUSD(expBillC)}, billed ${fmtUSD(billC)}, so ${dBillP > 0 ? `supplemental invoice ${fmtUSD(dBillP)}` : dBillP < 0 ? `credit note ${fmtUSD(-dBillP)}` : 'no billing fix'}.` +
+        (dRev ? ` Posted 4000 ${fmtUSD(glRev)}, so ${MN} JE ${fmtUSD(Math.abs(dRev))}.` : ` Posted 4000 equals expected, so no ${MN} revenue JE.`);
       f.title = [dBillP > 0 ? `Underbilled ${fmtUSD(dBillP)}` : dBillP < 0 ? `Overbilled ${fmtUSD(-dBillP)}` : 'Billing agrees',
                  dRev ? `${MN} platform revenue ${dRev > 0 ? 'understated' : 'overstated'} ${fmtUSD(Math.abs(dRev))}` : 'Revenue agrees'].join(' · ');
       if (dBillP > 0) f.billingDocs.push({ type: 'Supplemental invoice', customer: c.name, stripe: c.stripe, linked: '(new line)', service: oneTime.filter(t => t.effective_from < me && ms < t.effective_to_exclusive).map(t => `${t.effective_from} to ${t.effective_to_exclusive}`).join(', ') || `${ms} to ${me}`,
@@ -489,6 +528,7 @@ function run(files, config) {
         `Underlying 2200 after correction ${fmtUSD(underlying)} debit → target 1160 ${fmtUSD(target1160)}; existing 1160 ${fmtUSD(existing1160)}; increment ${fmtUSD(dReclass)}`));
       amendHere.forEach(d => f.actions.push(`Billing Ops: load ${d.document_id} into Stripe before the next platform run.`));
       if (planRow && dRev) f.actions.push(`Revenue Accounting: add an increment element to plan ${planRow['Revenue Plan ID']} (base schedule unchanged).`);
+      f.actions.unshift(...ownerActions(f));
       findings.push(f);
       g.status.platform = dBillP && dRev ? 'Billing + books' : dBillP ? 'Billing only' : 'Books only';
     } else g.status.platform = 'Agrees';
@@ -584,6 +624,7 @@ function run(files, config) {
     orphanDec.concat(oddDec).map(x => ev('decisions.csv', x._line, x.finding_key, `decision "${x.decision}" has no matching finding or is not one of: ${DECISIONS.join(', ')}`)));
 
   // ---- summary and bridges
+  amendNotLoaded.forEach(d => followups.push({ customer: (bySf[d.salesforce_account_id] || {}).name, period: 'Next billing run', text: `Load ${d.document_id} into Stripe so ${MON[+me.slice(5, 7) - 1]} service bills on the amended terms.`, evidence: [ev('contract_register.csv', d._line, d.document_id, 'billing_loaded_at blank')] }));
   const sum = (k) => grid.reduce((s, g) => s + k(g), 0);
   const errs = findings.filter(f => f.class === 'Error');
   const summary = {
@@ -600,7 +641,6 @@ function run(files, config) {
     ready: !checks.some(c => c.status === 'FAIL'),
     review: { approved: nState('Approved'), pending: nState('Pending'), blocked: blocked.length, stale: staleF.length, rejected: nState('Rejected'), needsInfo: nState('Needs information'), provisional: provisional.length },
   };
-  amendNotLoaded.forEach(d => followups.push({ customer: (bySf[d.salesforce_account_id] || {}).name, period: 'Next billing run', text: `Load ${d.document_id} into Stripe so ${MON[+me.slice(5, 7) - 1]} service bills on the amended terms.`, evidence: [ev('contract_register.csv', d._line, d.document_id, 'billing_loaded_at blank')] }));
   return { config: C, summary, checks, findings, followups, grid, jes: findings.flatMap(f => f.jes.map(j => Object.assign({ finding: f.id }, j))),
            billingDocs: findings.flatMap(f => f.billingDocs.map(b => Object.assign({ finding: f.id }, b))) };
 
@@ -643,13 +683,14 @@ function exportsCSV(r) {
       .concat(r.findings.map(f => [f.id, f.class, f.customer, f.ns, f.component, f.period, f.title, usd(f.billingCorrection), usd((f.revenueAdj || {})['4010'] || 0), usd((f.revenueAdj || {})['4000'] || 0), usd(f.reclass || 0),
         f.exposure ? usd(f.exposure[1]) : '', f.why.map(w => w.test).join(' '), f.calc || '', f.actions.join(' | '), f.evidence.map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | '),
         f.review.state, f.review.approver, f.review.note, f.review.decided_at, f.review.terms, f.review.unreviewed.join(' | ')]))),
-    'proposed_october_jes.csv': toCSV([['finding','posting_period','customer_internal_id','customer','account','debit','credit','memo','calculation','status']]
+    'proposed_jes.csv': toCSV([['finding','posting_period','customer_internal_id','customer','account','debit','credit','memo','calculation','status']]
       .concat(r.jes.flatMap(j => j.lines.map(l => [j.finding, j.period, j.ns, j.customer, l.account, l.debit ? usd(l.debit) : '', l.credit ? usd(l.credit) : '', j.memo, j.calc, j.status])))),
     'proposed_billing_corrections.csv': toCSV([['finding','document','customer','stripe_customer','linked_invoice','service_period','issue','amount_usd','basis','booking_when_issued','status']]
       .concat(r.billingDocs.map(b => [b.finding, b.type, b.customer, b.stripe, b.linked, b.service, b.issue, usd(Math.abs(b.amount)), b.detail, b.booking, b.status]))),
     'four_way_match.csv': toCSV([['customer','netsuite_id','allowance','rate_usd','metered_runs','expected_usage_usd','stripe_usage_net_usd','gl_4010_usd','usage_status','expected_platform_rev_usd','gl_4000_usd','target_1160_usd','platform_status']]
       .concat(r.grid.map(g => [g.customer, g.ns, g.usage.allowance, (g.usage.rate / 1e6).toFixed(4), g.usage.accounts ? g.usage.units : '', g.usage.accounts ? usd(g.usage.expNet) : '', usd(g.usage.billedNet), usd(g.usage.accrC), g.status.usage, usd(g.platform.expRev), usd(g.platform.glRev), usd(g.platform.target1160), g.status.platform]))),
-    'checks.csv': toCSV([['id','group','check','result','detail']].concat(r.checks.map(c => [c.id, c.group, c.name, c.status, c.detail]))),
+    'checks.csv': toCSV([['id','group','check','result','detail','evidence']].concat(r.checks.map(c => [c.id, c.group, c.name, c.status, c.detail,
+      (c.evidence || []).slice(0, 5).map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | ')]))),
     'followups.csv': toCSV([['customer','period','follow_up']].concat(r.followups.map(x => [x.customer, x.period, x.text]))),
     'summary.csv': toCSV([['measure','usd']].concat([[`Underbilled (${r.summary.month} service)`, usd(r.summary.underbilled)], [`Overbilled (${r.summary.month} service)`, usd(r.summary.overbilled)],
       [`${r.summary.month} 4010 usage revenue change`, usd(r.summary.usageRevAdj)], [`${r.summary.month} 4000 platform revenue change`, usd(r.summary.platformRevAdj)], ['Incremental 1160 reclass', usd(r.summary.reclassAdj)],

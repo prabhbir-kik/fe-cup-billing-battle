@@ -54,7 +54,7 @@
    "Error": 5,
    "Open": 1,
    "Explained": 7,
-   "Followup": 1
+   "Followup": 3
   },
   "ready": true,
   "review": {
@@ -81,7 +81,7 @@
    "group": "Completeness",
    "name": "Row count: contract_register.csv",
    "status": "PASS",
-   "detail": "32 rows in file; source report states 32",
+   "detail": "32 rows in file; START_HERE states 32 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -97,7 +97,7 @@
    "group": "Completeness",
    "name": "Row count: netsuite_gl_detail.csv",
    "status": "PASS",
-   "detail": "340 rows in file; source report states 340",
+   "detail": "340 rows in file; START_HERE states 340 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -113,7 +113,7 @@
    "group": "Completeness",
    "name": "Row count: netsuite_opening_balances.csv",
    "status": "PASS",
-   "detail": "120 rows in file; source report states 120",
+   "detail": "120 rows in file; START_HERE states 120 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -129,7 +129,7 @@
    "group": "Completeness",
    "name": "Row count: netsuite_revenue_plan_detail.csv",
    "status": "PASS",
-   "detail": "362 rows in file; source report states 362",
+   "detail": "362 rows in file; START_HERE states 362 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -145,7 +145,7 @@
    "group": "Completeness",
    "name": "Row count: product_account_mapping.csv",
    "status": "PASS",
-   "detail": "32 rows in file; source report states 32",
+   "detail": "32 rows in file; START_HERE states 32 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -169,7 +169,7 @@
    "group": "Completeness",
    "name": "Row count: salesforce_accounts.csv",
    "status": "PASS",
-   "detail": "30 rows in file; source report states 30",
+   "detail": "30 rows in file; START_HERE states 30 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -185,7 +185,7 @@
    "group": "Completeness",
    "name": "Row count: stripe_credit_note_lines.csv",
    "status": "PASS",
-   "detail": "2 rows in file; source report states 2",
+   "detail": "2 rows in file; START_HERE states 2 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -201,7 +201,7 @@
    "group": "Completeness",
    "name": "Row count: stripe_credit_notes.csv",
    "status": "PASS",
-   "detail": "2 rows in file; source report states 2",
+   "detail": "2 rows in file; START_HERE states 2 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -217,7 +217,7 @@
    "group": "Completeness",
    "name": "Row count: stripe_invoice_lines.csv",
    "status": "PASS",
-   "detail": "124 rows in file; source report states 124",
+   "detail": "124 rows in file; START_HERE states 124 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -233,7 +233,7 @@
    "group": "Completeness",
    "name": "Row count: stripe_invoices.csv",
    "status": "PASS",
-   "detail": "124 rows in file; source report states 124",
+   "detail": "124 rows in file; START_HERE states 124 (set in run_config.json)",
    "evidence": []
   },
   {
@@ -266,6 +266,14 @@
    "name": "Header and shape: decisions.csv",
    "status": "PASS",
    "detail": "14 columns as documented; 0 decision row(s)",
+   "evidence": []
+  },
+  {
+   "id": "C22",
+   "group": "Completeness",
+   "name": "Dates and numbers keep their format",
+   "status": "PASS",
+   "detail": "6945 date and term values checked: all dates are YYYY-MM-DD and all term values are plain numbers",
    "evidence": []
   },
   {
@@ -348,7 +356,7 @@
   {
    "id": "C10",
    "group": "Contracts",
-   "name": "Every executed document in the register has reviewed term lines",
+   "name": "Every executed document in the register has term lines",
    "status": "PASS",
    "detail": "32 documents, 125 term lines with page and quote",
    "evidence": []
@@ -358,7 +366,7 @@
    "group": "Review",
    "name": "AI-read reference lines signed off by a reviewer (R1)",
    "status": "WARN",
-   "detail": "125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Every quote is still machine-checked by verify_reference.py.",
+   "detail": "125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.",
    "evidence": []
   },
   {
@@ -499,7 +507,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "31 records, 58,502 runs",
+     "key": "31 records, 58,502 runs (pa_6f486d59fde2c4)",
      "detail": "product accounts pa_6f486d59fde2c4, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     },
     {
@@ -521,7 +529,7 @@
      "customer": "Juniper Signal Works, Inc.",
      "ns": "437384",
      "memo": "2026-10 usage accrual correction",
-     "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
+     "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
      "status": "Proposed: needs Controller approval",
      "lines": [
       {
@@ -552,9 +560,11 @@
     }
    ],
    "actions": [
+    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,135.22 (November 2026 issue date), linked to RC-261101-437384-U.",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,135.22.",
     "Billing Ops: correct the Stripe price for Juniper Signal Works, Inc. to $0.16/run before the next usage run."
    ],
-   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
+   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
    "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22",
    "review": {
     "key": "2026-10|437384|Usage|Error",
@@ -642,7 +652,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "31 records, 58,470 runs",
+     "key": "31 records, 58,470 runs (pa_e6a75ee04d9e8b)",
      "detail": "product accounts pa_e6a75ee04d9e8b, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     },
     {
@@ -664,7 +674,7 @@
      "customer": "Cedar Harbor Labs, Inc.",
      "ns": "639373",
      "memo": "2026-10 usage accrual correction",
-     "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
+     "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20 expected. Billed $11,388.00, so credit note $3,096.80. Posted accrual $11,388.00, so October JE $3,096.80.",
      "status": "Proposed: needs Controller approval",
      "lines": [
       {
@@ -695,9 +705,11 @@
     }
    ],
    "actions": [
+    "Billing Ops: after Controller approval, issue the credit note for $3,096.80 (November 2026 issue date), linked to RC-261101-639373-U.",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 4010 / Cr 1150 $3,096.80.",
     "Billing Ops: load AM-OF-2026-157 into Stripe before the next usage run."
    ],
-   "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
+   "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20 expected. Billed $11,388.00, so credit note $3,096.80. Posted accrual $11,388.00, so October JE $3,096.80.",
    "title": "Overbilled $3,096.80 · October usage revenue overstated $3,096.80",
    "review": {
     "key": "2026-10|639373|Usage|Error",
@@ -774,7 +786,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "31 records, 55,619 runs",
+     "key": "31 records, 55,619 runs (pa_64b090ce98d42f)",
      "detail": "product accounts pa_64b090ce98d42f, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     }
    ],
@@ -784,7 +796,7 @@
      "customer": "Yarrow Ridge, Inc.",
      "ns": "188999",
      "memo": "2026-10 usage accrual correction",
-     "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
+     "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
      "status": "Proposed: needs Controller approval",
      "lines": [
       {
@@ -815,9 +827,11 @@
     }
    ],
    "actions": [
+    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,074.28 (November 2026 issue date).",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,074.28.",
     "Billing Ops: find why the usage invoice was not generated."
    ],
-   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
+   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
    "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28",
    "review": {
     "key": "2026-10|188999|Usage|Error",
@@ -938,7 +952,7 @@
      "customer": "Meridian Process Systems, Inc.",
      "ns": "335780",
      "memo": "2026-10 platform recognition correction",
-     "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
+     "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
      "status": "Proposed: needs Controller approval",
      "lines": [
       {
@@ -989,10 +1003,13 @@
     }
    ],
    "actions": [
+    "Billing Ops: after Controller approval, issue the supplemental invoice for $526.03 (November 2026 issue date).",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 2200 / Cr 4000 $526.03.",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 1160 / Cr 2200 $526.03 (contract asset reclass).",
     "Billing Ops: load AM-OF-2026-164 into Stripe before the next platform run.",
     "Revenue Accounting: add an increment element to plan RP-26645e070609bc (base schedule unchanged)."
    ],
-   "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
+   "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "title": "Underbilled $526.03 · October platform revenue understated $526.03",
    "review": {
     "key": "2026-10|335780|Platform|Error",
@@ -1084,7 +1101,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "31 records, 44,443 runs",
+     "key": "31 records, 44,443 runs (pa_fbb2b8766f4fac)",
      "detail": "product accounts pa_fbb2b8766f4fac, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     },
     {
@@ -1116,10 +1133,11 @@
     }
    ],
    "actions": [
+    "Billing Ops: after Controller approval, issue the supplemental invoice for $100.00 (November 2026 issue date), linked to RC-261101-810234-U.",
     "No October JE. The October accrual already equals contract × metering, so the $100.00 left in 1150 after the Nov 1 release clears when the supplemental invoice posts.",
     "Billing Ops: re-run the usage check at cutoff, or hold usage invoicing until late batches post."
    ],
-   "calc": "Allowance 30,000 (OF-2026-408); 44,443 − 30,000 = 14,443 runs × $0.10 = $1,444.30",
+   "calc": "Allowance 30,000 (OF-2026-408); 44,443 − 30,000 = 14,443 runs × $0.10 = $1,444.30 expected. Billed $1,344.30, so supplemental invoice $100.00. Posted accrual equals expected, so no October JE.",
    "title": "Underbilled $100.00 · October books already correct",
    "review": {
     "key": "2026-10|810234|Usage|Error",
@@ -1318,7 +1336,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "62 records, 72,266 runs",
+     "key": "62 records, 72,266 runs (pa_47b88c661eb874, pa_f870ed4e1b3515)",
      "detail": "product accounts pa_47b88c661eb874 + pa_f870ed4e1b3515, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     },
     {
@@ -1414,7 +1432,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "62 records, 79,285 runs",
+     "key": "62 records, 79,285 runs (pa_dd3b1cb039fe81, pa_5c642fdd78497b)",
      "detail": "product accounts pa_dd3b1cb039fe81 + pa_5c642fdd78497b, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     },
     {
@@ -1613,7 +1631,7 @@
     {
      "file": "product_usage.csv",
      "line": null,
-     "key": "31 records, 25,000 runs",
+     "key": "31 records, 25,000 runs (pa_9983d91e91e873)",
      "detail": "product accounts pa_9983d91e91e873, service dates 2026-10-01 to 2026-10-31, de-duplicated"
     }
    ],
@@ -3025,7 +3043,7 @@
    "customer": "Juniper Signal Works, Inc.",
    "ns": "437384",
    "memo": "2026-10 usage accrual correction",
-   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
+   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
    "status": "Proposed: needs Controller approval",
    "lines": [
     {
@@ -3046,7 +3064,7 @@
    "customer": "Cedar Harbor Labs, Inc.",
    "ns": "639373",
    "memo": "2026-10 usage accrual correction",
-   "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
+   "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20 expected. Billed $11,388.00, so credit note $3,096.80. Posted accrual $11,388.00, so October JE $3,096.80.",
    "status": "Proposed: needs Controller approval",
    "lines": [
     {
@@ -3067,7 +3085,7 @@
    "customer": "Yarrow Ridge, Inc.",
    "ns": "188999",
    "memo": "2026-10 usage accrual correction",
-   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
+   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
    "status": "Proposed: needs Controller approval",
    "lines": [
     {
@@ -3088,7 +3106,7 @@
    "customer": "Meridian Process Systems, Inc.",
    "ns": "335780",
    "memo": "2026-10 platform recognition correction",
-   "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
+   "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "status": "Proposed: needs Controller approval",
    "lines": [
     {

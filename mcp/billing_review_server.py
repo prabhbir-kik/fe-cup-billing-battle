@@ -154,7 +154,9 @@ def run_pipeline(exports_dir=None, reference_dir=None):
         shutil.rmtree(out, ignore_errors=True)
         raise ToolError("run.sh did not finish within {} seconds. {}".format(RUN_TIMEOUT_S, kept))
     output = p.stdout.decode("utf-8", "replace").strip()
-    if p.returncode != 0:
+    # run.sh exit codes: 0 ready; 3 ran to the end but NOT READY (results written, shown with the failing checks);
+    # 1 a gate stopped the run; 2 no JavaScript runtime.
+    if p.returncode not in (0, 3):
         shutil.rmtree(out, ignore_errors=True)
         raise ToolError("run.sh stopped at a gate (exit code {}). The review is not usable until the cause is fixed. "
                         "{}\n\nrun.sh output:\n{}".format(p.returncode, kept, output[-6000:]))

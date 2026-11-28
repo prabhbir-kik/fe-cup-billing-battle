@@ -1,4 +1,4 @@
-customer,netsuite_id,allowance,rate_usd,metered_runs,expected_usage_usd,stripe_usage_net_usd,gl_4010_usd,usage_status,expected_platform_rev_usd,gl_4000_usd,target_1160_usd,platform_status
+﻿customer,netsuite_id,allowance,rate_usd,metered_runs,expected_usage_usd,stripe_usage_net_usd,gl_4010_usd,usage_status,expected_platform_rev_usd,gl_4000_usd,target_1160_usd,platform_status
 "Alder Fieldworks, Inc.",186097,10000,0.0800,29697,1575.76,1575.76,1575.76,Agrees,2038.36,2038.36,0.00,Agrees
 "Brookstone Data, Inc.",866587,10000,0.0800,35513,2041.04,2041.04,2041.04,Agrees,2038.36,2038.36,0.00,Agrees
 "Copper Finch Systems, Inc.",477694,10000,0.0800,25344,1227.52,1227.52,1227.52,Agrees,2038.36,2038.36,0.00,Agrees

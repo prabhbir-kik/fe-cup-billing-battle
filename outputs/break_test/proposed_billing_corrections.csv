@@ -1,4 +1,4 @@
-finding,document,customer,stripe_customer,linked_invoice,service_period,issue,amount_usd,basis,booking_when_issued,status
+﻿finding,document,customer,stripe_customer,linked_invoice,service_period,issue,amount_usd,basis,booking_when_issued,status
 F-01,Credit note,"Cedar Harbor Labs, Inc.",cus_c34b5d920c411f,RC-261101-639373-U,2026-10-01 to 2026-11-01 (end-exclusive),November 2026,4144.00,"10,360 runs × $0.40","Nov: Dr 1150 / Cr 1100 $4,144.00 (reverses the excess release; no second revenue reduction)",Proposed: needs Controller approval
 F-02,Supplemental invoice,"Juniper Signal Works, Inc.",cus_e5ab4c55ca775a,RC-261101-437384-U,2026-10-01 to 2026-11-01 (end-exclusive),November 2026,3135.22,"28,502 runs × ($0.16 − $0.05)","Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",Proposed: needs Controller approval
 F-03,Supplemental invoice,"Yarrow Ridge, Inc.",cus_46ee9e5b5a2782,(none issued),2026-10-01 to 2026-11-01 (end-exclusive),November 2026,3074.28,"25,619 runs × $0.12","Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",Proposed: needs Controller approval
