@@ -197,12 +197,12 @@ svg text { font-family: var(--font-body); }
           <g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Checks</text><text class="s" x="575" y="328">counts · usage · GL</text></g>
           <g class="node"><rect x="649" y="287" width="112" height="56" rx="6"/><text class="t" x="705" y="311">Four-way match</text><text class="s" x="705" y="328">each customer</text></g>
           <g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311">Gate 3 · Math</text><text class="s" x="835" y="328">Python recompute</text></g>
-          <g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">3 · Review</text><text class="s" x="965" y="108">evidence in the app</text></g>
-          <g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">4 · Approve</text><text class="s" x="1095" y="468">each finding</text></g>
+          <g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">3 · Review</text><text class="s" x="965" y="108">sign off terms (R1)</text></g>
+          <g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">4 · Approve</text><text class="s" x="1095" y="468">each finding (R2)</text></g>
           <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">5 · Book + issue</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
         </svg>
       </div>
-      <figcaption>Three gates stand between the documents and a finding. Gate 1 stops the run if any quote is not in its PDF, or a value is not in its quote. Gate 2 marks the run Not ready if any of 40 checks fails: row counts, duplicate usage, daily batch-control totals, unbalanced journals. Gate 3 stops the run if the Python recompute disagrees with the engine. Claude never produces a number that reaches a finding or a JE.</figcaption>
+      <figcaption>Three gates stand between the documents and a finding. Gate 1 stops the run if any quote is not in its PDF, or a value is not in its quote. Gate 2 marks the run Not ready if any of its checks fails: row counts, duplicate usage, daily batch-control totals, unbalanced journals. Gate 3 stops the run if the Python recompute disagrees with the engine. Claude never produces a number that reaches a finding or a JE. A finding counts as approved only when one person has signed off the lines behind it (R1), a different person has approved it (R2), and its amounts have not changed since.</figcaption>
       <ul class="legend">
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge" x1="0" y1="5" x2="40" y2="5"/></svg>hand-off</li>
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge go" x1="0" y1="5" x2="40" y2="5"/></svg>gate passed</li>
@@ -294,12 +294,13 @@ svg text { font-family: var(--font-body); }
           <li>Claude drafts 125 contract term lines and 10 message rows. Each has a page and a verbatim quote.</li>
           <li><code>verify_reference.py</code> confirms every quote is in its PDF and every value is in its quote: 167 checks.</li>
           <li>A request is never an approval. A workspace owner is never inferred from names or by elimination.</li>
+          <li>A reviewer signs off each line (R1). The Controller approves each finding (R2) and cannot be the person who reviewed its lines.</li>
         </ul>
       </div>
       <div>
         <h3>Every number has a second witness</h3>
         <ul>
-          <li>40 checks run before any finding is trusted.</li>
+          <li>44 checks run on every run. Three of them enforce the human review.</li>
           <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 numbers for October and for the faulty test package.</li>
           <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
         </ul>
