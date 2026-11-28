@@ -23,6 +23,7 @@ C02,Completeness,Row count: stripe_invoices.csv,PASS,124 rows in file; source re
 C01,Completeness,Header and shape: usage_batch_controls.csv,PASS,5 columns as documented
 C01,Completeness,Header and shape: contract_terms.csv,PASS,15 columns as documented
 C01,Completeness,Header and shape: approvals.csv,PASS,14 columns as documented
+C01,Completeness,Header and shape: decisions.csv,PASS,14 columns as documented; 0 decision row(s)
 C03,Identity,Each Salesforce account has unique Stripe and NetSuite IDs,PASS,"30 customers, all three IDs unique"
 C04,Identity,Product accounts map to a verified customer,WARN,"2 product account(s) with no verified owner are kept apart: pa_8106ec036dd8a2, pa_676b6b455e0887"
 C05,Identity,Customers with no verified product account,WARN,"Highwater Studio, Inc., Willow Passage, Inc.: usage cannot be measured. It is not treated as zero."
@@ -31,7 +32,7 @@ C07,Usage,Unique usage records equal the stated population,FAIL,1923 unique; STA
 C08,Usage,Usage available by the close cutoff,PASS,0 record(s) ingested after 2026-11-11T18:00:00-07:00 excluded
 C09,Usage,"De-duplicated usage agrees to independent batch controls (count and units, every day, all accounts)",FAIL,1 of 61 days differ
 C10,Contracts,Every executed document in the register has reviewed term lines,PASS,"32 documents, 125 term lines with page and quote"
-C11,Contracts,Term lines signed off by a reviewer,WARN,125 term lines have no reviewer initials yet (quotes are machine-verified against the PDFs by verify_reference.py)
+C11,Review,AI-read reference lines signed off by a reviewer (R1),WARN,125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Every quote is still machine-checked by verify_reference.py.
 C12,Billing,Invoice headers agree to their lines,PASS,124 invoices; subtotal − discount = total and lines sum to subtotal
 C13,Identity,Every Stripe invoice maps to a Salesforce customer,PASS,All mapped
 C14,Ledger,Every GL transaction balances,FAIL,1 unbalanced
@@ -39,3 +40,6 @@ C15,Ledger,GL lines available by the close cutoff,PASS,0 line(s) created after c
 C16,Ledger,"Opening balances: one row per customer for 1100, 1150, 1160 and 2200",PASS,120 rows; 0 with both sides nonzero
 C17,Ledger,Oct 2026 recognised plan rows join posted GL journals and agree,PASS,30 plan rows agree to GL
 C18,Ledger,Prior-month usage accruals fully released by this month's invoices,PASS,All customers: opening 1150 equals the usage invoices issued on the 1st
+C19,Review,Every finding that needs action has a Controller decision (R2),WARN,0 approved · 0 rejected · 0 need information · 9 pending · 0 blocked · 0 stale. 14 finding(s) rest on unreviewed reference lines.
+C20,Review,Approver is not the person who reviewed the reference lines (segregation of duties),PASS,No approvals recorded yet
+C21,Review,"Decisions match this run (no stale, unknown or orphan decisions)",PASS,"0 decision row(s) for 2026-10, all matched"

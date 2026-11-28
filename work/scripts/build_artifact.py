@@ -12,5 +12,5 @@ html = html.replace('<script src="engine.js"></script>', '<script>window.REVIEW_
 (out / "billing-review.html").write_text(html)
 shutil.copy(root / "app" / "engine.js", out / "engine.js")
 for f in (root / "source").glob("*.csv"): shutil.copy(f, out / "data" / f.name)
-for f in ["contract_terms.csv", "approvals.csv", "run_config.json"]: shutil.copy(root / "reference" / f, out / "data" / f)
+for f in ["contract_terms.csv", "approvals.csv", "decisions.csv", "run_config.json"]: shutil.copy(root / "reference" / f, out / "data" / f)
 print("built", out, len(list((out / "data").iterdir())), "data files")

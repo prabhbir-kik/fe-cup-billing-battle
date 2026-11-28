@@ -4,3 +4,6 @@ CLAUDE.md
 .DS_Store
 __pycache__/
 *.pyc
+
+# Personal walkthrough notes (not part of the build)
+LOOM_SCRIPT.md

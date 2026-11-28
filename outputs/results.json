@@ -56,7 +56,16 @@
    "Explained": 7,
    "Followup": 1
   },
-  "ready": true
+  "ready": true,
+  "review": {
+   "approved": 0,
+   "pending": 6,
+   "blocked": 0,
+   "stale": 0,
+   "rejected": 0,
+   "needsInfo": 0,
+   "provisional": 12
+  }
  },
  "checks": [
   {
@@ -252,6 +261,14 @@
    "evidence": []
   },
   {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: decisions.csv",
+   "status": "PASS",
+   "detail": "14 columns as documented; 0 decision row(s)",
+   "evidence": []
+  },
+  {
    "id": "C03",
    "group": "Identity",
    "name": "Each Salesforce account has unique Stripe and NetSuite IDs",
@@ -338,10 +355,10 @@
   },
   {
    "id": "C11",
-   "group": "Contracts",
-   "name": "Term lines signed off by a reviewer",
+   "group": "Review",
+   "name": "AI-read reference lines signed off by a reviewer (R1)",
    "status": "WARN",
-   "detail": "125 term lines have no reviewer initials yet (quotes are machine-verified against the PDFs by verify_reference.py)",
+   "detail": "125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Every quote is still machine-checked by verify_reference.py.",
    "evidence": []
   },
   {
@@ -398,6 +415,30 @@
    "name": "Prior-month usage accruals fully released by this month's invoices",
    "status": "PASS",
    "detail": "All customers: opening 1150 equals the usage invoices issued on the 1st",
+   "evidence": []
+  },
+  {
+   "id": "C19",
+   "group": "Review",
+   "name": "Every finding that needs action has a Controller decision (R2)",
+   "status": "WARN",
+   "detail": "0 approved · 0 rejected · 0 need information · 6 pending · 0 blocked · 0 stale. 12 finding(s) rest on unreviewed reference lines.",
+   "evidence": []
+  },
+  {
+   "id": "C20",
+   "group": "Review",
+   "name": "Approver is not the person who reviewed the reference lines (segregation of duties)",
+   "status": "PASS",
+   "detail": "No approvals recorded yet",
+   "evidence": []
+  },
+  {
+   "id": "C21",
+   "group": "Review",
+   "name": "Decisions match this run (no stale, unknown or orphan decisions)",
+   "status": "PASS",
+   "detail": "0 decision row(s) for 2026-10, all matched",
    "evidence": []
   }
  ],
@@ -506,14 +547,44 @@
      "issue": "November 2026",
      "amount": 313522,
      "detail": "28,502 runs × ($0.16 − $0.05)",
-     "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)"
+     "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
+     "status": "Proposed: needs Controller approval"
     }
    ],
    "actions": [
     "Billing Ops: correct the Stripe price for Juniper Signal Works, Inc. to $0.16/run before the next usage run."
    ],
    "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
-   "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22"
+   "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22",
+   "review": {
+    "key": "2026-10|437384|Usage|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 92,
+      "key": "OF-2026-331:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 93,
+      "key": "OF-2026-331:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-331:usage_allowance:2026-09-01",
+     "OF-2026-331:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-02",
@@ -619,14 +690,51 @@
      "issue": "November 2026",
      "amount": -309680,
      "detail": "7,742 runs × $0.40",
-     "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)"
+     "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)",
+     "status": "Proposed: needs Controller approval"
     }
    ],
    "actions": [
     "Billing Ops: load AM-OF-2026-157 into Stripe before the next usage run."
    ],
    "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
-   "title": "Overbilled $3,096.80 · October usage revenue overstated $3,096.80"
+   "title": "Overbilled $3,096.80 · October usage revenue overstated $3,096.80",
+   "review": {
+    "key": "2026-10|639373|Usage|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 24,
+      "key": "OF-2026-157:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 122,
+      "key": "AM-OF-2026-157:usage_allowance:2026-10-16",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 25,
+      "key": "OF-2026-157:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-157:usage_allowance:2026-09-01",
+     "AM-OF-2026-157:usage_allowance:2026-10-16",
+     "OF-2026-157:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-03",
@@ -702,14 +810,44 @@
      "issue": "November 2026",
      "amount": 307428,
      "detail": "25,619 runs × $0.12",
-     "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)"
+     "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
+     "status": "Proposed: needs Controller approval"
     }
    ],
    "actions": [
     "Billing Ops: find why the usage invoice was not generated."
    ],
    "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
-   "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28"
+   "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28",
+   "review": {
+    "key": "2026-10|188999|Usage|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 100,
+      "key": "OF-2026-375:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 101,
+      "key": "OF-2026-375:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-375:usage_allowance:2026-09-01",
+     "OF-2026-375:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-04",
@@ -846,7 +984,8 @@
      "issue": "November 2026",
      "amount": 52603,
      "detail": "Amendment one-time charge",
-     "booking": "Nov: Dr 1100 / Cr 2200 $526.03"
+     "booking": "Nov: Dr 1100 / Cr 2200 $526.03",
+     "status": "Proposed: needs Controller approval"
     }
    ],
    "actions": [
@@ -854,7 +993,50 @@
     "Revenue Accounting: add an increment element to plan RP-26645e070609bc (base schedule unchanged)."
    ],
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
-   "title": "Underbilled $526.03 · October platform revenue understated $526.03"
+   "title": "Underbilled $526.03 · October platform revenue understated $526.03",
+   "review": {
+    "key": "2026-10|335780|Platform|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 27,
+      "key": "OF-2026-164:platform_invoice:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 125,
+      "key": "AM-OF-2026-164:platform_one_time_charge:2026-10-16",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 123,
+      "key": "AM-OF-2026-164:platform_annual_fee_increment:2026-10-16",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 26,
+      "key": "OF-2026-164:platform_annual_fee:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-164:platform_invoice:2026-09-01",
+     "AM-OF-2026-164:platform_one_time_charge:2026-10-16",
+     "AM-OF-2026-164:platform_annual_fee_increment:2026-10-16",
+     "OF-2026-164:platform_annual_fee:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-05",
@@ -929,7 +1111,8 @@
      "issue": "November 2026",
      "amount": 10000,
      "detail": "1,000 runs × $0.10",
-     "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)"
+     "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)",
+     "status": "Proposed: needs Controller approval"
     }
    ],
    "actions": [
@@ -937,7 +1120,36 @@
     "Billing Ops: re-run the usage check at cutoff, or hold usage invoicing until late batches post."
    ],
    "calc": "Allowance 30,000 (OF-2026-408); 44,443 − 30,000 = 14,443 runs × $0.10 = $1,444.30",
-   "title": "Underbilled $100.00 · October books already correct"
+   "title": "Underbilled $100.00 · October books already correct",
+   "review": {
+    "key": "2026-10|810234|Usage|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 112,
+      "key": "OF-2026-408:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 113,
+      "key": "OF-2026-408:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-408:usage_allowance:2026-09-01",
+     "OF-2026-408:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-06",
@@ -980,7 +1192,29 @@
    "actions": [
     "Product Operations: verify the owner. Billing may assign the usage only after that.",
     "No JE, no invoice and no credit until ownership is verified."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|Unverified workspace pa_676b6b455e0887|Usage|Open",
+    "relies": [
+     {
+      "file": "approvals.csv",
+      "line": 9,
+      "key": "MSG-2026-131",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "MSG-2026-131"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-07",
@@ -1017,7 +1251,29 @@
    "billingDocs": [],
    "actions": [
     "No action."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|186097|Usage|Explained",
+    "relies": [
+     {
+      "file": "approvals.csv",
+      "line": 5,
+      "key": "MSG-2026-116",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "MSG-2026-116"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-08",
@@ -1084,7 +1340,36 @@
    "billingDocs": [],
    "actions": [
     "No action."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|676664|Usage|Explained",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 84,
+      "key": "OF-2026-309:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 85,
+      "key": "OF-2026-309:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-309:usage_allowance:2026-09-01",
+     "OF-2026-309:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-09",
@@ -1151,7 +1436,36 @@
    "billingDocs": [],
    "actions": [
     "No action."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|941670|Usage|Explained",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 88,
+      "key": "OF-2026-320:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 89,
+      "key": "OF-2026-320:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-320:usage_allowance:2026-09-01",
+     "OF-2026-320:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-10",
@@ -1182,7 +1496,20 @@
    "billingDocs": [],
    "actions": [
     "Product Operations: remove the repeated row from the metering export."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|240793|Usage|Explained",
+    "relies": [],
+    "unreviewed": [],
+    "terms": "Reviewed",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-11",
@@ -1231,7 +1558,29 @@
    "billingDocs": [],
    "actions": [
     "No action. Do not issue a second concession."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|148565|Usage|Explained",
+    "relies": [
+     {
+      "file": "approvals.csv",
+      "line": 4,
+      "key": "MSG-2026-109",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "MSG-2026-109"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-12",
@@ -1274,7 +1623,36 @@
    "billingDocs": [],
    "actions": [
     "No action."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|314334|Usage|Explained",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 108,
+      "key": "OF-2026-397:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 109,
+      "key": "OF-2026-397:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-397:usage_allowance:2026-09-01",
+     "OF-2026-397:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   },
   {
    "id": "F-13",
@@ -1305,7 +1683,29 @@
    "billingDocs": [],
    "actions": [
     "No action unless the Controller approves it."
-   ]
+   ],
+   "review": {
+    "key": "2026-10|839653|Usage|Explained",
+    "relies": [
+     {
+      "file": "approvals.csv",
+      "line": 10,
+      "key": "MSG-2026-132",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "MSG-2026-132"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "n/a",
+    "reason": "",
+    "line": null
+   }
   }
  ],
  "followups": [
@@ -2736,7 +3136,8 @@
    "issue": "November 2026",
    "amount": 313522,
    "detail": "28,502 runs × ($0.16 − $0.05)",
-   "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)"
+   "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
+   "status": "Proposed: needs Controller approval"
   },
   {
    "finding": "F-02",
@@ -2748,7 +3149,8 @@
    "issue": "November 2026",
    "amount": -309680,
    "detail": "7,742 runs × $0.40",
-   "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)"
+   "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)",
+   "status": "Proposed: needs Controller approval"
   },
   {
    "finding": "F-03",
@@ -2760,7 +3162,8 @@
    "issue": "November 2026",
    "amount": 307428,
    "detail": "25,619 runs × $0.12",
-   "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)"
+   "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
+   "status": "Proposed: needs Controller approval"
   },
   {
    "finding": "F-04",
@@ -2772,7 +3175,8 @@
    "issue": "November 2026",
    "amount": 52603,
    "detail": "Amendment one-time charge",
-   "booking": "Nov: Dr 1100 / Cr 2200 $526.03"
+   "booking": "Nov: Dr 1100 / Cr 2200 $526.03",
+   "status": "Proposed: needs Controller approval"
   },
   {
    "finding": "F-05",
@@ -2784,7 +3188,8 @@
    "issue": "November 2026",
    "amount": 10000,
    "detail": "1,000 runs × $0.10",
-   "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)"
+   "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)",
+   "status": "Proposed: needs Controller approval"
   }
  ]
 }

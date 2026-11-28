@@ -12,8 +12,8 @@ var __jscArgs = (typeof arguments !== 'undefined') ? Array.prototype.slice.call(
   const out = isNode ? (s => process.stdout.write(s + '\n')) : print;
   const [exportsDir, refDir, mode = 'json'] = args;   // mode: json | csv:<file name>
   const files = {};
-  Object.keys(E.SCHEMA).forEach(n => {
-    const dir = (n === 'contract_terms.csv' || n === 'approvals.csv') ? refDir : exportsDir;
+  Object.keys(E.SCHEMA).concat(Object.keys(E.OPTIONAL)).forEach(n => {
+    const dir = (n === 'contract_terms.csv' || n === 'approvals.csv' || n in E.OPTIONAL) ? refDir : exportsDir;
     try { files[n] = read(dir + '/' + n); } catch (e) { /* missing file is reported by check C01 */ }
   });
   const results = E.run(files, JSON.parse(read(refDir + '/run_config.json')));

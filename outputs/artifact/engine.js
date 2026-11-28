@@ -83,6 +83,17 @@ const SCHEMA = {
   'approvals.csv': ['message_id','sent_at','sender','applies_to','event_type','amount_usd','service_start','service_end_exclusive','controller_approved','effect_in_review','source_quote','source_document','extracted_by','reviewed_by'],
 };
 
+// Optional reference file: the Controller's decision on each finding (review step R2). Missing means no decisions yet.
+const OPTIONAL = {
+  'decisions.csv': ['finding_key','period','customer_internal_id','customer','component','class','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','decision','approver','decided_at','note'],
+};
+const DECISIONS = ['Pending', 'Approved', 'Rejected', 'Needs information'];
+// A decision is keyed to the finding, not to its amount; the amounts are stored beside it so a later change shows as Stale.
+const findingKey = (period, f) => [period, f.ns || f.customer, f.component, f.class].join('|');
+const AMT_COLS = [['billing_correction_usd', 'bill'], ['rev_4010_adj_usd', 'r4010'], ['rev_4000_adj_usd', 'r4000'], ['reclass_1160_usd', 'rc']];
+const amountsOf = f => { const ra = f.revenueAdj || {}; return { bill: f.billingCorrection || 0, r4010: ra['4010'] || 0, r4000: ra['4000'] || 0, rc: f.reclass || 0 }; };
+const initialsOf = s => String(s || '').trim().split(/\s+/)[0].toUpperCase();
+
 // ---------------------------------------------------------------- main
 function run(files, config) {
   const C = Object.assign({ accounts: { ar: '1100', unbilled: '1150', contractAsset: '1160', deferred: '2200', platformRev: '4000', usageRev: '4010' },
@@ -104,6 +115,13 @@ function run(files, config) {
     const exp = C.expected_row_counts && C.expected_row_counts[name];
     if (exp != null) check('C02', 'Completeness', `Row count: ${name}`, T[name].rows.length === exp ? 'PASS' : 'FAIL',
       `${T[name].rows.length} rows in file; source report states ${exp}`);
+  });
+  Object.keys(OPTIONAL).forEach(name => {
+    if (!(name in files)) { T[name] = { header: OPTIONAL[name], rows: [] }; return; }
+    T[name] = parseCSV(files[name]);
+    const want = OPTIONAL[name], got = T[name].header, same = want.length === got.length && want.every((h, i) => h === got[i]);
+    check('C01', 'Completeness', `Header and shape: ${name}`, same ? 'PASS' : 'FAIL', same ? `${got.length} columns as documented; ${T[name].rows.length} decision row(s)` : `Header differs from the documented columns: ${got.join(', ')}`);
+    if (!same) T[name].rows = [];
   });
   const R = n => T[n].rows;
   const cutoff = epoch(C.cutoff), cutoffDate = localDate(C.cutoff);
@@ -173,9 +191,10 @@ function run(files, config) {
   const missingTerms = Object.keys(reg).filter(d => !terms.some(t => t.document_id === d));
   check('C10', 'Contracts', 'Every executed document in the register has reviewed term lines', missingTerms.length ? 'FAIL' : 'PASS',
     missingTerms.length ? `No terms for ${missingTerms.join(', ')}` : `${Object.keys(reg).length} documents, ${terms.length} term lines with page and quote`);
-  const unreviewed = terms.filter(t => !t.reviewed_by);
-  check('C11', 'Contracts', 'Term lines signed off by a reviewer', unreviewed.length ? 'WARN' : 'PASS',
-    unreviewed.length ? `${unreviewed.length} term lines have no reviewer initials yet (quotes are machine-verified against the PDFs by verify_reference.py)` : 'All term lines reviewed');
+  const unreviewed = terms.filter(t => !(t.reviewed_by || '').trim()), msgRows = R('approvals.csv'), unreviewedMsg = msgRows.filter(a => !(a.reviewed_by || '').trim());
+  check('C11', 'Review', 'AI-read reference lines signed off by a reviewer (R1)', unreviewed.length || unreviewedMsg.length ? 'WARN' : 'PASS',
+    unreviewed.length || unreviewedMsg.length ? `${unreviewed.length} of ${terms.length} term lines and ${unreviewedMsg.length} of ${msgRows.length} message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Every quote is still machine-checked by verify_reference.py.`
+      : `All ${terms.length} term lines and ${msgRows.length} message rows reviewed`);
   const termRows = (sf, term) => terms.filter(t => t.salesforce_account_id === sf && t.term === term).sort((a, b) => a.prec < b.prec ? -1 : 1);
   const onDay = (rows, d) => { let v = null; rows.forEach(r => { if (r.effective_from <= d && d < r.effective_to_exclusive) v = r; }); return v; };
   const monthDays = []; for (let n = dayNo(ms); n < dayNo(me); n++) monthDays.push(dateFromNo(n));
@@ -459,6 +478,7 @@ function run(files, config) {
       const f = { id: fid(), customer: c.name, ns: c.ns, sf: c.sf, component: 'Platform', period: C.period, class: 'Error', why: pWhy,
         billingCorrection: dBillP, revenueAdj: { [A.platformRev]: dRev }, reclass: dReclass, evidence: pEv, jes: [], billingDocs: [], actions: [],
         calc: comps.map(x => `${x.label} = ${fmtUSD(x.c)}`).join(' + ') + ` = ${fmtUSD(expRev)}` };
+      f._relyTerms = Object.values(seg).map(x => x.r);
       f.title = [dBillP > 0 ? `Underbilled ${fmtUSD(dBillP)}` : dBillP < 0 ? `Overbilled ${fmtUSD(-dBillP)}` : 'Billing agrees',
                  dRev ? `${MN} platform revenue ${dRev > 0 ? 'understated' : 'overstated'} ${fmtUSD(Math.abs(dRev))}` : 'Revenue agrees'].join(' · ');
       if (dBillP > 0) f.billingDocs.push({ type: 'Supplemental invoice', customer: c.name, stripe: c.stripe, linked: '(new line)', service: oneTime.filter(t => t.effective_from < me && ms < t.effective_to_exclusive).map(t => `${t.effective_from} to ${t.effective_to_exclusive}`).join(', ') || `${ms} to ${me}`,
@@ -515,6 +535,54 @@ function run(files, config) {
   findings.sort((a, b) => rank[a.class] - rank[b.class] || Math.abs(b.billingCorrection) + sumAdj(b) - (Math.abs(a.billingCorrection) + sumAdj(a)));
   findings.forEach((f, i) => f.id = 'F-' + String(i + 1).padStart(2, '0'));
 
+  // ======================================================================= human review: R1 (reference lines signed off), R2 (Controller decision)
+  // Code enforces the review; it never performs it. An approval counts only when the finding's reference lines are reviewed,
+  // the approver did not review them, and the amounts are the ones that were approved.
+  const termAt = {}; terms.forEach(t => termAt[t._line] = t);
+  const apprAt = {}; appr.forEach(a => apprAt[a._line] = a);
+  const decRows = R('decisions.csv'), usedDec = new Set();
+  findings.forEach(f => {
+    const rel = [], seenRel = new Set();
+    const add = (file, row) => { if (!row || seenRel.has(file + row._line)) return; seenRel.add(file + row._line);
+      rel.push({ file, line: row._line, key: file === 'contract_terms.csv' ? row.term_line_id : row.message_id, reviewed_by: (row.reviewed_by || '').trim() }); };
+    f.evidence.forEach(e => { if (e.file === 'contract_terms.csv') add(e.file, termAt[e.line]); if (e.file === 'approvals.csv') add(e.file, apprAt[e.line]); });
+    (f._relyTerms || []).forEach(t => add('contract_terms.csv', t)); delete f._relyTerms;
+    const unrev = rel.filter(x => !x.reviewed_by), key = findingKey(C.period, f), amt = amountsOf(f);
+    const rv = { key, relies: rel, unreviewed: unrev.map(x => x.key), terms: unrev.length ? 'Provisional' : 'Reviewed',
+                 decision: 'Pending', approver: '', decided_at: '', note: '', state: f.class === 'Explained' ? 'n/a' : 'Pending', reason: '', line: null };
+    const d = f.class === 'Explained' ? null : decRows.find(x => x.finding_key === key);
+    if (d) {
+      usedDec.add(d);
+      Object.assign(rv, { decision: DECISIONS.includes(d.decision) ? d.decision : 'Pending', approver: d.approver, decided_at: d.decided_at, note: d.note, line: d._line });
+      const stale = rv.decision !== 'Pending' && AMT_COLS.some(([col, k]) => (cents(d[col]) || 0) !== amt[k]);
+      if (stale) Object.assign(rv, { state: 'Stale', reason: 'The amounts changed after this decision was recorded. Decide again.' });
+      else if (rv.decision === 'Approved') {
+        const reviewers = new Set(rel.map(x => initialsOf(x.reviewed_by)).filter(Boolean));
+        if (!initialsOf(d.approver)) Object.assign(rv, { state: 'Blocked', reason: 'The approval has no approver initials.' });
+        else if (unrev.length) Object.assign(rv, { state: 'Blocked', reason: `${unrev.length} reference line(s) behind this finding are not reviewed yet (R1).` });
+        else if (reviewers.has(initialsOf(d.approver))) Object.assign(rv, { state: 'Blocked', reason: 'The approver also reviewed the reference lines behind this finding. Another person must approve.' });
+        else rv.state = 'Approved';
+      } else rv.state = rv.decision;
+    }
+    f.review = rv;
+    const status = rv.state === 'Approved' ? `Approved by ${initialsOf(rv.approver)} on ${rv.decided_at || '(no date)'}` : 'Proposed: needs Controller approval';
+    f.jes.forEach(j => j.status = status); f.billingDocs.forEach(b => b.status = status);
+  });
+  const act = findings.filter(f => f.class !== 'Explained'), nState = st => act.filter(f => f.review.state === st).length;
+  const blocked = act.filter(f => f.review.state === 'Blocked'), staleF = act.filter(f => f.review.state === 'Stale');
+  const provisional = findings.filter(f => f.review.terms === 'Provisional');
+  const decEv = f => ev('decisions.csv', f.review.line, f.id, `${f.review.state}: ${f.review.reason}`);
+  check('C19', 'Review', 'Every finding that needs action has a Controller decision (R2)', act.every(f => ['Approved', 'Rejected', 'Needs information'].includes(f.review.state)) ? 'PASS' : 'WARN',
+    `${nState('Approved')} approved · ${nState('Rejected')} rejected · ${nState('Needs information')} need information · ${nState('Pending')} pending · ${blocked.length} blocked · ${staleF.length} stale. ${provisional.length} finding(s) rest on unreviewed reference lines.`,
+    blocked.concat(staleF).map(decEv));
+  const sod = blocked.filter(f => f.review.reason.startsWith('The approver also'));
+  check('C20', 'Review', 'Approver is not the person who reviewed the reference lines (segregation of duties)', sod.length ? 'WARN' : 'PASS',
+    sod.length ? `${sod.length} approval(s) blocked: ${sod.map(f => f.id).join(', ')}` : nState('Approved') ? `${nState('Approved')} approval(s); none by a reviewer of the lines behind them` : 'No approvals recorded yet', sod.map(decEv));
+  const orphanDec = decRows.filter(x => x.period === C.period && !usedDec.has(x)), oddDec = decRows.filter(x => x.period === C.period && x.decision && !DECISIONS.includes(x.decision));
+  check('C21', 'Review', 'Decisions match this run (no stale, unknown or orphan decisions)', orphanDec.length || oddDec.length || staleF.length ? 'WARN' : 'PASS',
+    orphanDec.length || oddDec.length || staleF.length ? `${staleF.length} stale · ${oddDec.length} with an unknown decision value · ${orphanDec.length} for a finding not in this run` : `${decRows.filter(x => x.period === C.period).length} decision row(s) for ${C.period}, all matched`,
+    orphanDec.concat(oddDec).map(x => ev('decisions.csv', x._line, x.finding_key, `decision "${x.decision}" has no matching finding or is not one of: ${DECISIONS.join(', ')}`)));
+
   // ---- summary and bridges
   const sum = (k) => grid.reduce((s, g) => s + k(g), 0);
   const errs = findings.filter(f => f.class === 'Error');
@@ -530,6 +598,7 @@ function run(files, config) {
     gl4000: sum(g => g.platform.glRev), exp4000: sum(g => g.platform.expRev),
     counts: { Error: errs.length, Open: findings.filter(f => f.class === 'Open').length, Explained: findings.filter(f => f.class === 'Explained').length, Followup: followups.length },
     ready: !checks.some(c => c.status === 'FAIL'),
+    review: { approved: nState('Approved'), pending: nState('Pending'), blocked: blocked.length, stale: staleF.length, rejected: nState('Rejected'), needsInfo: nState('Needs information'), provisional: provisional.length },
   };
   amendNotLoaded.forEach(d => followups.push({ customer: (bySf[d.salesforce_account_id] || {}).name, period: 'Next billing run', text: `Load ${d.document_id} into Stripe so ${MON[+me.slice(5, 7) - 1]} service bills on the amended terms.`, evidence: [ev('contract_register.csv', d._line, d.document_id, 'billing_loaded_at blank')] }));
   return { config: C, summary, checks, findings, followups, grid, jes: findings.flatMap(f => f.jes.map(j => Object.assign({ finding: f.id }, j))),
@@ -543,20 +612,41 @@ function run(files, config) {
 }
 
 // ---------------------------------------------------------------- CSV exports (shared by the app and the CLI)
-function toCSV(rows) { return rows.map(r => r.map(x => { const s = String(x == null ? '' : x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n') + '\n'; }
+function toCSV(rows, eol = '\n') { return rows.map(r => r.map(x => { const s = String(x == null ? '' : x); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join(eol) + eol; }
+// Reference files (written by Python's csv module) use CRLF. Rewriting one with these helpers changes only the cells that were edited.
+const writeRef = (header, rows) => toCSV([header].concat(rows.map(o => header.map(h => o[h]))), '\r\n');
+function setColumn(text, keyCol, col, values) {
+  const t = parseCSV(text);
+  t.rows.forEach(r => { if (Object.prototype.hasOwnProperty.call(values, r[keyCol])) r[col] = values[r[keyCol]]; });
+  return writeRef(t.header, t.rows);
+}
+// decisions.csv for download: one row per finding that needs action, edits applied, rows from other periods and orphan rows kept.
+function decisionsCSV(r, baseText, edits) {
+  const H = OPTIONAL['decisions.csv'], period = r.summary.period;
+  const base = baseText ? parseCSV(baseText).rows : [], mine = base.filter(x => x.period === period);
+  const out = base.filter(x => x.period !== period);
+  const usdAmts = f => { const a = amountsOf(f), o = {}; AMT_COLS.forEach(([col, k]) => o[col] = usd(a[k])); return o; };
+  r.findings.filter(f => f.class !== 'Explained').forEach(f => {
+    const k = f.review.key, e = edits && edits[k], old = mine.find(x => x.finding_key === k);
+    const head = { finding_key: k, period, customer_internal_id: f.ns, customer: f.customer, component: f.component, class: f.class };
+    if (e) out.push(Object.assign(head, usdAmts(f), { decision: e.decision || 'Pending', approver: e.approver || '', decided_at: e.decided_at || '', note: e.note || '' }));
+    else if (old) out.push(old);
+    else out.push(Object.assign(head, usdAmts(f), { decision: 'Pending', approver: '', decided_at: '', note: '' }));
+  });
+  mine.filter(x => !r.findings.some(f => f.review.key === x.finding_key)).forEach(x => out.push(x));
+  return writeRef(H, out);
+}
 const usd = c => (c / 100).toFixed(2);
-const decisionKey = (r, f) => `dec|${r.summary.period}|${f.customer}|${f.component}|${f.title.split(' ·')[0]}`;
-function exportsCSV(r, decisions) {
-  const dec = f => (decisions && decisions[decisionKey(r, f)]) || {};
+function exportsCSV(r) {
   return {
-    'findings.csv': toCSV([['finding','class','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','tests','calculation','actions','evidence','review_status','approver','review_note']]
+    'findings.csv': toCSV([['finding','class','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','tests','calculation','actions','evidence','review_status','approver','review_note','decided_at','terms_review','unreviewed_lines']]
       .concat(r.findings.map(f => [f.id, f.class, f.customer, f.ns, f.component, f.period, f.title, usd(f.billingCorrection), usd((f.revenueAdj || {})['4010'] || 0), usd((f.revenueAdj || {})['4000'] || 0), usd(f.reclass || 0),
         f.exposure ? usd(f.exposure[1]) : '', f.why.map(w => w.test).join(' '), f.calc || '', f.actions.join(' | '), f.evidence.map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | '),
-        dec(f).status || (f.class === 'Explained' ? 'n/a' : 'Pending'), dec(f).by || '', dec(f).note || '']))),
+        f.review.state, f.review.approver, f.review.note, f.review.decided_at, f.review.terms, f.review.unreviewed.join(' | ')]))),
     'proposed_october_jes.csv': toCSV([['finding','posting_period','customer_internal_id','customer','account','debit','credit','memo','calculation','status']]
       .concat(r.jes.flatMap(j => j.lines.map(l => [j.finding, j.period, j.ns, j.customer, l.account, l.debit ? usd(l.debit) : '', l.credit ? usd(l.credit) : '', j.memo, j.calc, j.status])))),
-    'proposed_billing_corrections.csv': toCSV([['finding','document','customer','stripe_customer','linked_invoice','service_period','issue','amount_usd','basis','booking_when_issued']]
-      .concat(r.billingDocs.map(b => [b.finding, b.type, b.customer, b.stripe, b.linked, b.service, b.issue, usd(Math.abs(b.amount)), b.detail, b.booking]))),
+    'proposed_billing_corrections.csv': toCSV([['finding','document','customer','stripe_customer','linked_invoice','service_period','issue','amount_usd','basis','booking_when_issued','status']]
+      .concat(r.billingDocs.map(b => [b.finding, b.type, b.customer, b.stripe, b.linked, b.service, b.issue, usd(Math.abs(b.amount)), b.detail, b.booking, b.status]))),
     'four_way_match.csv': toCSV([['customer','netsuite_id','allowance','rate_usd','metered_runs','expected_usage_usd','stripe_usage_net_usd','gl_4010_usd','usage_status','expected_platform_rev_usd','gl_4000_usd','target_1160_usd','platform_status']]
       .concat(r.grid.map(g => [g.customer, g.ns, g.usage.allowance, (g.usage.rate / 1e6).toFixed(4), g.usage.accounts ? g.usage.units : '', g.usage.accounts ? usd(g.usage.expNet) : '', usd(g.usage.billedNet), usd(g.usage.accrC), g.status.usage, usd(g.platform.expRev), usd(g.platform.glRev), usd(g.platform.target1160), g.status.platform]))),
     'checks.csv': toCSV([['id','group','check','result','detail']].concat(r.checks.map(c => [c.id, c.group, c.name, c.status, c.detail]))),
@@ -568,6 +658,6 @@ function exportsCSV(r, decisions) {
   };
 }
 
-const api = { run, parseCSV, SCHEMA, fmtUSD, fmtRate, divRound, scaled, exportsCSV, decisionKey, monthName };
+const api = { run, parseCSV, SCHEMA, OPTIONAL, DECISIONS, fmtUSD, fmtRate, divRound, scaled, exportsCSV, findingKey, decisionsCSV, setColumn, monthName };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BillingEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
