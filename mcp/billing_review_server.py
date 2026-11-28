@@ -2,7 +2,7 @@
 """Read-only MCP server (stdio) for the RelayCloud billing review.
 
 It exposes the existing pipeline to an MCP client such as Claude Code or Claude Desktop:
-./run.sh verifies the AI-read reference files, runs the deterministic engine (app/engine.js) and
+./run.sh verifies the extracted reference files, runs the deterministic engine (app/engine.js) and
 runs the independent Python recompute. This server only runs that script and reads its results.
 
 Read-only by design:
@@ -431,7 +431,7 @@ def _schema(props, required=()):
 
 TOOLS = [
     {"name": "run_review",
-     "description": ("Run the full billing review with ./run.sh: (1) verify the AI-read reference files against the contract text, "
+     "description": ("Run the full billing review with ./run.sh: (1) verify the extracted reference files against the contract text, "
                      "(2) run the deterministic engine (contract <-> metering <-> Stripe <-> NetSuite), (3) independent Python "
                      "recompute. If a gate stops the run, returns isError with run.sh's message. On success, caches the results "
                      "for the other tools and returns readiness, finding counts, underbilled/overbilled, revenue changes, "

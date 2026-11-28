@@ -2,16 +2,18 @@
 
 For each customer, this review checks that four sources agree: **contract ↔ metering ↔ Stripe ↔ NetSuite**. Each disagreement becomes a finding. A finding comes with its evidence, a proposed billing fix (November issue date) and, where October's books are wrong, a proposed October JE. Nothing is posted or issued.
 
-**Claude reads the documents. Code does every calculation. People approve.**
+**A parser and Claude read the documents. Code does every calculation. People approve.**
 
 ## How it works
 
 1. **Get the package.** It holds 12 CSV exports (Salesforce, metering, Stripe, NetSuite), the contract PDFs and the Controller's messages. `source/` is October 2026, untouched.
-2. **Claude reads the PDFs.** It copies each contract term (allowance, rate, fee, dates) into `reference/contract_terms.csv`, and each approval or request in the messages into `reference/approvals.csv`. Next to each value it pastes the exact sentence it came from. This is the only AI step.
-3. **Gate 1 checks what Claude read.** Each pasted sentence must appear word for word in its PDF, and each value must appear in its sentence (167 checks). If one fails, the run stops.
-4. **The engine does the math.** For each customer it works out what should have been billed and booked, and compares the result with Stripe and NetSuite. Before any finding counts, 45 checks run on the data and the review state: row counts against START_HERE, duplicates, late records, mappings, GL balance, opening balances and sign-offs.
-5. **Gate 3 checks the engine.** A separate Python script recomputes 240 numbers from the raw files without the engine or Claude's table. If any number differs, the run stops.
-6. **People sign off.** A reviewer initials each line Claude read (R1). Then the Controller, a different person, approves or rejects each finding (R2). Until both happen, every fix stays **Proposed**.
+2. **The terms are read from the PDFs.** A parser reads the 30 standard order forms, which share one template. Claude reads the 2 amendments and the Controller's messages. This is the only AI step. Each term (allowance, rate, fee, dates) goes into `reference/contract_terms.csv`, and each approval or request goes into `reference/approvals.csv`. Next to each value is the exact sentence it came from.
+3. **Gate 1 checks what was read.** Each sentence must appear word for word in the text extracted from its PDF. Each value must appear in its sentence as a whole number; for a change "from X to Y", the value must be Y. There are 167 checks. If one fails, the run stops.
+4. **Gate 2: the engine does the math.** For each customer, it works out what should have been billed and booked. It then compares the result with Stripe and NetSuite, for usage and for the platform billing periods that cover October. Before any finding counts, 45 checks run: row counts against START_HERE, duplicates, late records, mappings, GL balance, opening balances and sign-offs. That is 22 kinds of check; the file checks repeat for each file.
+5. **Gate 3 checks the engine.** A separate Python script recomputes 240 key numbers from the raw files without the engine or the terms table. For each customer, it covers runs, allowance, expected and billed usage, GL 4010, expected platform revenue, GL 4000 and the 1160 target, plus the unverified usage. If any number differs, the run stops.
+6. **People sign off.** A reviewer initials each extracted line (R1). Then the Controller, a different person, approves or rejects each finding (R2). Until both happen, every fix stays **Proposed**.
+
+C01–C22 are the checks and T01–T12 are the match tests on each finding. The app's Checks tab and the flow chart explain each one.
 
 `sh run.sh` runs steps 3 to 5 in a few seconds. For a picture of the flow and an explanation of every check, open `outputs/billing-battle-flow.html` in a browser.
 
@@ -62,7 +64,8 @@ The app has six tabs: Summary, Four-way match, Findings, Review terms (R1), Prop
 | Underbilled (October service) | **$6,835.53**: Juniper Signal Works $3,135.22, Yarrow Ridge $3,074.28, Meridian $526.03, Beacon Marsh $100.00 |
 | Overbilled (October service) | **$3,096.80**: Cedar Harbor Labs |
 | October revenue change | **+$3,638.73**: 4010 +$3,112.70, 4000 +$526.03, plus an incremental 1160 reclass of $526.03 |
-| Conditional exposure (not booked) | $0.00 to $19,904.80: 49,762 runs on an unverified workspace |
+| Conditional exposure (not booked) | $0.00 to $19,904.80: 49,762 runs on an unverified workspace × the highest contract rate ($0.40). The owner is unknown, so this is a ceiling, not a guess at the customer. |
+| Platform billing | The invoices for the billing periods that cover October agree with the contracts for 29 of 30 customers. Meridian's $526.03 catch-up is missing (F-04). |
 | Bridges | GL 4010 $74,831.90 → $77,944.60 expected. GL 4000 $93,764.36 → $94,290.39 expected |
 
 | ID | Customer | What the four sources show | Billing fix (Nov issue date) | October JE |
@@ -72,12 +75,12 @@ The app has six tabs: Summary, Four-way match, Findings, Review terms (R1), Prop
 | F-03 | Yarrow Ridge | 25,619 runs over the allowance, with no usage invoice and no accrual. | Usage invoice $3,074.28 | Dr 1150 / Cr 4010 $3,074.28 |
 | F-04 | Meridian Process Systems | Amendment AM-OF-2026-164 ($48K → $60K from Oct 16) was never loaded. The $526.03 catch-up was not billed, and the increment was not recognized. | Supplemental invoice $526.03 | Dr 2200 / Cr 4000 $526.03; Dr 1160 / Cr 2200 $526.03 |
 | F-05 | Beacon Marsh | 1,000 runs for Oct 31 arrived on Nov 3, after the Nov 1 invoice. The Nov 5 accrual already includes them. | Supplemental invoice $100.00 | **None.** The books are already right. The $100 left in 1150 clears when the invoice posts. |
-| F-06 | Workspace pa_676b6b455e0887 | 49,762 runs with no verified owner (MSG-2026-131). Not mapped to any customer, including Willow Passage. | None | None. Product Operations must verify the owner. |
+| F-06 | Workspace pa_676b6b455e0887 | 49,762 runs with no verified owner (MSG-2026-131). Not mapped to any customer, including Willow Passage, whose own October usage cannot be measured (no verified product account, check C05). | None | None. Product Operations must verify the owner, and Willow's product account. |
 | F-07 to F-13 | Explained | The void Alder credit. Zephyr's approved $100 concession, applied once. The Westhaven duplicate row, excluded. Aspen Vale, under its allowance. Silver Current and Timberline, added up correctly. Willow's $250 request, not approved. | None | None |
 
-Follow-ups for later service:
+Follow-ups for later service (`followups.csv`):
 - Meridian's Nov 1 platform invoice is $4,000 against $5,000.
-- Load both amendments and fix the Juniper Signal Works price before the Dec 1 run.
+- Before the Dec 1 run, load both amendments into Stripe and correct the Juniper Signal Works price from $0.05 to $0.16. Otherwise the same errors repeat on November service.
 - Add an increment element to Meridian's revenue plan, with the base unchanged.
 
 The files in `outputs/` are `findings.csv`, `proposed_jes.csv`, `proposed_billing_corrections.csv`, `four_way_match.csv`, `checks.csv`, `followups.csv`, `summary.csv` and `results.json`. Each finding cites its file and CSV line, and the line number is the Excel row number.
@@ -92,7 +95,7 @@ The code does not do the review. It enforces it.
 
 | Rule | If it fails |
 |---|---|
-| Every AI-read line behind the finding is reviewed (R1) | The finding is **Provisional**, and an approval is **Blocked** |
+| Every extracted line behind the finding is reviewed (R1) | The finding is **Provisional**, and an approval is **Blocked** |
 | The approver did not review those lines | **Blocked** (check C20, segregation of duties) |
 | The amounts are the ones that were approved | **Stale**: decide again (check C21) |
 
@@ -114,11 +117,11 @@ Claude needs `pypdf` to read new PDFs. Install it once with `python3 -m venv .ve
 
 | Criterion | What the build does | Where to see it |
 |---|---|---|
-| **ACCT'G INTEL** (25) | <ul><li>Each amendment changes only the terms it names.</li><li>Partial months are weighted by days (Cedar Harbor's allowance: 37,742).</li><li>A platform increment is added to the base, not substituted for it (Meridian).</li><li>A request is not an approval (Willow's $250).</li><li>Each finding keeps the billing fix and the October JE separate. F-05 is a billing fix with no JE.</li><li>Underbilling, overbilling and exposure are never added together.</li><li>Findings are ranked Error, Open, Explained. Each action names its team.</li><li>Later-service issues are listed as follow-ups.</li></ul> | Findings tab, `findings.csv`, `followups.csv` |
+| **ACCT'G INTEL** (25) | <ul><li>Each amendment changes only the terms it names.</li><li>Partial months are weighted by days (Cedar Harbor's allowance: 37,742).</li><li>A platform increment is added to the base, not substituted for it (Meridian).</li><li>A request is not an approval (Willow's $250).</li><li>Each finding keeps the billing fix and the October JE separate. F-05 is a billing fix with no JE.</li><li>Underbilling, overbilling and exposure are never added together.</li><li>Findings are ranked Error, Open, Explained, and by amount within each class. Each action names its team.</li><li>Later-service issues are listed as follow-ups.</li></ul> | Findings tab, `findings.csv`, `followups.csv` |
 | **BUILD** (25) | <ul><li>Run it with one question to Claude, one command (`sh run.sh`), or a browser page with nothing to install.</li><li>It reruns on a new month from a new folder and a new `run_config.json`.</li><li>A fresh clone reproduces every committed output byte for byte.</li></ul> | Sections 1, 2 and 5 |
-| **DATA** (20) | <ul><li>Mappings: Salesforce ↔ Stripe ↔ NetSuite ↔ product accounts, with effective dates (C03, C04, C13).</li><li>The unverified workspace is not forced onto a customer. A customer with no verified account shows "Not measurable", not zero.</li><li>Usage: de-duplicated (C06), population agreed to START_HERE (C07), close cutoff (C08), daily batch controls for all 61 days (C09), and late ingestion (T06).</li><li>Ledger: every GL entry balances (C14), opening balances (C16), the revenue plan joins the GL (C17), the prior-month accrual is released (C18), and the revenue bridges tie.</li></ul> | Checks tab, `checks.csv`, Four-way match tab |
-| **CONTROLS** (15) | <ul><li>Completeness: row counts (C02), every contract document has terms (C10), formats (C22).</li><li>Tracing: every finding cites file:line and shows its calculation. Every AI-read value carries a verbatim quote, checked by Gate 1. Every number is recomputed by Gate 3.</li><li>Uncertainty is visible: Open findings, an exposure range, and Provisional and Not ready states.</li><li>Duplicates are stopped: the duplicate usage row is excluded once, an issued credit is netted so it is not proposed again (Zephyr), a void credit has no effect (Alder), and a billing fix whose revenue is already accrued gets no JE (Beacon Marsh).</li><li>Unsupported fixes are stopped: no entry for usage with no verified owner, and none for unapproved requests.</li><li>R1 and R2 are enforced, with segregation of duties and stale-approval checks (C11, C19–C21).</li><li>The break test proves the checks fire.</li></ul> | Checks tab, section 4, section 7 |
-| **STACK** (15) | <ul><li>Claude only reads documents and explains results. It never produces a number.</li><li>The engine is one JavaScript file with no dependencies (`app/engine.js`). The browser and the command line both use it.</li><li>The gates, the recompute and the MCP server use the Python standard library only.</li><li>There is no database, no hosted service and no build step.</li></ul> | `app/`, `work/scripts/`, `mcp/` |
+| **DATA** (20) | <ul><li>Mappings: Salesforce ↔ Stripe ↔ NetSuite ↔ product accounts, with effective dates (C03, C04, C13).</li><li>Platform billing: the billing periods that cover October are reconciled to Stripe, and revenue is allocated by days ÷ 365.</li><li>The unverified workspace is not forced onto a customer. A customer with no verified account shows "Not measurable", not zero.</li><li>Usage: de-duplicated (C06), population agreed to START_HERE (C07), close cutoff (C08), daily batch controls for all 61 days (C09), and late ingestion (T06).</li><li>Ledger: every GL entry balances (C14), opening balances (C16), the revenue plan joins the GL (C17), the prior-month accrual is released (C18), and the revenue bridges tie.</li></ul> | Checks tab, `checks.csv`, Four-way match tab |
+| **CONTROLS** (15) | <ul><li>Completeness: row counts (C02), every contract document has terms (C10), formats (C22).</li><li>Tracing: every finding cites file:line and shows its calculation. Every extracted value carries a verbatim quote. Gate 1 checks the quote and the value, and a test proves that a misread value stops the run. Gate 3 recomputes 240 key numbers.</li><li>Uncertainty is visible: Open findings, an exposure range, and Provisional and Not ready states.</li><li>Duplicates are stopped: the duplicate usage row is excluded once, an issued credit is netted so it is not proposed again (Zephyr), a void credit has no effect (Alder), and a billing fix whose revenue is already accrued gets no JE (Beacon Marsh).</li><li>Unsupported fixes are stopped: no entry for usage with no verified owner, and none for unapproved requests.</li><li>R1 and R2 are enforced, with segregation of duties and stale-approval checks (C11, C19–C21).</li><li>The break test proves the checks fire.</li></ul> | Checks tab, section 4, section 7 |
+| **STACK** (15) | <ul><li>Claude reads only what a parser cannot (the amendments and the messages) and explains results. It never produces a number.</li><li>The engine is one JavaScript file with no dependencies (`app/engine.js`). The browser and the command line both use it.</li><li>The gates, the recompute and the MCP server use the Python standard library only.</li><li>There is no database, no hosted service and no build step.</li></ul> | `app/`, `work/scripts/`, `mcp/` |
 
 ## 7. How you know the numbers are right
 
@@ -126,6 +129,7 @@ Claude needs `pypdf` to read new PDFs. Install it once with `python3 -m venv .ve
 |---|---|---|
 | Full run | `sh run.sh` | All 3 gates pass on October. The engine and the recompute agree on 240 of 240 numbers. |
 | Break test | `sh run.sh break_test reference outputs/break_test` | All 5 injected faults are caught (`break_test/FAULTS.md`). The run exits with code 3. |
+| Gate 1 misreads | `python3 -I work/scripts/gate1_misread_test.py` | A misread value stops the run: 6 misreads (a moved decimal, a dropped digit, the old value of a change) and 6 stops. |
 | Review gates | `python3 -I work/scripts/review_gate_test.py` | R1 and R2 block what they should (7 tests on temporary copies, with test initials). |
 | MCP server | `python3 -I work/scripts/mcp_smoke_test.py` | The server is read-only and safe (24 checks). |
 

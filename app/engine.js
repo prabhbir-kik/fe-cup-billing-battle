@@ -224,7 +224,7 @@ function run(files, config) {
   check('C10', 'Contracts', 'Every executed document in the register has term lines', missingTerms.length ? 'FAIL' : 'PASS',
     missingTerms.length ? `No terms for ${missingTerms.join(', ')}` : `${Object.keys(reg).length} documents, ${terms.length} term lines with page and quote`);
   const unreviewed = terms.filter(t => !(t.reviewed_by || '').trim()), msgRows = R('approvals.csv'), unreviewedMsg = msgRows.filter(a => !(a.reviewed_by || '').trim());
-  check('C11', 'Review', 'AI-read reference lines signed off by a reviewer (R1)', unreviewed.length || unreviewedMsg.length ? 'WARN' : 'PASS',
+  check('C11', 'Review', 'Extracted reference lines signed off by a reviewer (R1)', unreviewed.length || unreviewedMsg.length ? 'WARN' : 'PASS',
     unreviewed.length || unreviewedMsg.length ? `${unreviewed.length} of ${terms.length} term lines and ${unreviewedMsg.length} of ${msgRows.length} message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.`
       : `All ${terms.length} term lines and ${msgRows.length} message rows reviewed`);
   const termRows = (sf, term) => terms.filter(t => t.salesforce_account_id === sf && t.term === term).sort((a, b) => a.prec < b.prec ? -1 : 1);
@@ -369,6 +369,8 @@ function run(files, config) {
     if (uLines.length && uPrior.length && uPrior[0].unitMicro !== uLines[0].unitMicro && !rateRows.some(t => t.effective_from > pms && t.effective_from < me))
       why.push({ test: 'T04', text: `Price changed from ${fmtRate(uPrior[0].unitMicro)} last month to ${fmtRate(uLines[0].unitMicro)} with no contract document changing the rate`,
         evidence: [ev('stripe_invoice_lines.csv', uPrior[0]._line, uPrior[0].inv.number, `prior month at ${fmtRate(uPrior[0].unitMicro)} on price ${uPrior[0].price_id}`), ev('stripe_invoice_lines.csv', uLines[0]._line, uLines[0].inv.number, `this month at ${fmtRate(uLines[0].unitMicro)} on price ${uLines[0].price_id}`)] });
+    if (uLines.length && uLines.some(l => l.unitMicro !== rate)) followups.push({ customer: c.name, period: 'Next billing run', text: `Correct Stripe price ${uLines[0].price_id} from ${fmtRate(uLines[0].unitMicro)} to the contract rate ${fmtRate(rate)} so ${NXa} service bills correctly.`,
+      evidence: [ev('stripe_invoice_lines.csv', uLines[0]._line, uLines[0].inv.number, `${fmtRate(uLines[0].unitMicro)}/run on price ${uLines[0].price_id}`)] });
     if (!uLines.length && grossC > 0) why.push({ test: 'T05', text: `No usage invoice was issued, but ${overUnits.toLocaleString()} runs exceed the allowance` });
     if (lateUnits) why.push({ test: 'T06', text: `${lateUnits.toLocaleString()} runs were ingested after the usage invoice was created (${lateRecs.map(r => r.service_date + ' ingested ' + r.ingested_at).join('; ')})`,
       evidence: lateRecs.map(r => ev('product_usage.csv', r._line, r.record_id, `${r.units} runs for ${r.service_date}, ingested ${r.ingested_at}; invoice created ${uLines[0].inv.created}`)) });
@@ -500,7 +502,8 @@ function run(files, config) {
     const existing1160 = OB(c.ns, A.contractAsset) + glSum(c.ns, A.contractAsset, PL, ['reclass']);
     const dReclass = target1160 - existing1160;
     const dBillP = expBillC - billC;
-    g.platform = { expBillC, billC, expRev, glRev, comps: comps.map(x => `${x.label} = ${fmtUSD(x.c)}`), target1160, existing1160, plan: planRow ? cents(planRow['Recognized Amount']) : null,
+    const billPeriods = covering.map(p => `${p.p0} to ${p.p1}`).concat(oneTime.filter(t => t.effective_from < me && ms < t.effective_to_exclusive).map(t => `one-time ${t.document_id}`)).join(' + ');
+    g.platform = { expBillC, billC, billPeriods, expRev, glRev, comps: comps.map(x => `${x.label} = ${fmtUSD(x.c)}`), target1160, existing1160, plan: planRow ? cents(planRow['Recognized Amount']) : null,
                    freq: invRows[0] ? invRows[0].billing_frequency : '', annual: feeRows[0] ? cents(feeRows[0].value) : 0 };
 
     if (dBillP || dRev || dReclass) {
@@ -557,8 +560,9 @@ function run(files, config) {
       why: [{ test: 'T12', text: `${rs.length} usage records on a product account with no verified Salesforce owner. Not assigned to any customer and not treated as zero.` }],
       evidence: [ev('product_account_mapping.csv', p.line, p.pa, `salesforce_account_id blank; label "${p.label}"`)].concat(hold.map(a => ev('approvals.csv', a._line, a.message_id, `"${a.source_quote}"`))),
       billingCorrection: 0, revenueAdj: {}, exposure: [0, divRound(u * maxRate, 10000)], jes: [], billingDocs: [],
-      calc: `Upper bound = ${u.toLocaleString()} runs × highest contract overage rate ${fmtRate(maxRate)}; lower bound $0 if the workspace is internal.${reach}`,
-      actions: ['Product Operations: verify the owner. Billing may assign the usage only after that.', 'No JE, no invoice and no credit until ownership is verified.'] });
+      calc: `Upper bound = ${u.toLocaleString()} runs × highest contract overage rate ${fmtRate(maxRate)} (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.${reach}`,
+      actions: ['Product Operations: verify the owner. Billing may assign the usage only after that.', 'No JE, no invoice and no credit until ownership is verified.']
+        .concat(noPA.length ? [`Product Operations: also confirm the product account for ${noPA.map(c => c.name).join('; ')}; ${noPA.length > 1 ? 'their' : 'its'} ${MN} usage cannot be measured until then (check C05). Do not assign this workspace to ${noPA.length > 1 ? 'them' : 'it'} by elimination.`] : []) });
   });
   appr.filter(a => a.event_type === 'concession_request' && a.controller_approved !== 'Y').forEach(a => {
     const sf = a.applies_to; const approved = apprFor(sf, 'concession_approval').some(x => x.controller_approved === 'Y');
@@ -588,7 +592,7 @@ function run(files, config) {
     f.evidence.forEach(e => { if (e.file === 'contract_terms.csv') add(e.file, termAt[e.line]); if (e.file === 'approvals.csv') add(e.file, apprAt[e.line]); });
     (f._relyTerms || []).forEach(t => add('contract_terms.csv', t)); delete f._relyTerms;
     const unrev = rel.filter(x => !x.reviewed_by), key = findingKey(C.period, f), amt = amountsOf(f);
-    const rv = { key, relies: rel, unreviewed: unrev.map(x => x.key), terms: unrev.length ? 'Provisional' : 'Reviewed',
+    const rv = { key, relies: rel, unreviewed: unrev.map(x => x.key), terms: !rel.length ? 'n/a' : unrev.length ? 'Provisional' : 'Reviewed',
                  decision: 'Pending', approver: '', decided_at: '', note: '', state: f.class === 'Explained' ? 'n/a' : 'Pending', reason: '', line: null };
     const d = f.class === 'Explained' ? null : decRows.find(x => x.finding_key === key);
     if (d) {
@@ -681,14 +685,14 @@ function exportsCSV(r) {
   return {
     'findings.csv': toCSV([['finding','class','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','tests','calculation','actions','evidence','review_status','approver','review_note','decided_at','terms_review','unreviewed_lines']]
       .concat(r.findings.map(f => [f.id, f.class, f.customer, f.ns, f.component, f.period, f.title, usd(f.billingCorrection), usd((f.revenueAdj || {})['4010'] || 0), usd((f.revenueAdj || {})['4000'] || 0), usd(f.reclass || 0),
-        f.exposure ? usd(f.exposure[1]) : '', f.why.map(w => w.test).join(' '), f.calc || '', f.actions.join(' | '), f.evidence.map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | '),
+        f.exposure ? usd(f.exposure[1]) : '', [...new Set(f.why.map(w => w.test))].join(' '), f.calc || '', f.actions.join(' | '), f.evidence.map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | '),
         f.review.state, f.review.approver, f.review.note, f.review.decided_at, f.review.terms, f.review.unreviewed.join(' | ')]))),
     'proposed_jes.csv': toCSV([['finding','posting_period','customer_internal_id','customer','account','debit','credit','memo','calculation','status']]
       .concat(r.jes.flatMap(j => j.lines.map(l => [j.finding, j.period, j.ns, j.customer, l.account, l.debit ? usd(l.debit) : '', l.credit ? usd(l.credit) : '', j.memo, j.calc, j.status])))),
     'proposed_billing_corrections.csv': toCSV([['finding','document','customer','stripe_customer','linked_invoice','service_period','issue','amount_usd','basis','booking_when_issued','status']]
       .concat(r.billingDocs.map(b => [b.finding, b.type, b.customer, b.stripe, b.linked, b.service, b.issue, usd(Math.abs(b.amount)), b.detail, b.booking, b.status]))),
-    'four_way_match.csv': toCSV([['customer','netsuite_id','allowance','rate_usd','metered_runs','expected_usage_usd','stripe_usage_net_usd','gl_4010_usd','usage_status','expected_platform_rev_usd','gl_4000_usd','target_1160_usd','platform_status']]
-      .concat(r.grid.map(g => [g.customer, g.ns, g.usage.allowance, (g.usage.rate / 1e6).toFixed(4), g.usage.accounts ? g.usage.units : '', g.usage.accounts ? usd(g.usage.expNet) : '', usd(g.usage.billedNet), usd(g.usage.accrC), g.status.usage, usd(g.platform.expRev), usd(g.platform.glRev), usd(g.platform.target1160), g.status.platform]))),
+    'four_way_match.csv': toCSV([['customer','netsuite_id','allowance','rate_usd','metered_runs','expected_usage_usd','stripe_usage_net_usd','gl_4010_usd','usage_status','platform_billing_periods','expected_platform_billing_usd','stripe_platform_billed_usd','expected_platform_rev_usd','gl_4000_usd','target_1160_usd','platform_status']]
+      .concat(r.grid.map(g => [g.customer, g.ns, g.usage.allowance, (g.usage.rate / 1e6).toFixed(4), g.usage.accounts ? g.usage.units : '', g.usage.accounts ? usd(g.usage.expNet) : '', usd(g.usage.billedNet), usd(g.usage.accrC), g.status.usage, g.platform.billPeriods, usd(g.platform.expBillC), usd(g.platform.billC), usd(g.platform.expRev), usd(g.platform.glRev), usd(g.platform.target1160), g.status.platform]))),
     'checks.csv': toCSV([['id','group','check','result','detail','evidence']].concat(r.checks.map(c => [c.id, c.group, c.name, c.status, c.detail,
       (c.evidence || []).slice(0, 5).map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | ')]))),
     'followups.csv': toCSV([['customer','period','follow_up']].concat(r.followups.map(x => [x.customer, x.period, x.text]))),

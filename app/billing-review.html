@@ -270,14 +270,14 @@ function match(v) {
   const st = s => ({ 'Agrees': 'Agrees', 'Billing only': 'billing', 'Books only': 'books', 'Billing + books': 'both', 'Not measurable': 'nm' }[s] || 'nm');
   v.innerHTML = `<div class="panel"><div class="toolbar"><div><h2>Four-way match, ${results.summary.period}</h2><p class="sub">Every column comes from a different source. A row clears when all four agree; a disagreement becomes a finding. Click a row for its findings.</p></div></div>
   <div class="scroll"><table class="matchtbl">
-  <thead><tr class="group"><th></th><th colspan="6">Usage (calendar month)</th><th colspan="4">Platform (days ÷ 365)</th></tr>
+  <thead><tr class="group"><th></th><th colspan="6">Usage (calendar month)</th><th colspan="6">Platform (billing periods that cover the month; revenue by days ÷ 365)</th></tr>
   <tr><th>Customer</th><th class="num">Contract allowance · rate</th><th class="num">Metering runs</th><th class="num">Expected</th><th class="num">Stripe billed</th><th class="num">NetSuite 4010</th><th>Status</th>
-      <th class="num">Expected revenue</th><th class="num">NetSuite 4000</th><th class="num">1160 target</th><th>Status</th></tr></thead>
+      <th class="num">Contract billing</th><th class="num">Stripe billed</th><th class="num">Expected revenue</th><th class="num">NetSuite 4000</th><th class="num">1160 target</th><th>Status</th></tr></thead>
   <tbody>${rows.map(g => { const f = results.findings.find(x => x.sf === g.sf && x.class !== 'Explained'); return `<tr class="${f ? 'click' : ''}" ${f ? `data-goto="${f.id}"` : ''}>
     <td>${esc(g.customer)}<div class="muted mono" style="font-size:11.5px">NS ${g.ns}${g.usage.accounts > 1 ? ` · ${g.usage.accounts} product accounts` : ''}</div></td>
     <td class="num">${g.usage.allowance.toLocaleString()} · ${E.fmtRate(g.usage.rate)}</td><td class="num">${g.usage.accounts ? g.usage.units.toLocaleString() : '—'}</td>
     <td class="num">${g.usage.accounts ? fmt(g.usage.expNet) : '—'}</td><td class="num">${g.usage.invoice || g.usage.credC ? fmt(g.usage.billedNet) : '—'}</td><td class="num">${fmt(g.usage.accrC)}</td><td>${pill(st(g.status.usage), g.status.usage)}</td>
-    <td class="num">${fmt(g.platform.expRev)}</td><td class="num">${fmt(g.platform.glRev)}</td><td class="num">${fmt(g.platform.target1160)}</td><td>${pill(st(g.status.platform), g.status.platform)}</td></tr>`; }).join('')}
+    <td class="num">${fmt(g.platform.expBillC)}<div class="muted mono" style="font-size:11px;white-space:nowrap">${esc(g.platform.billPeriods).split(' + ').join('<br>')}</div></td><td class="num">${fmt(g.platform.billC)}</td><td class="num">${fmt(g.platform.expRev)}</td><td class="num">${fmt(g.platform.glRev)}</td><td class="num">${fmt(g.platform.target1160)}</td><td>${pill(st(g.status.platform), g.status.platform)}</td></tr>`; }).join('')}
   </tbody></table></div></div>`;
 }
 
@@ -302,7 +302,7 @@ function card(f) {
     </div>
     <div><h3>Evidence</h3><div class="scroll"><table class="ev"><thead><tr><th>Source</th><th>Key</th><th>Detail</th></tr></thead><tbody>${f.evidence.map(e => `<tr><td>${evBtn(e)}</td><td class="mono">${esc(e.key)}</td><td>${esc(e.detail)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="decision"><h3>Human review</h3>
-      <div class="revstate">${pill(stateCls(rv.terms), rv.terms === 'Reviewed' ? 'Terms reviewed' : 'Terms provisional')}<span class="muted">${rv.relies.length ? `${rv.relies.length - rv.unreviewed.length} of ${rv.relies.length} AI-read reference line(s) behind this finding are reviewed (R1).` : 'No AI-read reference lines behind this finding.'}</span>${rv.unreviewed.length ? `<button data-tab-go="terms" data-filter="${f.id}">Review them</button>` : ''}</div>
+      <div class="revstate">${pill(stateCls(rv.terms), rv.terms === 'Reviewed' ? 'Terms reviewed' : rv.terms === 'n/a' ? 'No reference lines' : 'Terms provisional')}<span class="muted">${rv.relies.length ? `${rv.relies.length - rv.unreviewed.length} of ${rv.relies.length} extracted reference line(s) behind this finding are reviewed (R1).` : 'This finding does not rely on any extracted reference line.'}</span>${rv.unreviewed.length ? `<button data-tab-go="terms" data-filter="${f.id}">Review them</button>` : ''}</div>
       ${f.class !== 'Explained' ? `<div class="revstate">${pill(stateCls(rv.state), rv.state === 'Approved' ? `Approved by ${rv.approver} on ${rv.decided_at}` : rv.state)}${rv.reason ? `<span class="muted">${esc(rv.reason)}</span>` : ''}</div>
       <select id="dec-${f.id}" data-key="${esc(key)}" data-f="decision" aria-label="Controller decision for ${f.id}">${E.DECISIONS.map(o => `<option ${rv.decision === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
       <input id="by-${f.id}" data-key="${esc(key)}" data-f="approver" placeholder="Approver initials" value="${esc(rv.approver)}" aria-label="Approver initials for ${f.id}" size="12" autocomplete="off">
@@ -356,7 +356,7 @@ function checks(v) {
     <li><b>T12</b> Usage with no verified owner: kept apart, exposure shown as a range, never booked.</li></ul></div>`;
 }
 
-// ------------------------------------------------------------------ R1: review the AI-read reference lines
+// ------------------------------------------------------------------ R1: review the extracted reference lines
 function termsView(v) {
   const r = results, T = E.parseCSV(eff['contract_terms.csv'] || '').rows, M = E.parseCSV(eff['approvals.csv'] || '').rows;
   const usedBy = {}; r.findings.forEach(f => f.review.relies.forEach(x => (usedBy[x.file + '|' + x.key] = usedBy[x.file + '|' + x.key] || []).push(f)));
@@ -372,8 +372,8 @@ function termsView(v) {
   const rb = x => (x.reviewed_by || '').trim();
   const tRows = T.filter(t => keep('contract_terms.csv', t.term_line_id, rb(t))), mRows = M.filter(m => keep('approvals.csv', m.message_id, rb(m)));
   const withLines = r.findings.filter(f => f.review.relies.length);
-  v.innerHTML = `<div class="panel"><h2>Review the AI-read terms and messages (R1)</h2>
-  <p class="sub">Claude drafted these lines from the PDFs. When you use <code>run.sh</code>, <code>verify_reference.py</code> proves that each quote is in its PDF and each value is in its quote; this browser page does not run that check. Sign off here, not in Excel: Excel changes dates when it saves, and the run then stops (check C22). Your review checks the meaning: the right term, value, unit and dates. A finding that relies on an unreviewed line stays Provisional, and the Controller cannot approve it. The Controller must be a different person from the reviewer.</p>
+  v.innerHTML = `<div class="panel"><h2>Review the extracted terms and messages (R1)</h2>
+  <p class="sub">A parser read the standard order forms; Claude read the amendments and the messages. The line under each term says which. When you use <code>run.sh</code>, <code>verify_reference.py</code> proves that each quote is in the text of its PDF and each value is in its quote; this browser page does not run that check. Sign off here, not in Excel: Excel changes dates when it saves, and the run then stops (check C22). Your review checks the meaning: the right term, value, unit and dates. A finding that relies on an unreviewed line stays Provisional, and the Controller cannot approve it. The Controller must be a different person from the reviewer.</p>
   <div class="revbar">
     <label for="revBy">Your initials</label><input id="revBy" value="${esc(reviewer)}" size="8" autocomplete="off" placeholder="AB">
     <label for="termFilter">Show</label><select id="termFilter">

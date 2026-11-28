@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-command run of the full review (what the Claude Code skill calls).
 #   sh run.sh [exports_dir] [reference_dir] [out_dir]      defaults: source reference outputs
-# 1. verify the AI-read reference files against the source PDFs (quotes verbatim, values in quotes, coverage)
+# 1. verify the extracted reference files against the text of the source PDFs (quotes verbatim, values in quotes, coverage)
 # 2. run the deterministic engine (same engine.js as the browser app) -> results.json + CSVs
 # 3. recompute independently in Python and compare every customer number
 # Exit codes: 0 = ready; 3 = ran to the end but NOT READY (outputs written, recompute run; numbers are provisional);

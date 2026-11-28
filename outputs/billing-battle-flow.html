@@ -130,14 +130,14 @@ svg text { font-family: var(--font-body); }
   <header>
     <p class="eyebrow">Finance Engineer Cup II · RelayCloud October review</p>
     <h1>Billing Battle Flow</h1>
-    <p class="lead">Claude reads the contracts and messages. Code checks what Claude read and does all of the math. A separate Python program recomputes every number. People sign off the terms and approve each finding. Nothing is posted or issued by the build. Every check is explained at the end of the page.</p>
+    <p class="lead">A parser reads the standard order forms, and Claude reads the amendments and the messages. Code checks what they read and does all of the math. A separate Python program recomputes 240 key numbers. People sign off the terms and approve each finding. Nothing is posted or issued by the build. Every check is explained at the end of the page.</p>
   </header>
 
   <section>
     <h2>Monthly run</h2>
     <figure>
       <div class="scroll">
-        <svg class="fig1" viewBox="0 0 1300 550" role="img" aria-label="Monthly run across four lanes. 1 the reviewer drops the month's exports in a new folder. 2 Claude drafts contract terms and message approvals with verbatim quotes. Code then runs three gates around the four-way match: gate 1 stops the run if a quote is not in its PDF, gate 2 marks the run Not ready if a completeness or ledger check fails, the four-way match produces findings, and gate 3 stops the run if the Python recompute disagrees. 3 the reviewer reviews the findings with evidence. 4 the Controller approves each finding or sends it back. 5 the reviewer books the October JEs and issues the November billing documents. Next month uses the same code with new exports.">
+        <svg class="fig1" viewBox="0 0 1300 550" role="img" aria-label="Monthly run across four lanes. 1 the reviewer drops the month's exports in a new folder. 2 a parser and Claude draft contract terms and message approvals with verbatim quotes. Code then runs three gates around the four-way match: gate 1 stops the run if a quote is not in its PDF, gate 2 marks the run Not ready if a completeness or ledger check fails, the four-way match produces findings, and gate 3 stops the run if the Python recompute disagrees. 3 the reviewer reviews the findings with evidence. 4 the Controller approves each finding or sends it back. 5 the reviewer books the October JEs and issues the November billing documents. Next month uses the same code with new exports.">
           <defs>
             <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="f1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-stop" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -309,8 +309,8 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>Claude reads, code checks</h3>
         <ul>
-          <li>Claude drafts 125 contract term lines and 10 message rows. Each has a page and a verbatim quote.</li>
-          <li><code>verify_reference.py</code> confirms every quote is in its PDF and every value is in its quote: 167 checks.</li>
+          <li>A parser reads the 30 standard order forms (120 term lines). Claude reads the 2 amendments (5 lines) and the messages (10 rows). Each line has a page and a verbatim quote.</li>
+          <li><code>verify_reference.py</code> confirms every quote is in the text of its PDF and every value is in its quote: 167 checks.</li>
           <li>A request is never an approval. A workspace owner is never inferred from names or by elimination.</li>
           <li>A reviewer signs off each line (R1). The Controller approves each finding (R2) and cannot be the person who reviewed its lines.</li>
         </ul>
@@ -346,8 +346,8 @@ svg text { font-family: var(--font-body); }
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>Check</th><th>What it asks</th><th>Why it matters</th><th>October</th></tr></thead>
           <tbody>
-            <tr><td>Quote in the PDF</td><td>Is each quote found word for word in its PDF?</td><td>Claude cannot paraphrase or invent a term.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
-            <tr><td>Value in the quote</td><td>Does the value appear in its own quote, for example 0.16 in “$0.16 / excess run”?</td><td>Catches a misread number, even when the quote itself is right.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
+            <tr><td>Quote in the PDF</td><td>Is each quote found word for word in the text of its PDF?</td><td>Neither the parser nor Claude can paraphrase or invent a term.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
+            <tr><td>Value in the quote</td><td>Does the value appear in its own quote as a whole number, for example 0.16 in “$0.16 / excess run”? For a change “from X to Y”, the value must be Y.</td><td>Catches a misread number, even when the quote itself is right. <code>gate1_misread_test.py</code> proves it: 6 misreads, 6 stops.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
             <tr><td>Every document covered</td><td>Does each document in the contract register have term lines?</td><td>No order form or amendment can be skipped.</td><td class="res"><span class="tag ok">pass</span>32 of 32 documents</td></tr>
           </tbody></table></div>
         <p class="note">While the build was made, this gate caught a real slip: a quote that joined a word the PDF splits across two lines.</p>
@@ -434,7 +434,7 @@ svg text { font-family: var(--font-body); }
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it enforces</th><th>October</th></tr></thead>
           <tbody>
-            <tr><td class="id">C11</td><td>Lines signed off (R1)</td><td>Every AI-read term and message line has reviewer initials. A finding that relies on an unreviewed line is Provisional and cannot be approved.</td><td class="res"><span class="tag warn">warning</span>0 of 135 lines reviewed yet</td></tr>
+            <tr><td class="id">C11</td><td>Lines signed off (R1)</td><td>Every extracted term and message line has reviewer initials. A finding that relies on an unreviewed line is Provisional and cannot be approved.</td><td class="res"><span class="tag warn">warning</span>0 of 135 lines reviewed yet</td></tr>
             <tr><td class="id">C19</td><td>Decisions recorded (R2)</td><td>Every finding that needs action has a Controller decision: approved, rejected or needs information.</td><td class="res"><span class="tag warn">warning</span>6 findings pending</td></tr>
             <tr><td class="id">C20</td><td>Segregation of duties</td><td>The approver is not the person who reviewed the lines behind the finding. Such an approval is blocked.</td><td class="res"><span class="tag ok">pass</span>no approvals yet</td></tr>
             <tr><td class="id">C21</td><td>Decisions still match</td><td>A decision recorded for different amounts is Stale and must be made again. A decision for a finding that no longer exists is flagged.</td><td class="res"><span class="tag ok">pass</span>nothing stale</td></tr>

@@ -54,7 +54,7 @@
    "Error": 6,
    "Open": 3,
    "Explained": 7,
-   "Followup": 3
+   "Followup": 5
   },
   "ready": false,
   "review": {
@@ -389,7 +389,7 @@
   {
    "id": "C11",
    "group": "Review",
-   "name": "AI-read reference lines signed off by a reviewer (R1)",
+   "name": "Extracted reference lines signed off by a reviewer (R1)",
    "status": "WARN",
    "detail": "125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.",
    "evidence": []
@@ -1436,16 +1436,17 @@
    ],
    "jes": [],
    "billingDocs": [],
-   "calc": "Upper bound = 83,216 runs × highest contract overage rate $0.40; lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
+   "calc": "Upper bound = 83,216 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
    "actions": [
     "Product Operations: verify the owner. Billing may assign the usage only after that.",
-    "No JE, no invoice and no credit until ownership is verified."
+    "No JE, no invoice and no credit until ownership is verified.",
+    "Product Operations: also confirm the product account for Highwater Studio, Inc.; Willow Passage, Inc.; their October usage cannot be measured until then (check C05). Do not assign this workspace to them by elimination."
    ],
    "review": {
     "key": "2026-10|Unverified workspace pa_8106ec036dd8a2|Usage|Open",
     "relies": [],
     "unreviewed": [],
-    "terms": "Reviewed",
+    "terms": "n/a",
     "decision": "Pending",
     "approver": "",
     "decided_at": "",
@@ -1492,10 +1493,11 @@
    ],
    "jes": [],
    "billingDocs": [],
-   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40; lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
+   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
    "actions": [
     "Product Operations: verify the owner. Billing may assign the usage only after that.",
-    "No JE, no invoice and no credit until ownership is verified."
+    "No JE, no invoice and no credit until ownership is verified.",
+    "Product Operations: also confirm the product account for Highwater Studio, Inc.; Willow Passage, Inc.; their October usage cannot be measured until then (check C05). Do not assign this workspace to them by elimination."
    ],
    "review": {
     "key": "2026-10|Unverified workspace pa_676b6b455e0887|Usage|Open",
@@ -1805,7 +1807,7 @@
     "key": "2026-10|240793|Usage|Explained",
     "relies": [],
     "unreviewed": [],
-    "terms": "Reviewed",
+    "terms": "n/a",
     "decision": "Pending",
     "approver": "",
     "decided_at": "",
@@ -2014,6 +2016,32 @@
  ],
  "followups": [
   {
+   "customer": "Kestrel Bridge, Inc.",
+   "period": "Next billing run",
+   "text": "Correct Stripe price price_5c58322770ec47 from $0.05 to the contract rate $0.06 so Nov service bills correctly.",
+   "evidence": [
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 36,
+     "key": "RC-261101-654552-U",
+     "detail": "$0.05/run on price price_5c58322770ec47"
+    }
+   ]
+  },
+  {
+   "customer": "Juniper Signal Works, Inc.",
+   "period": "Next billing run",
+   "text": "Correct Stripe price price_9163e0b6ff40e5 from $0.05 to the contract rate $0.16 so Nov service bills correctly.",
+   "evidence": [
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 86,
+     "key": "RC-261101-437384-U",
+     "detail": "$0.05/run on price price_9163e0b6ff40e5"
+    }
+   ]
+  },
+  {
    "customer": "Meridian Process Systems, Inc.",
    "period": "2026-11-01 to 2026-12-01",
    "text": "Platform invoice RC-261101-335780-P is $4,000.00; contract AM-OF-2026-164 gives $5,000.00. Difference $1,000.00 for later service.",
@@ -2086,6 +2114,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2128,6 +2157,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2170,6 +2200,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2212,6 +2243,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2254,6 +2286,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2296,6 +2329,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2338,6 +2372,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2380,6 +2415,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2422,6 +2458,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2464,6 +2501,7 @@
    "platform": {
     "expBillC": 2400000,
     "billC": 2400000,
+    "billPeriods": "2026-09-01 to 2027-09-01",
     "expRev": 203836,
     "glRev": 203836,
     "comps": [
@@ -2506,6 +2544,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2548,6 +2587,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2590,6 +2630,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2632,6 +2673,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2674,6 +2716,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2716,6 +2759,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2758,6 +2802,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2800,6 +2845,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2842,6 +2888,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2884,6 +2931,7 @@
    "platform": {
     "expBillC": 300000,
     "billC": 300000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 305753,
     "glRev": 305753,
     "comps": [
@@ -2926,6 +2974,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -2968,6 +3017,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -3010,6 +3060,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -3052,6 +3103,7 @@
    "platform": {
     "expBillC": 452603,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01 + one-time AM-OF-2026-164",
     "expRev": 460274,
     "glRev": 407671,
     "comps": [
@@ -3095,6 +3147,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -3137,6 +3190,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -3179,6 +3233,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -3221,6 +3276,7 @@
    "platform": {
     "expBillC": 400000,
     "billC": 400000,
+    "billPeriods": "2026-10-01 to 2026-11-01",
     "expRev": 407671,
     "glRev": 407671,
     "comps": [
@@ -3263,6 +3319,7 @@
    "platform": {
     "expBillC": 1000000,
     "billC": 1000000,
+    "billPeriods": "2026-09-15 to 2026-10-15 + 2026-10-15 to 2026-11-15",
     "expRev": 509589,
     "glRev": 509589,
     "comps": [
@@ -3305,6 +3362,7 @@
    "platform": {
     "expBillC": 1000000,
     "billC": 1000000,
+    "billPeriods": "2026-09-15 to 2026-10-15 + 2026-10-15 to 2026-11-15",
     "expRev": 509589,
     "glRev": 509589,
     "comps": [
