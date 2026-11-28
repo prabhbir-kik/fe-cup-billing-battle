@@ -326,9 +326,9 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>Run it</h3>
         <ul>
-          <li><code>./run.sh</code> runs gate 1, the engine and gate 3 in one command.</li>
+          <li>In Claude Code, ask "Run the October billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>. Ask follow-up questions; a read-only MCP server lets Claude cite each source row.</li>
+          <li><code>sh run.sh</code> runs gate 1, the engine and gate 3 in one command.</li>
           <li>Open <code>app/billing-review.html</code> in any browser. Nothing is uploaded.</li>
-          <li>In Claude Code, ask "run the billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>.</li>
         </ul>
       </div>
     </div>

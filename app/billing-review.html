@@ -35,6 +35,7 @@ h3 { font-size: 14px; font-weight: 600; margin: 0; }
 .num { text-align: right; white-space: nowrap; }
 .eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.wrap > * { min-width: 0; }   /* grid items may shrink, so wide tables scroll inside .scroll instead of widening the page */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
 .load { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: start; }
 .pick { display: grid; gap: 6px; }
@@ -124,12 +125,10 @@ dialog .db { padding: 12px 16px; max-height: 70vh; overflow: auto; }
 
   <section class="panel" aria-labelledby="loadH">
     <h2 id="loadH">1. Load the month</h2>
-    <p class="sub" style="margin-bottom:12px">Choose the export folder and the reference folder. Files are read in this browser only and are not uploaded or changed.</p>
-    <p class="sub" style="margin:-6px 0 12px">Chrome or Edge may ask "Upload files to this site?". The files are read by this page in your browser only and are not sent anywhere.</p>
+    <p class="sub" style="margin-bottom:12px">Choose the <code>source</code> folder and the <code>reference</code> folder. If the browser asks "Upload files to this site?", say yes: the page reads the files in this browser only. Nothing is sent anywhere or changed.</p>
     <div class="load">
       <div class="pick"><label for="exportsPick">Exports folder</label><input id="exportsPick" type="file" webkitdirectory directory multiple><small>The 12 CSV exports, for example <code>source/</code></small></div>
-      <div class="pick"><label for="refPick">Reference folder</label><input id="refPick" type="file" webkitdirectory directory multiple><small><code>contract_terms.csv</code>, <code>approvals.csv</code>, <code>run_config.json</code></small></div>
-      <div class="pick"><label for="filesPick">Or pick individual files</label><input id="filesPick" type="file" multiple accept=".csv,.json"><small>Any mix of the files above</small></div>
+      <div class="pick"><label for="refPick">Reference folder</label><input id="refPick" type="file" webkitdirectory directory multiple><small><code>contract_terms.csv</code>, <code>approvals.csv</code>, <code>decisions.csv</code>, <code>run_config.json</code></small></div>
     </div>
     <p class="sub" id="loadState" style="margin-top:10px"></p>
   </section>
@@ -167,18 +166,7 @@ async function take(list) {
   $('#loadState').innerHTML = `${have.length} of ${NEED.length} files loaded.` + (miss.length ? ` Still needed: <span class="mono">${miss.map(esc).join(', ')}</span>. ${hint}` : '');
   if (!miss.length) runNow();
 }
-['#exportsPick', '#refPick', '#filesPick'].forEach(id => $(id).addEventListener('change', e => take(e.target.files)));
-
-// Bundled sample: when the page is served next to data/ (e.g. a hosted copy), load it automatically.
-(async function bundled() {
-  try {
-    const got = await Promise.all(NEED.map(n => fetch('data/' + n).then(r => r.ok ? r.text() : Promise.reject())));
-    NEED.forEach((n, i) => files[n] = got[i]);
-    for (const n of OPT) { try { const r = await fetch('data/' + n); if (r.ok) files[n] = await r.text(); } catch (e) { /* optional */ } }
-    $('#loadState').textContent = 'Loaded the bundled October 2026 package. Choose folders above to run a different month.';
-    runNow();
-  } catch (e) { /* opened from disk: wait for the user to choose folders */ }
-})();
+['#exportsPick', '#refPick'].forEach(id => $(id).addEventListener('change', e => take(e.target.files)));
 
 function runNow() {
   let cfg; try { cfg = JSON.parse(files['run_config.json']); } catch (e) { $('#loadState').textContent = 'run_config.json is not valid JSON.'; return; }
@@ -207,28 +195,25 @@ function render() {
   $('#runMeta').textContent = `Period ${s.period} · cutoff ${s.cutoff}`;
   const fails = r.checks.filter(c => c.status === 'FAIL'), warns = r.checks.filter(c => c.status === 'WARN');
   const todo = new Set(); r.findings.filter(f => f.class !== 'Explained').forEach(f => f.review.unreviewed.forEach(k => todo.add(k)));
-  const tabs = [['summary', 'Summary'], ['match', 'Four-way match'], ['findings', `Findings (${r.findings.length})`], ['terms', todo.size ? `Review terms (${todo.size} to do)` : 'Review terms (done)'], ['jes', `${s.month} JEs (${r.jes.length})`],
-                ['billing', `Billing corrections (${r.billingDocs.length})`], ['checks', `Checks (${fails.length ? fails.length + ' failing' : 'all pass'})`], ['followups', `Follow-ups (${r.followups.length})`], ['method', 'Method']];
+  const tabs = [['summary', 'Summary'], ['match', 'Four-way match'], ['findings', `Findings (${r.findings.length})`], ['terms', todo.size ? `Review terms (${todo.size} to do)` : 'Review terms (done)'],
+                ['fixes', `Proposed fixes (${r.jes.length} JEs · ${r.billingDocs.length} billing)`], ['checks', `Checks (${fails.length ? fails.length + ' failing' : 'all pass'})`]];
   $('#out').innerHTML = `
     <div class="status ${s.ready ? 'ready' : 'notready'}" role="status">
       <strong>${s.ready ? 'Ready for review' : 'Not ready: fix the inputs first'}</strong>
       <span>${r.checks.length - fails.length - warns.length} checks pass · ${warns.length} warnings · ${fails.length} failing</span>
       <span>Review: ${s.review.approved} approved · ${s.review.pending} pending${s.review.blocked ? ` · ${s.review.blocked} blocked` : ''}${s.review.stale ? ` · ${s.review.stale} stale` : ''} · ${s.review.provisional} provisional</span>
       ${s.ready ? '' : '<span>Numbers below are provisional until every failing check is fixed.</span>'}
-      ${window.REVIEW_HOSTED ? '<span class="muted" style="margin-left:auto">CSV exports: open the page from the project folder, or see <span class="mono">outputs/</span>.</span>' : `<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-        <button data-dl="findings">Findings CSV</button><button data-dl="jes">JE CSV</button><button data-dl="billing">Billing CSV</button><button data-dl="match">Match CSV</button><button data-dl="decisions">decisions.csv</button><button data-dl="json">results.json</button>
-      </span>`}
     </div>
     ${editCount() ? `<div class="edits" role="status"><strong>${editCount()} review edit(s) are saved in this browser only.</strong>
-      <span>${window.REVIEW_HOSTED ? 'This hosted copy cannot save files.' : "Download the changed files. If your browser names a repeat download like 'contract_terms (1).csv', rename it to the exact name, replace the file in <code>reference/</code>, then rerun."}</span>
-      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${window.REVIEW_HOSTED ? '' : (Object.keys(edits.terms).length ? '<button data-dl="terms">contract_terms.csv</button>' : '') + (Object.keys(edits.appr).length ? '<button data-dl="approvals">approvals.csv</button>' : '') + (Object.keys(edits.dec).length ? '<button data-dl="decisions">decisions.csv</button>' : '')}
+      <span>To keep them, download the changed file(s) and replace the file(s) in <code>reference/</code> (keep the exact name), then rerun.</span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${(Object.keys(edits.terms).length ? '<button data-dl="terms">contract_terms.csv</button>' : '') + (Object.keys(edits.appr).length ? '<button data-dl="approvals">approvals.csv</button>' : '') + (Object.keys(edits.dec).length ? '<button data-dl="decisions">decisions.csv</button>' : '')}
       <button id="discard">${discardArmed ? 'Click again to discard' : 'Discard edits'}</button></span></div>` : ''}
     <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</nav>
     <section id="view"></section>`;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => download(b.dataset.dl));
   const v = $('#view');
-  ({ summary, match, findings: findingsView, terms: termsView, jes, billing, checks, followups, method })[tab](v);
+  ({ summary, match, findings: findingsView, terms: termsView, fixes, checks })[tab](v);
   v.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => download(b.dataset.dl));
   v.querySelectorAll('[data-ev]').forEach(b => b.onclick = e => { e.preventDefault(); showRow(JSON.parse(b.dataset.ev)); });
   v.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { tab = 'findings'; render(); const el = document.getElementById(b.dataset.goto); if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); } });
@@ -253,12 +238,11 @@ function render() {
   });
 }
 
-const dlBtn = (kind, label) => window.REVIEW_HOSTED ? '' : `<button data-dl="${kind}">${label}</button>`;
 function summary(v) {
   const s = results.summary;
   const net = s.usageRevAdj + s.platformRevAdj;
-  v.innerHTML = `<div class="toolbar" style="justify-content:flex-end">${dlBtn('summary', 'Download summary.csv')}</div>
-  <div class="tiles">
+  const dl = [['findings', 'findings.csv'], ['jes', 'proposed_jes.csv'], ['billing', 'proposed_billing_corrections.csv'], ['match', 'four_way_match.csv'], ['checks', 'checks.csv'], ['followups', 'followups.csv'], ['summary', 'summary.csv'], ['json', 'results.json']];
+  v.innerHTML = `<div class="tiles">
     <div class="tile"><span class="k">Underbilled, ${s.month} service</span><span class="v">${fmt(s.underbilled)}</span><span class="k">supplemental invoices, ${s.nextMonth} issue date</span></div>
     <div class="tile"><span class="k">Overbilled, ${s.month} service</span><span class="v">${fmt(s.overbilled)}</span><span class="k">credit notes, ${s.nextMonth} issue date</span></div>
     <div class="tile"><span class="k">${s.month} revenue change</span><span class="v">${net >= 0 ? '+' : ''}${fmt(net)}</span><span class="k">4010 ${fmt(s.usageRevAdj)} · 4000 ${fmt(s.platformRevAdj)}</span></div>
@@ -267,15 +251,18 @@ function summary(v) {
   </div>
   <div class="cols" style="margin-top:14px">
     <div class="panel"><h3>Revenue bridges</h3>
-      <table><thead><tr><th>Account</th><th class="num">Posted in GL</th><th class="num">Proposed change</th><th class="num">Expected</th><th></th></tr></thead><tbody>
+      <div class="scroll"><table><thead><tr><th>Account</th><th class="num">Posted in GL</th><th class="num">Proposed change</th><th class="num">Expected</th><th></th></tr></thead><tbody>
       <tr><td>4010 Usage revenue</td><td class="num">${fmt(s.gl4010)}</td><td class="num">${fmt(s.usageRevAdj)}</td><td class="num">${fmt(s.exp4010)}</td><td>${pill(s.gl4010 + s.usageRevAdj === s.exp4010 ? 'PASS' : 'FAIL', s.gl4010 + s.usageRevAdj === s.exp4010 ? 'ties' : 'gap')}</td></tr>
       <tr><td>4000 Platform revenue</td><td class="num">${fmt(s.gl4000)}</td><td class="num">${fmt(s.platformRevAdj)}</td><td class="num">${fmt(s.exp4000)}</td><td>${pill(s.gl4000 + s.platformRevAdj === s.exp4000 ? 'PASS' : 'FAIL', s.gl4000 + s.platformRevAdj === s.exp4000 ? 'ties' : 'gap')}</td></tr>
-      </tbody></table>
+      </tbody></table></div>
       <p class="sub" style="margin-top:8px">Expected 4010 is contract × de-duplicated metering, net of approved concessions. Expected 4000 is actual service days ÷ 365, base schedule kept and increments added.</p></div>
     <div class="panel"><h3>What needs action</h3>
       <table><tbody>${results.findings.filter(f => f.class !== 'Explained').map(f => `<tr class="click" data-goto="${f.id}"><td class="mono">${f.id}</td><td>${pill(f.class)}</td><td>${esc(f.customer)}<div class="muted">${esc(f.title)}</div></td><td>${pill(stateCls(f.review.state), f.review.state)}</td></tr>`).join('')}</tbody></table>
       <p class="sub" style="margin-top:8px">${results.summary.counts.Explained} differences have a valid explanation and need no action (see Findings).</p></div>
-  </div>`;
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Later-service follow-ups</h3><p class="sub">Found while reviewing ${s.month}. They are outside ${s.month}'s books, so they get no ${s.month} entry.</p>
+    <div class="scroll"><table><thead><tr><th>Customer</th><th>Period</th><th>Follow-up</th></tr></thead><tbody>${results.followups.map(x => `<tr><td>${esc(x.customer)}</td><td class="mono">${esc(x.period)}</td><td>${esc(x.text)} ${(x.evidence || []).map(evBtn).join(' ')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="toolbar" style="margin-top:14px;gap:8px;flex-wrap:wrap"><span class="muted">Download (run.sh writes the same files to <span class="mono">outputs/</span>):</span>${dl.map(([k, n]) => `<button data-dl="${k}">${n}</button>`).join('')}</div>`;
 }
 
 function match(v) {
@@ -324,6 +311,11 @@ function card(f) {
   </div></details>`;
 }
 
+// Proposed fixes: the October JEs and the November billing documents, one tab.
+function fixes(v) {
+  const a = document.createElement('div'), b = document.createElement('div');
+  jes(a); billing(b); b.style.marginTop = '14px'; v.replaceChildren(a, b);
+}
 function jes(v) {
   const L = results.jes.flatMap(j => j.lines.map((l, i) => ({ j, l, i })));
   const dr = L.reduce((s, x) => s + x.l.debit, 0), cr = L.reduce((s, x) => s + x.l.credit, 0);
@@ -345,19 +337,11 @@ function billing(v) {
 
 function checks(v) {
   const groups = [...new Set(results.checks.map(c => c.group))];
-  v.innerHTML = `<div class="panel"><div class="toolbar"><div><h2>Completeness and reconciliation checks</h2><p class="sub">These run before any finding is trusted. A failing check marks the whole run Not ready.</p></div>${dlBtn('checks', 'Download checks.csv')}</div>
+  v.innerHTML = `<div class="panel"><h2>Completeness and reconciliation checks</h2><p class="sub">These run before any finding is trusted. A failing check marks the whole run Not ready. <span class="mono">run.sh</span> also runs two gates this page cannot: every quote is checked against its PDF, and a separate Python recompute must agree on every number.</p>
   <div class="scroll"><table><thead><tr><th>ID</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
   ${groups.map(gname => `<tr class="group"><th colspan="4">${gname}</th></tr>` + results.checks.filter(c => c.group === gname).map(c => `<tr><td class="mono">${c.id}</td><td>${esc(c.name)}</td><td>${pill(c.status)}</td><td>${esc(c.detail)}${c.evidence.length ? '<div>' + c.evidence.slice(0, 6).map(evBtn).join(' ') + (c.evidence.length > 6 ? ` <span class="muted">+${c.evidence.length - 6} more</span>` : '') + '</div>' : ''}</td></tr>`).join('')).join('')}
-  </tbody></table></div></div>`;
-}
-
-function followups(v) {
-  v.innerHTML = `<div class="panel"><div class="toolbar"><div><h2>Later-service follow-ups</h2><p class="sub">Found while reviewing ${results.summary.month}. They are outside ${results.summary.month}'s books and listed so the next run catches them.</p></div>${dlBtn('followups', 'Download followups.csv')}</div>
-  <table><thead><tr><th>Customer</th><th>Period</th><th>Follow-up</th></tr></thead><tbody>${results.followups.map(x => `<tr><td>${esc(x.customer)}</td><td class="mono">${esc(x.period)}</td><td>${esc(x.text)} ${(x.evidence || []).map(evBtn).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
-}
-
-function method(v) {
-  v.innerHTML = `<div class="cols"><div class="panel method"><h2>Tests (rerun every month)</h2><ul>
+  </tbody></table></div></div>
+  <div class="panel method" style="margin-top:14px"><h2>Match tests T01–T12 (the labels on each finding)</h2><ul>
     <li><b>T01</b> Signed amendment with no billing load date.</li>
     <li><b>T02</b> Billed overage runs ≠ contract allowance applied to metering (all verified product accounts added up first).</li>
     <li><b>T03</b> Billed usage price ≠ contract rate.</li>
@@ -369,14 +353,7 @@ function method(v) {
     <li><b>T09</b> Platform billing periods covering the month, and amendment one-time charges, vs contract.</li>
     <li><b>T10</b> Platform revenue in 4000 ≠ actual days ÷ 365 (base plus increments, each rounded once).</li>
     <li><b>T11</b> Contract asset: reverse the prior reclass, recompute per customer, propose only the increment.</li>
-    <li><b>T12</b> Usage with no verified owner: kept apart, exposure shown as a range, never booked.</li></ul></div>
-    <div class="panel method"><h2>How the numbers are checked</h2><ul>
-    <li><b>Reference files are AI-read, then machine-checked by run.sh.</b> Claude drafts <code>contract_terms.csv</code> and <code>approvals.csv</code> with page and quote. <code>run.sh</code> checks every quote against the PDF text (<code>verify_reference.py</code>) and runs the independent recompute. This browser app alone runs the engine and its checks, not those two gates.</li>
-    <li><b>The engine is deterministic.</b> No AI runs in this page. Money is integer cents, rounding is half up, once, where policy says.</li>
-    <li><b>An independent recompute agrees (run.sh).</b> <code>oracle_check.py</code> reads the CSVs and the text extracted from the PDFs, in Python, without this engine or the terms file, and compares every customer number.</li>
-    <li><b>People review; code enforces the review.</b> R1: a reviewer signs off each AI-read term and message line (Review terms tab). R2: the Controller decides each finding. An approval counts only when the lines behind the finding are reviewed, the approver did not review them, and the amounts are the ones approved. <code>review_gate_test.py</code> proves each gate blocks.</li>
-    <li><b>A break test proves the checks fire.</b> <code>break_test/</code> holds five injected faults; each one turns a check red or raises a finding.</li>
-    <li><b>Sources are never edited.</b> Exports are read as supplied; every result cites its file and CSV line.</li></ul></div></div>`;
+    <li><b>T12</b> Usage with no verified owner: kept apart, exposure shown as a range, never booked.</li></ul></div>`;
 }
 
 // ------------------------------------------------------------------ R1: review the AI-read reference lines

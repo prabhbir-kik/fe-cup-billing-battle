@@ -22,7 +22,7 @@ Claude never produces a number that reaches a finding or a JE. Every number come
    - For an amendment, add one row per term it changes. Copy the sentence from the PDF exactly into `source_quote`.
    - An amendment changes only the terms it names; never copy unchanged terms onto it.
    - Increments in the platform rate are rows of `platform_annual_fee_increment`. They are added to the base row, not substituted for it.
-   - First extract the PDF text into `work/contract_text/` with `work/scripts/pdftext.py` (needs pypdf; see README section 4 for the one-time `.venv` setup).
+   - First extract the PDF text into `work/contract_text/` with `work/scripts/pdftext.py` (needs pypdf; see README section 5 for the one-time `.venv` setup).
 
 3. **Intake messages (AI-read).**
    - Add a row to `reference/approvals.csv` for each message that approves, requests, voids, holds or gives context. Copy the quote exactly.
@@ -41,7 +41,13 @@ Claude never produces a number that reaches a finding or a JE. Every number come
    - Then list each error finding: customer, period, amount, why the four sources disagree, the proposed billing document (November issue date) and the proposed October JE.
    - Say plainly when a billing fix needs no October JE.
 
-6. **Approval loop (optional: Slack).** Only when the user asks, and only to a channel or DM the user names:
+6. **Answer questions.**
+   - Use the `billing-review` MCP tools (`get_finding`, `get_source_row`, `list_checks`, `get_review_status`) or `outputs/results.json`.
+   - Trace a finding in this order: contract quote, metering, Stripe, NetSuite, then the fix. Cite each source as file:line.
+   - Quote numbers from the engine's results only. If a question needs a number the engine does not produce, say so. Do not compute it.
+   - For "what did the checks catch" on `break_test/`, run it into its own folder: `sh run.sh break_test reference outputs/break_test`.
+
+7. **Approval loop (optional: Slack).** Only when the user asks, and only to a channel or DM the user names:
    - Post `outputs/summary.csv` as a short digest, with one threaded reply per error or open finding.
    - Name each finding by its stable key (`review.key`, e.g. `2026-10|437384|Usage|Error`) and its amounts, not only by F-xx: F numbers can change between runs. Read replies for approve or reject, but only from the approver the user names.
    - Record each decision in `reference/decisions.csv` (the format the app's Controller decision fields write), with the replying approver's own initials. The engine then decides whether the approval counts.
