@@ -1,0 +1,53 @@
+---
+name: billing-review
+description: Run RelayCloud's month-end billing review. Claude reads any new contracts and messages and drafts the reference files with verbatim quotes. Deterministic gates verify those files, the engine runs the four-way match (contract, metering, Stripe, NetSuite), and an independent recompute checks the math. The result is a findings list, proposed October JEs and proposed billing corrections. Use when asked to "run the billing review", "do the October billing check", "check billing against contracts", or to rerun the review on a new month's export folder.
+---
+
+# Billing review: agent-run, gate-checked
+
+Claude does the reading. Code does the math. A person approves.
+
+Claude never produces a number that reaches a finding or a JE. Every number comes from `app/engine.js`, and the independent recompute (`work/scripts/oracle_check.py`) must agree with it.
+
+## Steps
+
+1. **Find the month's package.**
+   - Put the exports in a folder; `source/` is the October 2026 example.
+   - Read `START_HERE.pdf` for the period, the close cutoff and the stated row counts.
+   - Update `reference/run_config.json` to match. Do not edit any export file.
+
+2. **Intake new contracts (AI-read; quotes must be verbatim).**
+   - For each `contract_register.csv` document that has no rows in `reference/contract_terms.csv`, read its PDF in `contracts/`.
+   - Order forms follow one template. Run `python3 -I work/scripts/build_terms.py` to parse them.
+   - For an amendment, add one row per term it changes. Copy the sentence from the PDF exactly into `source_quote`.
+   - An amendment changes only the terms it names; never copy unchanged terms onto it.
+   - Increments in the platform rate are rows of `platform_annual_fee_increment`. They are added to the base row, not substituted for it.
+   - First extract the PDF text into `work/contract_text/` (`work/scripts/pdftext.py`).
+
+3. **Intake messages (AI-read).**
+   - Add a row to `reference/approvals.csv` for each message that approves, requests, voids, holds or gives context. Copy the quote exactly.
+   - `controller_approved` is `Y` only when the Controller's own message approves the item.
+   - A request is never an approval.
+   - Never infer who owns a workspace from names or by elimination.
+
+4. **Run the gates and the engine:** `./run.sh <exports_dir> reference outputs`.
+   - Step 1 stops if any quote is not verbatim in its source, or any value is not in its quote.
+   - Step 2 writes `outputs/results.json` and the CSVs.
+   - Step 3 stops if the independent recompute differs.
+   - If `ready=False`, report the failing checks and **do not** present the findings as final.
+
+5. **Report.**
+   - Lead with underbilled and overbilled (kept separate), the October revenue change by account, and the open items with conditional exposure (kept apart).
+   - Then list each error finding: customer, period, amount, why the four sources disagree, the proposed billing document (November issue date) and the proposed October JE.
+   - Say plainly when a billing fix needs no October JE.
+
+6. **Approval loop (optional: Slack).** Only when the user asks, and only to a channel or DM the user names:
+   - Post `outputs/summary.csv` as a short digest, with one threaded reply per error or open finding.
+   - Read replies for "approve F-xx" or "reject F-xx", but only from the approver the user names.
+   - Record each decision in the app's Review fields or in `findings.csv`.
+   - Never post without the user's explicit go-ahead. Never treat a reply from anyone other than the named approver as approval.
+
+## Guardrails
+- Never edit files in the exports folder. Results cite file and CSV line, so the sources must stay as supplied.
+- Never propose a correction that `outputs/findings.csv` shows as already applied (for example, an issued credit note that matches its approval).
+- Usage with no verified owner gets no JE, no invoice and no credit. Show it as a range of conditional exposure.

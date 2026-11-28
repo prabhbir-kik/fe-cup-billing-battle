@@ -1,0 +1,41 @@
+id,group,check,result,detail
+C01,Completeness,Header and shape: contract_register.csv,PASS,11 columns as documented
+C02,Completeness,Row count: contract_register.csv,PASS,32 rows in file; source report states 32
+C01,Completeness,Header and shape: netsuite_gl_detail.csv,PASS,14 columns as documented
+C02,Completeness,Row count: netsuite_gl_detail.csv,FAIL,339 rows in file; source report states 340
+C01,Completeness,Header and shape: netsuite_opening_balances.csv,PASS,7 columns as documented
+C02,Completeness,Row count: netsuite_opening_balances.csv,PASS,120 rows in file; source report states 120
+C01,Completeness,Header and shape: netsuite_revenue_plan_detail.csv,PASS,12 columns as documented
+C02,Completeness,Row count: netsuite_revenue_plan_detail.csv,PASS,362 rows in file; source report states 362
+C01,Completeness,Header and shape: product_account_mapping.csv,PASS,6 columns as documented
+C02,Completeness,Row count: product_account_mapping.csv,PASS,32 rows in file; source report states 32
+C01,Completeness,Header and shape: product_usage.csv,PASS,9 columns as documented
+C01,Completeness,Header and shape: salesforce_accounts.csv,PASS,7 columns as documented
+C02,Completeness,Row count: salesforce_accounts.csv,PASS,30 rows in file; source report states 30
+C01,Completeness,Header and shape: stripe_credit_note_lines.csv,PASS,9 columns as documented
+C02,Completeness,Row count: stripe_credit_note_lines.csv,PASS,2 rows in file; source report states 2
+C01,Completeness,Header and shape: stripe_credit_notes.csv,PASS,10 columns as documented
+C02,Completeness,Row count: stripe_credit_notes.csv,PASS,2 rows in file; source report states 2
+C01,Completeness,Header and shape: stripe_invoice_lines.csv,PASS,12 columns as documented
+C02,Completeness,Row count: stripe_invoice_lines.csv,PASS,124 rows in file; source report states 124
+C01,Completeness,Header and shape: stripe_invoices.csv,PASS,11 columns as documented
+C02,Completeness,Row count: stripe_invoices.csv,PASS,124 rows in file; source report states 124
+C01,Completeness,Header and shape: usage_batch_controls.csv,PASS,5 columns as documented
+C01,Completeness,Header and shape: contract_terms.csv,PASS,15 columns as documented
+C01,Completeness,Header and shape: approvals.csv,PASS,14 columns as documented
+C03,Identity,Each Salesforce account has unique Stripe and NetSuite IDs,PASS,"30 customers, all three IDs unique"
+C04,Identity,Product accounts map to a verified customer,WARN,"2 product account(s) with no verified owner are kept apart: pa_8106ec036dd8a2, pa_676b6b455e0887"
+C05,Identity,Customers with no verified product account,WARN,"Highwater Studio, Inc., Willow Passage, Inc.: usage cannot be measured. It is not treated as zero."
+C06,Usage,Usage export de-duplicated by record_id,FAIL,"1925 physical rows, 1923 unique records; 1 exact repeat(s) excluded; 1 conflicting repeat(s) need review"
+C07,Usage,Unique usage records equal the stated population,FAIL,1923 unique; START_HERE states 1924
+C08,Usage,Usage available by the close cutoff,PASS,0 record(s) ingested after 2026-11-11T18:00:00-07:00 excluded
+C09,Usage,"De-duplicated usage agrees to independent batch controls (count and units, every day, all accounts)",FAIL,1 of 61 days differ
+C10,Contracts,Every executed document in the register has reviewed term lines,PASS,"32 documents, 125 term lines with page and quote"
+C11,Contracts,Term lines signed off by a reviewer,WARN,125 term lines have no reviewer initials yet (quotes are machine-verified against the PDFs by verify_reference.py)
+C12,Billing,Invoice headers agree to their lines,PASS,124 invoices; subtotal − discount = total and lines sum to subtotal
+C13,Identity,Every Stripe invoice maps to a Salesforce customer,PASS,All mapped
+C14,Ledger,Every GL transaction balances,FAIL,1 unbalanced
+C15,Ledger,GL lines available by the close cutoff,PASS,0 line(s) created after cutoff excluded
+C16,Ledger,"Opening balances: one row per customer for 1100, 1150, 1160 and 2200",PASS,120 rows; 0 with both sides nonzero
+C17,Ledger,Oct 2026 recognised plan rows join posted GL journals and agree,PASS,30 plan rows agree to GL
+C18,Ledger,Prior-month usage accruals fully released by this month's invoices,PASS,All customers: opening 1150 equals the usage invoices issued on the 1st

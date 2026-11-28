@@ -1,0 +1,2790 @@
+{
+ "config": {
+  "accounts": {
+   "ar": "1100",
+   "unbilled": "1150",
+   "contractAsset": "1160",
+   "deferred": "2200",
+   "platformRev": "4000",
+   "usageRev": "4010"
+  },
+  "products": {
+   "platform": "prod_platform",
+   "usage": "prod_workflow_run"
+  },
+  "period": "2026-10",
+  "cutoff": "2026-11-11T18:00:00-07:00",
+  "expected_row_counts": {
+   "contract_register.csv": 32,
+   "netsuite_gl_detail.csv": 340,
+   "netsuite_opening_balances.csv": 120,
+   "netsuite_revenue_plan_detail.csv": 362,
+   "product_account_mapping.csv": 32,
+   "salesforce_accounts.csv": 30,
+   "stripe_credit_note_lines.csv": 2,
+   "stripe_credit_notes.csv": 2,
+   "stripe_invoice_lines.csv": 124,
+   "stripe_invoices.csv": 124
+  },
+  "expected_usage": {
+   "unique_records": 1924
+  },
+  "_source": "Period, cutoff and stated counts come from START_HERE.pdf (Reconciliation population and Extract completeness). Update them each month from the new package."
+ },
+ "summary": {
+  "period": "2026-10",
+  "cutoff": "2026-11-11T18:00:00-07:00",
+  "month": "October",
+  "nextMonth": "November",
+  "underbilled": 683553,
+  "overbilled": 309680,
+  "usageRevAdj": 311270,
+  "platformRevAdj": 52603,
+  "reclassAdj": 52603,
+  "exposure": [
+   0,
+   1990480
+  ],
+  "gl4010": 7483190,
+  "exp4010": 7794460,
+  "billed4010": 7473190,
+  "gl4000": 9376436,
+  "exp4000": 9429039,
+  "counts": {
+   "Error": 5,
+   "Open": 1,
+   "Explained": 7,
+   "Followup": 1
+  },
+  "ready": true
+ },
+ "checks": [
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: contract_register.csv",
+   "status": "PASS",
+   "detail": "11 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: contract_register.csv",
+   "status": "PASS",
+   "detail": "32 rows in file; source report states 32",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: netsuite_gl_detail.csv",
+   "status": "PASS",
+   "detail": "14 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: netsuite_gl_detail.csv",
+   "status": "PASS",
+   "detail": "340 rows in file; source report states 340",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: netsuite_opening_balances.csv",
+   "status": "PASS",
+   "detail": "7 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: netsuite_opening_balances.csv",
+   "status": "PASS",
+   "detail": "120 rows in file; source report states 120",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: netsuite_revenue_plan_detail.csv",
+   "status": "PASS",
+   "detail": "12 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: netsuite_revenue_plan_detail.csv",
+   "status": "PASS",
+   "detail": "362 rows in file; source report states 362",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: product_account_mapping.csv",
+   "status": "PASS",
+   "detail": "6 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: product_account_mapping.csv",
+   "status": "PASS",
+   "detail": "32 rows in file; source report states 32",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: product_usage.csv",
+   "status": "PASS",
+   "detail": "9 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: salesforce_accounts.csv",
+   "status": "PASS",
+   "detail": "7 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: salesforce_accounts.csv",
+   "status": "PASS",
+   "detail": "30 rows in file; source report states 30",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: stripe_credit_note_lines.csv",
+   "status": "PASS",
+   "detail": "9 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: stripe_credit_note_lines.csv",
+   "status": "PASS",
+   "detail": "2 rows in file; source report states 2",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: stripe_credit_notes.csv",
+   "status": "PASS",
+   "detail": "10 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: stripe_credit_notes.csv",
+   "status": "PASS",
+   "detail": "2 rows in file; source report states 2",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: stripe_invoice_lines.csv",
+   "status": "PASS",
+   "detail": "12 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: stripe_invoice_lines.csv",
+   "status": "PASS",
+   "detail": "124 rows in file; source report states 124",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: stripe_invoices.csv",
+   "status": "PASS",
+   "detail": "11 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C02",
+   "group": "Completeness",
+   "name": "Row count: stripe_invoices.csv",
+   "status": "PASS",
+   "detail": "124 rows in file; source report states 124",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: usage_batch_controls.csv",
+   "status": "PASS",
+   "detail": "5 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: contract_terms.csv",
+   "status": "PASS",
+   "detail": "15 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C01",
+   "group": "Completeness",
+   "name": "Header and shape: approvals.csv",
+   "status": "PASS",
+   "detail": "14 columns as documented",
+   "evidence": []
+  },
+  {
+   "id": "C03",
+   "group": "Identity",
+   "name": "Each Salesforce account has unique Stripe and NetSuite IDs",
+   "status": "PASS",
+   "detail": "30 customers, all three IDs unique",
+   "evidence": []
+  },
+  {
+   "id": "C04",
+   "group": "Identity",
+   "name": "Product accounts map to a verified customer",
+   "status": "WARN",
+   "detail": "1 product account(s) with no verified owner are kept apart: pa_676b6b455e0887",
+   "evidence": [
+    {
+     "file": "product_account_mapping.csv",
+     "line": 33,
+     "key": "pa_676b6b455e0887",
+     "detail": "salesforce_account_id is blank; label \"Workspace pending identity verification\" is display text only"
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "group": "Identity",
+   "name": "Customers with no verified product account",
+   "status": "WARN",
+   "detail": "Willow Passage, Inc.: usage cannot be measured. It is not treated as zero.",
+   "evidence": [
+    {
+     "file": "salesforce_accounts.csv",
+     "line": 31,
+     "key": "00174337ea6baeeAAA",
+     "detail": "no row in product_account_mapping.csv"
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "group": "Usage",
+   "name": "Usage export de-duplicated by record_id",
+   "status": "PASS",
+   "detail": "1925 physical rows, 1924 unique records; 1 exact repeat(s) excluded",
+   "evidence": [
+    {
+     "file": "product_usage.csv",
+     "line": 1449,
+     "key": "ur_7352010ec2e04c",
+     "detail": "repeat of record ur_7352010ec2e04c (1730 runs, 2026-10-14)"
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "group": "Usage",
+   "name": "Unique usage records equal the stated population",
+   "status": "PASS",
+   "detail": "1924 unique; START_HERE states 1924",
+   "evidence": []
+  },
+  {
+   "id": "C08",
+   "group": "Usage",
+   "name": "Usage available by the close cutoff",
+   "status": "PASS",
+   "detail": "0 record(s) ingested after 2026-11-11T18:00:00-07:00 excluded",
+   "evidence": []
+  },
+  {
+   "id": "C09",
+   "group": "Usage",
+   "name": "De-duplicated usage agrees to independent batch controls (count and units, every day, all accounts)",
+   "status": "PASS",
+   "detail": "61 of 61 days agree",
+   "evidence": []
+  },
+  {
+   "id": "C10",
+   "group": "Contracts",
+   "name": "Every executed document in the register has reviewed term lines",
+   "status": "PASS",
+   "detail": "32 documents, 125 term lines with page and quote",
+   "evidence": []
+  },
+  {
+   "id": "C11",
+   "group": "Contracts",
+   "name": "Term lines signed off by a reviewer",
+   "status": "WARN",
+   "detail": "125 term lines have no reviewer initials yet (quotes are machine-verified against the PDFs by verify_reference.py)",
+   "evidence": []
+  },
+  {
+   "id": "C12",
+   "group": "Billing",
+   "name": "Invoice headers agree to their lines",
+   "status": "PASS",
+   "detail": "124 invoices; subtotal − discount = total and lines sum to subtotal",
+   "evidence": []
+  },
+  {
+   "id": "C13",
+   "group": "Identity",
+   "name": "Every Stripe invoice maps to a Salesforce customer",
+   "status": "PASS",
+   "detail": "All mapped",
+   "evidence": []
+  },
+  {
+   "id": "C14",
+   "group": "Ledger",
+   "name": "Every GL transaction balances",
+   "status": "PASS",
+   "detail": "170 transactions, debits = credits",
+   "evidence": []
+  },
+  {
+   "id": "C15",
+   "group": "Ledger",
+   "name": "GL lines available by the close cutoff",
+   "status": "PASS",
+   "detail": "0 line(s) created after cutoff excluded",
+   "evidence": []
+  },
+  {
+   "id": "C16",
+   "group": "Ledger",
+   "name": "Opening balances: one row per customer for 1100, 1150, 1160 and 2200",
+   "status": "PASS",
+   "detail": "120 rows; 0 with both sides nonzero",
+   "evidence": []
+  },
+  {
+   "id": "C17",
+   "group": "Ledger",
+   "name": "Oct 2026 recognised plan rows join posted GL journals and agree",
+   "status": "PASS",
+   "detail": "30 plan rows agree to GL",
+   "evidence": []
+  },
+  {
+   "id": "C18",
+   "group": "Ledger",
+   "name": "Prior-month usage accruals fully released by this month's invoices",
+   "status": "PASS",
+   "detail": "All customers: opening 1150 equals the usage invoices issued on the 1st",
+   "evidence": []
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-01",
+   "customer": "Juniper Signal Works, Inc.",
+   "ns": "437384",
+   "sf": "001ff8487ef5b3dAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T03",
+     "text": "Billed $0.05/run; contract rate is $0.16/run"
+    },
+    {
+     "test": "T04",
+     "text": "Price changed from $0.16 last month to $0.05 with no contract document changing the rate",
+     "evidence": [
+      {
+       "file": "stripe_invoice_lines.csv",
+       "line": 85,
+       "key": "RC-261001-437384-U",
+       "detail": "prior month at $0.16 on price price_9163e0b6ff40e5"
+      },
+      {
+       "file": "stripe_invoice_lines.csv",
+       "line": 86,
+       "key": "RC-261101-437384-U",
+       "detail": "this month at $0.05 on price price_9163e0b6ff40e5"
+      }
+     ]
+    },
+    {
+     "test": "T07",
+     "text": "October accrual in 4010 is $1,425.10; contract × metering gives $4,560.32"
+    }
+   ],
+   "billingCorrection": 313522,
+   "revenueAdj": {
+    "4010": 313522
+   },
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 92,
+     "key": "OF-2026-331 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 93,
+     "key": "OF-2026-331 overage_rate = 0.16",
+     "detail": "p.1: \"Monthly, in arrears $0.16 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 58,502 runs",
+     "detail": "product accounts pa_6f486d59fde2c4, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 86,
+     "key": "RC-261101-437384-U il_e620266becab6f",
+     "detail": "28,502 runs × $0.05 = $1,425.10"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 233,
+     "key": "JE-1ff986b849345d USG-OCT-437384",
+     "detail": "4010 October usage accrual: $1,425.10"
+    }
+   ],
+   "jes": [
+    {
+     "period": "Oct 2026",
+     "customer": "Juniper Signal Works, Inc.",
+     "ns": "437384",
+     "memo": "2026-10 usage accrual correction",
+     "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "1150",
+       "debit": 313522,
+       "credit": 0
+      },
+      {
+       "account": "4010",
+       "debit": 0,
+       "credit": 313522
+      }
+     ]
+    }
+   ],
+   "billingDocs": [
+    {
+     "type": "Supplemental invoice",
+     "customer": "Juniper Signal Works, Inc.",
+     "stripe": "cus_e5ab4c55ca775a",
+     "linked": "RC-261101-437384-U",
+     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+     "issue": "November 2026",
+     "amount": 313522,
+     "detail": "28,502 runs × ($0.16 − $0.05)",
+     "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)"
+    }
+   ],
+   "actions": [
+    "Billing Ops: correct the Stripe price for Juniper Signal Works, Inc. to $0.16/run before the next usage run."
+   ],
+   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
+   "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22"
+  },
+  {
+   "id": "F-02",
+   "customer": "Cedar Harbor Labs, Inc.",
+   "ns": "639373",
+   "sf": "0011e97a0fc9929AAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T01",
+     "text": "Signed amendment AM-OF-2026-157 (effective 2026-10-16) has no billing load date",
+     "evidence": [
+      {
+       "file": "contract_register.csv",
+       "line": 25,
+       "key": "AM-OF-2026-157",
+       "detail": "signed 2026-10-14T13:00:00-06:00; billing_loaded_at blank"
+      }
+     ]
+    },
+    {
+     "test": "T02",
+     "text": "Billed 28,470 overage runs; contract and metering give 20,728 (billing applied an allowance of 30,000; contract allowance is 37,742)"
+    },
+    {
+     "test": "T07",
+     "text": "October accrual in 4010 is $11,388.00; contract × metering gives $8,291.20"
+    }
+   ],
+   "billingCorrection": -309680,
+   "revenueAdj": {
+    "4010": -309680
+   },
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 24,
+     "key": "OF-2026-157 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 122,
+     "key": "AM-OF-2026-157 usage_allowance = 45000",
+     "detail": "p.1: \"Monthly included workflow runs increase from 30,000 to 45,000 effective October 16, 2026 at 00:00 America/Denver.\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 25,
+     "key": "OF-2026-157 overage_rate = 0.40",
+     "detail": "p.1: \"Monthly, in arrears $0.40 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 58,470 runs",
+     "detail": "product accounts pa_e6a75ee04d9e8b, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 96,
+     "key": "RC-261101-639373-U il_b62fbf2f78fbad",
+     "detail": "28,470 runs × $0.40 = $11,388.00"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 261,
+     "key": "JE-3670271955a1fc USG-OCT-639373",
+     "detail": "4010 October usage accrual: $11,388.00"
+    }
+   ],
+   "jes": [
+    {
+     "period": "Oct 2026",
+     "customer": "Cedar Harbor Labs, Inc.",
+     "ns": "639373",
+     "memo": "2026-10 usage accrual correction",
+     "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "4010",
+       "debit": 309680,
+       "credit": 0
+      },
+      {
+       "account": "1150",
+       "debit": 0,
+       "credit": 309680
+      }
+     ]
+    }
+   ],
+   "billingDocs": [
+    {
+     "type": "Credit note",
+     "customer": "Cedar Harbor Labs, Inc.",
+     "stripe": "cus_c34b5d920c411f",
+     "linked": "RC-261101-639373-U",
+     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+     "issue": "November 2026",
+     "amount": -309680,
+     "detail": "7,742 runs × $0.40",
+     "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)"
+    }
+   ],
+   "actions": [
+    "Billing Ops: load AM-OF-2026-157 into Stripe before the next usage run."
+   ],
+   "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
+   "title": "Overbilled $3,096.80 · October usage revenue overstated $3,096.80"
+  },
+  {
+   "id": "F-03",
+   "customer": "Yarrow Ridge, Inc.",
+   "ns": "188999",
+   "sf": "001e11d0aa846d7AAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T05",
+     "text": "No usage invoice was issued, but 25,619 runs exceed the allowance"
+    },
+    {
+     "test": "T07",
+     "text": "October accrual in 4010 is $0.00; contract × metering gives $3,074.28"
+    }
+   ],
+   "billingCorrection": 307428,
+   "revenueAdj": {
+    "4010": 307428
+   },
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 100,
+     "key": "OF-2026-375 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 101,
+     "key": "OF-2026-375 overage_rate = 0.12",
+     "detail": "p.1: \"Monthly, in arrears $0.12 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 55,619 runs",
+     "detail": "product accounts pa_64b090ce98d42f, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    }
+   ],
+   "jes": [
+    {
+     "period": "Oct 2026",
+     "customer": "Yarrow Ridge, Inc.",
+     "ns": "188999",
+     "memo": "2026-10 usage accrual correction",
+     "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "1150",
+       "debit": 307428,
+       "credit": 0
+      },
+      {
+       "account": "4010",
+       "debit": 0,
+       "credit": 307428
+      }
+     ]
+    }
+   ],
+   "billingDocs": [
+    {
+     "type": "Supplemental invoice",
+     "customer": "Yarrow Ridge, Inc.",
+     "stripe": "cus_46ee9e5b5a2782",
+     "linked": "(none issued)",
+     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+     "issue": "November 2026",
+     "amount": 307428,
+     "detail": "25,619 runs × $0.12",
+     "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)"
+    }
+   ],
+   "actions": [
+    "Billing Ops: find why the usage invoice was not generated."
+   ],
+   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
+   "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28"
+  },
+  {
+   "id": "F-04",
+   "customer": "Meridian Process Systems, Inc.",
+   "ns": "335780",
+   "sf": "001cf5f649adb5cAAA",
+   "component": "Platform",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T01",
+     "text": "Signed amendment AM-OF-2026-164 (effective 2026-10-16) has no billing load date",
+     "evidence": [
+      {
+       "file": "contract_register.csv",
+       "line": 27,
+       "key": "AM-OF-2026-164",
+       "detail": "signed 2026-10-14T13:00:00-06:00; billing_loaded_at blank"
+      }
+     ]
+    },
+    {
+     "test": "T09",
+     "text": "AM-OF-2026-164 one-time charge $526.03 for 2026-10-16 to 2026-11-01 has not been invoiced"
+    },
+    {
+     "test": "T10",
+     "text": "October platform revenue in 4000 is $4,076.71; days/365 gives $4,602.74 (base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03)"
+    },
+    {
+     "test": "T10",
+     "text": "Revenue plan RP-26645e070609bc has no element for the increment",
+     "evidence": [
+      {
+       "file": "netsuite_revenue_plan_detail.csv",
+       "line": 279,
+       "key": "RP-26645e070609bc",
+       "detail": "Oct 2026 recognised $4,076.71"
+      }
+     ]
+    },
+    {
+     "test": "T11",
+     "text": "After the revenue correction, 2200 is a net debit of $547.95; 1160 holds $21.92"
+    }
+   ],
+   "billingCorrection": 52603,
+   "revenueAdj": {
+    "4000": 52603
+   },
+   "reclass": 52603,
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 27,
+     "key": "OF-2026-164 platform_invoice",
+     "detail": "monthly invoice $4,000.00 for 2026-10-01 to 2026-11-01"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 98,
+     "key": "RC-261001-335780-P",
+     "detail": "$4,000.00 for 2026-10-01 to 2026-11-01"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 125,
+     "key": "AM-OF-2026-164 one-time charge",
+     "detail": "p.1: \"October upgrade catch-up: USD 526.03, using USD 12,000 x 16 / 365, rounded half up. This additional October-service charge may be invoiced separately.\""
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 273,
+     "key": "JE-f9723c1c618a30",
+     "detail": "4000 October base platform recognition: $4,076.71"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 123,
+     "key": "AM-OF-2026-164 increment",
+     "detail": "p.1: \"Annual platform subscription rate increases from USD 48,000 to USD 60,000 effective October 16, 2026 at 00:00 America/Denver, for the remainder of the original term.\""
+    }
+   ],
+   "jes": [
+    {
+     "period": "Oct 2026",
+     "customer": "Meridian Process Systems, Inc.",
+     "ns": "335780",
+     "memo": "2026-10 platform recognition correction",
+     "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "2200",
+       "debit": 52603,
+       "credit": 0
+      },
+      {
+       "account": "4000",
+       "debit": 0,
+       "credit": 52603
+      }
+     ]
+    },
+    {
+     "period": "Oct 2026",
+     "customer": "Meridian Process Systems, Inc.",
+     "ns": "335780",
+     "memo": "Incremental contract asset reclass",
+     "calc": "Underlying 2200 after correction $547.95 debit → target 1160 $547.95; existing 1160 $21.92; increment $526.03",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "1160",
+       "debit": 52603,
+       "credit": 0
+      },
+      {
+       "account": "2200",
+       "debit": 0,
+       "credit": 52603
+      }
+     ]
+    }
+   ],
+   "billingDocs": [
+    {
+     "type": "Supplemental invoice",
+     "customer": "Meridian Process Systems, Inc.",
+     "stripe": "cus_75c30f56fb3df9",
+     "linked": "(new line)",
+     "service": "2026-10-16 to 2026-11-01",
+     "issue": "November 2026",
+     "amount": 52603,
+     "detail": "Amendment one-time charge",
+     "booking": "Nov: Dr 1100 / Cr 2200 $526.03"
+    }
+   ],
+   "actions": [
+    "Billing Ops: load AM-OF-2026-164 into Stripe before the next platform run.",
+    "Revenue Accounting: add an increment element to plan RP-26645e070609bc (base schedule unchanged)."
+   ],
+   "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
+   "title": "Underbilled $526.03 · October platform revenue understated $526.03"
+  },
+  {
+   "id": "F-05",
+   "customer": "Beacon Marsh, Inc.",
+   "ns": "810234",
+   "sf": "0010f1c55725cd6AAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T02",
+     "text": "Billed 13,443 overage runs; contract and metering give 14,443"
+    },
+    {
+     "test": "T06",
+     "text": "1,000 runs were ingested after the usage invoice was created (2026-10-31 ingested 2026-11-03T08:30:00-07:00)",
+     "evidence": [
+      {
+       "file": "product_usage.csv",
+       "line": 1832,
+       "key": "ur_19d11e47355517",
+       "detail": "1000 runs for 2026-10-31, ingested 2026-11-03T08:30:00-07:00; invoice created 2026-11-01T09:00:00-07:00"
+      }
+     ]
+    }
+   ],
+   "billingCorrection": 10000,
+   "revenueAdj": {
+    "4010": 0
+   },
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 112,
+     "key": "OF-2026-408 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 113,
+     "key": "OF-2026-408 overage_rate = 0.10",
+     "detail": "p.1: \"Monthly, in arrears $0.10 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 44,443 runs",
+     "detail": "product accounts pa_fbb2b8766f4fac, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 119,
+     "key": "RC-261101-810234-U il_7ba6ac5c304310",
+     "detail": "13,443 runs × $0.10 = $1,344.30"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 325,
+     "key": "JE-d9b109997ea5e5 USG-OCT-810234",
+     "detail": "4010 October usage accrual: $1,444.30"
+    }
+   ],
+   "jes": [],
+   "billingDocs": [
+    {
+     "type": "Supplemental invoice",
+     "customer": "Beacon Marsh, Inc.",
+     "stripe": "cus_6cd97b5f63f72f",
+     "linked": "RC-261101-810234-U",
+     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+     "issue": "November 2026",
+     "amount": 10000,
+     "detail": "1,000 runs × $0.10",
+     "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)"
+    }
+   ],
+   "actions": [
+    "No October JE. The October accrual already equals contract × metering, so the $100.00 left in 1150 after the Nov 1 release clears when the supplemental invoice posts.",
+    "Billing Ops: re-run the usage check at cutoff, or hold usage invoicing until late batches post."
+   ],
+   "calc": "Allowance 30,000 (OF-2026-408); 44,443 − 30,000 = 14,443 runs × $0.10 = $1,444.30",
+   "title": "Underbilled $100.00 · October books already correct"
+  },
+  {
+   "id": "F-06",
+   "customer": "Unverified workspace pa_676b6b455e0887",
+   "ns": "",
+   "sf": "",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Open",
+   "title": "49,762 runs with no verified owner. Conditional exposure only: $0.00 to $19,904.80",
+   "why": [
+    {
+     "test": "T12",
+     "text": "31 usage records on a product account with no verified Salesforce owner. Not assigned to any customer and not treated as zero."
+    }
+   ],
+   "evidence": [
+    {
+     "file": "product_account_mapping.csv",
+     "line": 33,
+     "key": "pa_676b6b455e0887",
+     "detail": "salesforce_account_id blank; label \"Workspace pending identity verification\""
+    },
+    {
+     "file": "approvals.csv",
+     "line": 9,
+     "key": "MSG-2026-131",
+     "detail": "\"Do not identify it by elimination from the customer list. Product Operations must verify ownership before Billing assigns usage.\""
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "exposure": [
+    0,
+    1990480
+   ],
+   "jes": [],
+   "billingDocs": [],
+   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40; lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
+   "actions": [
+    "Product Operations: verify the owner. Billing may assign the usage only after that.",
+    "No JE, no invoice and no credit until ownership is verified."
+   ]
+  },
+  {
+   "id": "F-07",
+   "customer": "Alder Fieldworks, Inc.",
+   "ns": "186097",
+   "sf": "001cd754c8a00dfAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "Void credit note CN-186097-20261102 has no effect",
+   "why": [
+    {
+     "test": "T08",
+     "text": "Status void (voided 2026-11-03T10:00:00-07:00); no GL posting; confirmed in MSG-2026-116"
+    }
+   ],
+   "evidence": [
+    {
+     "file": "stripe_credit_notes.csv",
+     "line": null,
+     "key": "CN-186097-20261102",
+     "detail": "status void, voided_at 2026-11-03T10:00:00-07:00"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 5,
+     "key": "MSG-2026-116",
+     "detail": "\"The USD 50 Alder Fieldworks credit note cn_82a7ddd6e88e69 was created in error and voided before the NetSuite import.\""
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "No action."
+   ]
+  },
+  {
+   "id": "F-08",
+   "customer": "Silver Current, Inc.",
+   "ns": "676664",
+   "sf": "00158dba86a41d6AAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "2 product accounts added up before one allowance; billing agrees",
+   "why": [
+    {
+     "test": "T02",
+     "text": "Silver Current, Inc. / East: 38,404; Silver Current, Inc. / West: 33,862. Total 72,266 − 20,000 = 52,266 runs, as billed. Applying the allowance to each account separately would have billed 32,266 runs."
+    }
+   ],
+   "evidence": [
+    {
+     "file": "product_account_mapping.csv",
+     "line": 20,
+     "key": "pa_47b88c661eb874",
+     "detail": "verified to 00158dba86a41d6AAA"
+    },
+    {
+     "file": "product_account_mapping.csv",
+     "line": 21,
+     "key": "pa_f870ed4e1b3515",
+     "detail": "verified to 00158dba86a41d6AAA"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 84,
+     "key": "OF-2026-309 usage_allowance = 20000",
+     "detail": "p.1: \"20,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 85,
+     "key": "OF-2026-309 overage_rate = 0.06",
+     "detail": "p.1: \"Monthly, in arrears $0.06 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "62 records, 72,266 runs",
+     "detail": "product accounts pa_47b88c661eb874 + pa_f870ed4e1b3515, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 76,
+     "key": "RC-261101-676664-U il_379eae16f45e27",
+     "detail": "52,266 runs × $0.06 = $3,135.96"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 205,
+     "key": "JE-874d6b8774b0b9 USG-OCT-676664",
+     "detail": "4010 October usage accrual: $3,135.96"
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "No action."
+   ]
+  },
+  {
+   "id": "F-09",
+   "customer": "Timberline Insights, Inc.",
+   "ns": "941670",
+   "sf": "001cebd325093cbAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "2 product accounts added up before one allowance; billing agrees",
+   "why": [
+    {
+     "test": "T02",
+     "text": "Timberline Insights, Inc. / East: 44,145; Timberline Insights, Inc. / West: 35,140. Total 79,285 − 20,000 = 59,285 runs, as billed. Applying the allowance to each account separately would have billed 39,285 runs."
+    }
+   ],
+   "evidence": [
+    {
+     "file": "product_account_mapping.csv",
+     "line": 22,
+     "key": "pa_dd3b1cb039fe81",
+     "detail": "verified to 001cebd325093cbAAA"
+    },
+    {
+     "file": "product_account_mapping.csv",
+     "line": 23,
+     "key": "pa_5c642fdd78497b",
+     "detail": "verified to 001cebd325093cbAAA"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 88,
+     "key": "OF-2026-320 usage_allowance = 20000",
+     "detail": "p.1: \"20,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 89,
+     "key": "OF-2026-320 overage_rate = 0.06",
+     "detail": "p.1: \"Monthly, in arrears $0.06 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "62 records, 79,285 runs",
+     "detail": "product accounts pa_dd3b1cb039fe81 + pa_5c642fdd78497b, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 81,
+     "key": "RC-261101-941670-U il_8882b25bf8c252",
+     "detail": "59,285 runs × $0.06 = $3,557.10"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 219,
+     "key": "JE-866709affd1dd4 USG-OCT-941670",
+     "detail": "4010 October usage accrual: $3,557.10"
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "No action."
+   ]
+  },
+  {
+   "id": "F-10",
+   "customer": "Westhaven Metrics, Inc.",
+   "ns": "240793",
+   "sf": "0018dcff54e943cAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "Duplicate usage row excluded (1,730 runs); billing and accrual already exclude it",
+   "why": [
+    {
+     "test": "C06",
+     "text": "record_id ur_7352010ec2e04c appears twice with identical values"
+    }
+   ],
+   "evidence": [
+    {
+     "file": "product_usage.csv",
+     "line": 1449,
+     "key": "ur_7352010ec2e04c",
+     "detail": "repeat row, 1730 runs on 2026-10-14"
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "Product Operations: remove the repeated row from the metering export."
+   ]
+  },
+  {
+   "id": "F-11",
+   "customer": "Zephyr Grove, Inc.",
+   "ns": "148565",
+   "sf": "001e7f010081dd7AAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "Approved $100.00 concession applied once",
+   "why": [
+    {
+     "test": "T08",
+     "text": "Controller approval MSG-2026-109; 1 issued credit note(s) for $100.00; accrual already net; credit posted to 1150/1100, not revenue"
+    }
+   ],
+   "evidence": [
+    {
+     "file": "approvals.csv",
+     "line": 4,
+     "key": "MSG-2026-109",
+     "detail": "\"Approved: reduce Zephyr Grove October usage consideration by USD 100. | Do not apply a second concession.\""
+    },
+    {
+     "file": "stripe_credit_notes.csv",
+     "line": null,
+     "key": "CN-148565-20261104",
+     "detail": "issued, $100.00, created 2026-11-04T10:00:00-07:00"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 296,
+     "key": "JE-ecbbd5618970a5",
+     "detail": "1150 October-service concession credit $100.00"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 297,
+     "key": "JE-ecbbd5618970a5",
+     "detail": "1100 Reduce invoice receivable -$100.00"
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "No action. Do not issue a second concession."
+   ]
+  },
+  {
+   "id": "F-12",
+   "customer": "Aspen Vale, Inc.",
+   "ns": "314334",
+   "sf": "001a2e2bf7c89bdAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "No usage invoice, and none is due",
+   "why": [
+    {
+     "test": "T05",
+     "text": "25,000 runs are within the 30,000 allowance"
+    }
+   ],
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 108,
+     "key": "OF-2026-397 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 109,
+     "key": "OF-2026-397 overage_rate = 0.05",
+     "detail": "p.1: \"Monthly, in arrears $0.05 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 25,000 runs",
+     "detail": "product accounts pa_9983d91e91e873, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "No action."
+   ]
+  },
+  {
+   "id": "F-13",
+   "customer": "Willow Passage, Inc.",
+   "ns": "839653",
+   "sf": "00174337ea6baeeAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Explained",
+   "title": "Concession request $250.00 has no Controller approval. No effect",
+   "why": [
+    {
+     "test": "T08",
+     "text": "A request alone does not authorise a credit or a revenue reduction"
+    }
+   ],
+   "evidence": [
+    {
+     "file": "approvals.csv",
+     "line": 10,
+     "key": "MSG-2026-132",
+     "detail": "\"Willow Passage has requested USD 250 off October usage. | This is a request only; I have no Controller approval and have not authorized Billing to issue a credit. The request does not establish ownership of any unverified workspace.\""
+    }
+   ],
+   "billingCorrection": 0,
+   "revenueAdj": {},
+   "jes": [],
+   "billingDocs": [],
+   "actions": [
+    "No action unless the Controller approves it."
+   ]
+  }
+ ],
+ "followups": [
+  {
+   "customer": "Meridian Process Systems, Inc.",
+   "period": "2026-11-01 to 2026-12-01",
+   "text": "Platform invoice RC-261101-335780-P is $4,000.00; contract AM-OF-2026-164 gives $5,000.00. Difference $1,000.00 for later service.",
+   "evidence": [
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 99,
+     "key": "RC-261101-335780-P",
+     "detail": "$4,000.00"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 124,
+     "key": "AM-OF-2026-164",
+     "detail": "platform_invoice $5,000.00"
+    }
+   ]
+  },
+  {
+   "customer": "Cedar Harbor Labs, Inc.",
+   "period": "Next billing run",
+   "text": "Load AM-OF-2026-157 into Stripe so Nov service bills on the amended terms.",
+   "evidence": [
+    {
+     "file": "contract_register.csv",
+     "line": 25,
+     "key": "AM-OF-2026-157",
+     "detail": "billing_loaded_at blank"
+    }
+   ]
+  },
+  {
+   "customer": "Meridian Process Systems, Inc.",
+   "period": "Next billing run",
+   "text": "Load AM-OF-2026-164 into Stripe so Nov service bills on the amended terms.",
+   "evidence": [
+    {
+     "file": "contract_register.csv",
+     "line": 27,
+     "key": "AM-OF-2026-164",
+     "detail": "billing_loaded_at blank"
+    }
+   ]
+  }
+ ],
+ "grid": [
+  {
+   "customer": "Alder Fieldworks, Inc.",
+   "sf": "001cd754c8a00dfAAA",
+   "ns": "186097",
+   "stripe": "cus_12d0dbb00ef364",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 29697,
+    "overUnits": 19697,
+    "grossC": 157576,
+    "concC": 0,
+    "expNet": 157576,
+    "billedQty": 19697,
+    "billedC": 157576,
+    "credC": 0,
+    "billedNet": 157576,
+    "accrC": 157576,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-186097-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Brookstone Data, Inc.",
+   "sf": "00121902038e29fAAA",
+   "ns": "866587",
+   "stripe": "cus_1c17e255781bad",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 35513,
+    "overUnits": 25513,
+    "grossC": 204104,
+    "concC": 0,
+    "expNet": 204104,
+    "billedQty": 25513,
+    "billedC": 204104,
+    "credC": 0,
+    "billedNet": 204104,
+    "accrC": 204104,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-866587-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Copper Finch Systems, Inc.",
+   "sf": "00199462379bc17AAA",
+   "ns": "477694",
+   "stripe": "cus_3dbc6b464d0e31",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 25344,
+    "overUnits": 15344,
+    "grossC": 122752,
+    "concC": 0,
+    "expNet": 122752,
+    "billedQty": 15344,
+    "billedC": 122752,
+    "credC": 0,
+    "billedNet": 122752,
+    "accrC": 122752,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-477694-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Driftwood Research, Inc.",
+   "sf": "0019b4299633298AAA",
+   "ns": "731059",
+   "stripe": "cus_98c3c75fd26149",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 26767,
+    "overUnits": 16767,
+    "grossC": 134136,
+    "concC": 0,
+    "expNet": 134136,
+    "billedQty": 16767,
+    "billedC": 134136,
+    "credC": 0,
+    "billedNet": 134136,
+    "accrC": 134136,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-731059-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Evergreen Dispatch, Inc.",
+   "sf": "001c74a3f587756AAA",
+   "ns": "436791",
+   "stripe": "cus_fb548d00174b56",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 42808,
+    "overUnits": 32808,
+    "grossC": 262464,
+    "concC": 0,
+    "expNet": 262464,
+    "billedQty": 32808,
+    "billedC": 262464,
+    "credC": 0,
+    "billedNet": 262464,
+    "accrC": 262464,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-436791-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Falcon Ridge Software, Inc.",
+   "sf": "00101f851e7fbe9AAA",
+   "ns": "286595",
+   "stripe": "cus_a58cd4932b01d7",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 83856,
+    "overUnits": 73856,
+    "grossC": 590848,
+    "concC": 0,
+    "expNet": 590848,
+    "billedQty": 73856,
+    "billedC": 590848,
+    "credC": 0,
+    "billedNet": 590848,
+    "accrC": 590848,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-286595-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Granite Orchard, Inc.",
+   "sf": "001528ebc1bb6a2AAA",
+   "ns": "963044",
+   "stripe": "cus_ed6cb4728e8022",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 56401,
+    "overUnits": 46401,
+    "grossC": 371208,
+    "concC": 0,
+    "expNet": 371208,
+    "billedQty": 46401,
+    "billedC": 371208,
+    "credC": 0,
+    "billedNet": 371208,
+    "accrC": 371208,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-963044-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Highwater Studio, Inc.",
+   "sf": "001a0b34c4386c3AAA",
+   "ns": "142182",
+   "stripe": "cus_633aaa8be0687d",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 83216,
+    "overUnits": 73216,
+    "grossC": 585728,
+    "concC": 0,
+    "expNet": 585728,
+    "billedQty": 73216,
+    "billedC": 585728,
+    "credC": 0,
+    "billedNet": 585728,
+    "accrC": 585728,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-142182-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Indigo Trail Networks, Inc.",
+   "sf": "00137c096146731AAA",
+   "ns": "620310",
+   "stripe": "cus_35b0367a38f10f",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 46454,
+    "overUnits": 36454,
+    "grossC": 291632,
+    "concC": 0,
+    "expNet": 291632,
+    "billedQty": 36454,
+    "billedC": 291632,
+    "credC": 0,
+    "billedNet": 291632,
+    "accrC": 291632,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-620310-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Juniper Bay Analytics, Inc.",
+   "sf": "001e9a35c92d800AAA",
+   "ns": "879513",
+   "stripe": "cus_4a5ff59dfed00d",
+   "usage": {
+    "allowance": 10000,
+    "rate": 80000,
+    "units": 37033,
+    "overUnits": 27033,
+    "grossC": 216264,
+    "concC": 0,
+    "expNet": 216264,
+    "billedQty": 27033,
+    "billedC": 216264,
+    "credC": 0,
+    "billedNet": 216264,
+    "accrC": 216264,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 80000,
+    "invoice": "RC-261101-879513-U"
+   },
+   "platform": {
+    "expBillC": 2400000,
+    "billC": 2400000,
+    "expRev": 203836,
+    "glRev": 203836,
+    "comps": [
+     "base $24,000.00/yr × 31/365 = $2,038.36"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 203836,
+    "freq": "annual",
+    "annual": 2400000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Kestrel Bridge, Inc.",
+   "sf": "0013ac3411943d1AAA",
+   "ns": "654552",
+   "stripe": "cus_e55898135de61c",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 65837,
+    "overUnits": 45837,
+    "grossC": 275022,
+    "concC": 0,
+    "expNet": 275022,
+    "billedQty": 45837,
+    "billedC": 275022,
+    "credC": 0,
+    "billedNet": 275022,
+    "accrC": 275022,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-654552-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Larch Point Services, Inc.",
+   "sf": "00141dc91389400AAA",
+   "ns": "232251",
+   "stripe": "cus_022f885a5cb476",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 37816,
+    "overUnits": 17816,
+    "grossC": 106896,
+    "concC": 0,
+    "expNet": 106896,
+    "billedQty": 17816,
+    "billedC": 106896,
+    "credC": 0,
+    "billedNet": 106896,
+    "accrC": 106896,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-232251-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Maple Lantern, Inc.",
+   "sf": "00185c69a4a7d58AAA",
+   "ns": "507826",
+   "stripe": "cus_817655124b9b98",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 102799,
+    "overUnits": 82799,
+    "grossC": 496794,
+    "concC": 0,
+    "expNet": 496794,
+    "billedQty": 82799,
+    "billedC": 496794,
+    "credC": 0,
+    "billedNet": 496794,
+    "accrC": 496794,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-507826-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Northbank Design, Inc.",
+   "sf": "0011cbc851d9008AAA",
+   "ns": "553102",
+   "stripe": "cus_1be410211b982c",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 46740,
+    "overUnits": 26740,
+    "grossC": 160440,
+    "concC": 0,
+    "expNet": 160440,
+    "billedQty": 26740,
+    "billedC": 160440,
+    "credC": 0,
+    "billedNet": 160440,
+    "accrC": 160440,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-553102-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Oak Harbor Digital, Inc.",
+   "sf": "00168d5f330df06AAA",
+   "ns": "300468",
+   "stripe": "cus_8d5fc851f9c0e4",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 53077,
+    "overUnits": 33077,
+    "grossC": 198462,
+    "concC": 0,
+    "expNet": 198462,
+    "billedQty": 33077,
+    "billedC": 198462,
+    "credC": 0,
+    "billedNet": 198462,
+    "accrC": 198462,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-300468-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Pine Summit Logistics, Inc.",
+   "sf": "001674c38a854e9AAA",
+   "ns": "561562",
+   "stripe": "cus_ba70f7d283542e",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 69804,
+    "overUnits": 49804,
+    "grossC": 298824,
+    "concC": 0,
+    "expNet": 298824,
+    "billedQty": 49804,
+    "billedC": 298824,
+    "credC": 0,
+    "billedNet": 298824,
+    "accrC": 298824,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-561562-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Quartz Meadow, Inc.",
+   "sf": "00171cbc47d54f3AAA",
+   "ns": "730965",
+   "stripe": "cus_9c5156ea37f983",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 84819,
+    "overUnits": 64819,
+    "grossC": 388914,
+    "concC": 0,
+    "expNet": 388914,
+    "billedQty": 64819,
+    "billedC": 388914,
+    "credC": 0,
+    "billedNet": 388914,
+    "accrC": 388914,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-730965-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Riverbend Operations, Inc.",
+   "sf": "001a54070f5a2e4AAA",
+   "ns": "856042",
+   "stripe": "cus_84c025f9615cf1",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 25761,
+    "overUnits": 5761,
+    "grossC": 34566,
+    "concC": 0,
+    "expNet": 34566,
+    "billedQty": 5761,
+    "billedC": 34566,
+    "credC": 0,
+    "billedNet": 34566,
+    "accrC": 34566,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 60000,
+    "invoice": "RC-261101-856042-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Silver Current, Inc.",
+   "sf": "00158dba86a41d6AAA",
+   "ns": "676664",
+   "stripe": "cus_c71c17defe8cd1",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 72266,
+    "overUnits": 52266,
+    "grossC": 313596,
+    "concC": 0,
+    "expNet": 313596,
+    "billedQty": 52266,
+    "billedC": 313596,
+    "credC": 0,
+    "billedNet": 313596,
+    "accrC": 313596,
+    "lateUnits": 0,
+    "accounts": 2,
+    "unit": 60000,
+    "invoice": "RC-261101-676664-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Timberline Insights, Inc.",
+   "sf": "001cebd325093cbAAA",
+   "ns": "941670",
+   "stripe": "cus_51b926427b2220",
+   "usage": {
+    "allowance": 20000,
+    "rate": 60000,
+    "units": 79285,
+    "overUnits": 59285,
+    "grossC": 355710,
+    "concC": 0,
+    "expNet": 355710,
+    "billedQty": 59285,
+    "billedC": 355710,
+    "credC": 0,
+    "billedNet": 355710,
+    "accrC": 355710,
+    "lateUnits": 0,
+    "accounts": 2,
+    "unit": 60000,
+    "invoice": "RC-261101-941670-U"
+   },
+   "platform": {
+    "expBillC": 300000,
+    "billC": 300000,
+    "expRev": 305753,
+    "glRev": 305753,
+    "comps": [
+     "base $36,000.00/yr × 31/365 = $3,057.53"
+    ],
+    "target1160": 1643,
+    "existing1160": 1643,
+    "plan": 305753,
+    "freq": "monthly",
+    "annual": 3600000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Juniper Signal Works, Inc.",
+   "sf": "001ff8487ef5b3dAAA",
+   "ns": "437384",
+   "stripe": "cus_e5ab4c55ca775a",
+   "usage": {
+    "allowance": 30000,
+    "rate": 160000,
+    "units": 58502,
+    "overUnits": 28502,
+    "grossC": 456032,
+    "concC": 0,
+    "expNet": 456032,
+    "billedQty": 28502,
+    "billedC": 142510,
+    "credC": 0,
+    "billedNet": 142510,
+    "accrC": 142510,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 50000,
+    "invoice": "RC-261101-437384-U"
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Billing + books",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Westhaven Metrics, Inc.",
+   "sf": "0018dcff54e943cAAA",
+   "ns": "240793",
+   "stripe": "cus_3fa65401464793",
+   "usage": {
+    "allowance": 30000,
+    "rate": 50000,
+    "units": 61866,
+    "overUnits": 31866,
+    "grossC": 159330,
+    "concC": 0,
+    "expNet": 159330,
+    "billedQty": 31866,
+    "billedC": 159330,
+    "credC": 0,
+    "billedNet": 159330,
+    "accrC": 159330,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 50000,
+    "invoice": "RC-261101-240793-U"
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Cedar Harbor Labs, Inc.",
+   "sf": "0011e97a0fc9929AAA",
+   "ns": "639373",
+   "stripe": "cus_c34b5d920c411f",
+   "usage": {
+    "allowance": 37742,
+    "rate": 400000,
+    "units": 58470,
+    "overUnits": 20728,
+    "grossC": 829120,
+    "concC": 0,
+    "expNet": 829120,
+    "billedQty": 28470,
+    "billedC": 1138800,
+    "credC": 0,
+    "billedNet": 1138800,
+    "accrC": 1138800,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 400000,
+    "invoice": "RC-261101-639373-U"
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Billing + books",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Meridian Process Systems, Inc.",
+   "sf": "001cf5f649adb5cAAA",
+   "ns": "335780",
+   "stripe": "cus_75c30f56fb3df9",
+   "usage": {
+    "allowance": 30000,
+    "rate": 120000,
+    "units": 49396,
+    "overUnits": 19396,
+    "grossC": 232752,
+    "concC": 0,
+    "expNet": 232752,
+    "billedQty": 19396,
+    "billedC": 232752,
+    "credC": 0,
+    "billedNet": 232752,
+    "accrC": 232752,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 120000,
+    "invoice": "RC-261101-335780-U"
+   },
+   "platform": {
+    "expBillC": 452603,
+    "billC": 400000,
+    "expRev": 460274,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71",
+     "increment $12,000.00/yr × 16/365 = $526.03"
+    ],
+    "target1160": 54795,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Billing + books"
+   }
+  },
+  {
+   "customer": "Yarrow Ridge, Inc.",
+   "sf": "001e11d0aa846d7AAA",
+   "ns": "188999",
+   "stripe": "cus_46ee9e5b5a2782",
+   "usage": {
+    "allowance": 30000,
+    "rate": 120000,
+    "units": 55619,
+    "overUnits": 25619,
+    "grossC": 307428,
+    "concC": 0,
+    "expNet": 307428,
+    "billedQty": 0,
+    "billedC": 0,
+    "credC": 0,
+    "billedNet": 0,
+    "accrC": 0,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": null,
+    "invoice": null
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Billing + books",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Zephyr Grove, Inc.",
+   "sf": "001e7f010081dd7AAA",
+   "ns": "148565",
+   "stripe": "cus_499cb732fd7b9c",
+   "usage": {
+    "allowance": 30000,
+    "rate": 50000,
+    "units": 49052,
+    "overUnits": 19052,
+    "grossC": 95260,
+    "concC": 10000,
+    "expNet": 85260,
+    "billedQty": 19052,
+    "billedC": 95260,
+    "credC": 10000,
+    "billedNet": 85260,
+    "accrC": 85260,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 50000,
+    "invoice": "RC-261101-148565-U"
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Aspen Vale, Inc.",
+   "sf": "001a2e2bf7c89bdAAA",
+   "ns": "314334",
+   "stripe": "cus_98616f9101909d",
+   "usage": {
+    "allowance": 30000,
+    "rate": 50000,
+    "units": 25000,
+    "overUnits": 0,
+    "grossC": 0,
+    "concC": 0,
+    "expNet": 0,
+    "billedQty": 0,
+    "billedC": 0,
+    "credC": 0,
+    "billedNet": 0,
+    "accrC": 0,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": null,
+    "invoice": null
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Beacon Marsh, Inc.",
+   "sf": "0010f1c55725cd6AAA",
+   "ns": "810234",
+   "stripe": "cus_6cd97b5f63f72f",
+   "usage": {
+    "allowance": 30000,
+    "rate": 100000,
+    "units": 44443,
+    "overUnits": 14443,
+    "grossC": 144430,
+    "concC": 0,
+    "expNet": 144430,
+    "billedQty": 13443,
+    "billedC": 134430,
+    "credC": 0,
+    "billedNet": 134430,
+    "accrC": 144430,
+    "lateUnits": 1000,
+    "accounts": 1,
+    "unit": 100000,
+    "invoice": "RC-261101-810234-U"
+   },
+   "platform": {
+    "expBillC": 400000,
+    "billC": 400000,
+    "expRev": 407671,
+    "glRev": 407671,
+    "comps": [
+     "base $48,000.00/yr × 31/365 = $4,076.71"
+    ],
+    "target1160": 2192,
+    "existing1160": 2192,
+    "plan": 407671,
+    "freq": "monthly",
+    "annual": 4800000
+   },
+   "status": {
+    "usage": "Billing only",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Crescent Shore, Inc.",
+   "sf": "001c9d190b0f125AAA",
+   "ns": "260381",
+   "stripe": "cus_bec865da1ebb19",
+   "usage": {
+    "allowance": 40000,
+    "rate": 40000,
+    "units": 43543,
+    "overUnits": 3543,
+    "grossC": 14172,
+    "concC": 0,
+    "expNet": 14172,
+    "billedQty": 3543,
+    "billedC": 14172,
+    "credC": 0,
+    "billedNet": 14172,
+    "accrC": 14172,
+    "lateUnits": 0,
+    "accounts": 1,
+    "unit": 40000,
+    "invoice": "RC-261101-260381-U"
+   },
+   "platform": {
+    "expBillC": 1000000,
+    "billC": 1000000,
+    "expRev": 509589,
+    "glRev": 509589,
+    "comps": [
+     "base $60,000.00/yr × 31/365 = $5,095.89"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 509589,
+    "freq": "monthly",
+    "annual": 6000000
+   },
+   "status": {
+    "usage": "Agrees",
+    "platform": "Agrees"
+   }
+  },
+  {
+   "customer": "Willow Passage, Inc.",
+   "sf": "00174337ea6baeeAAA",
+   "ns": "839653",
+   "stripe": "cus_e33bdc2ba07de2",
+   "usage": {
+    "allowance": 40000,
+    "rate": 40000,
+    "units": 0,
+    "overUnits": 0,
+    "grossC": 0,
+    "concC": 0,
+    "expNet": 0,
+    "billedQty": 0,
+    "billedC": 0,
+    "credC": 0,
+    "billedNet": 0,
+    "accrC": 0,
+    "lateUnits": 0,
+    "accounts": 0,
+    "unit": null,
+    "invoice": null
+   },
+   "platform": {
+    "expBillC": 1000000,
+    "billC": 1000000,
+    "expRev": 509589,
+    "glRev": 509589,
+    "comps": [
+     "base $60,000.00/yr × 31/365 = $5,095.89"
+    ],
+    "target1160": 0,
+    "existing1160": 0,
+    "plan": 509589,
+    "freq": "monthly",
+    "annual": 6000000
+   },
+   "status": {
+    "usage": "Not measurable",
+    "platform": "Agrees"
+   }
+  }
+ ],
+ "jes": [
+  {
+   "finding": "F-01",
+   "period": "Oct 2026",
+   "customer": "Juniper Signal Works, Inc.",
+   "ns": "437384",
+   "memo": "2026-10 usage accrual correction",
+   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "1150",
+     "debit": 313522,
+     "credit": 0
+    },
+    {
+     "account": "4010",
+     "debit": 0,
+     "credit": 313522
+    }
+   ]
+  },
+  {
+   "finding": "F-02",
+   "period": "Oct 2026",
+   "customer": "Cedar Harbor Labs, Inc.",
+   "ns": "639373",
+   "memo": "2026-10 usage accrual correction",
+   "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "4010",
+     "debit": 309680,
+     "credit": 0
+    },
+    {
+     "account": "1150",
+     "debit": 0,
+     "credit": 309680
+    }
+   ]
+  },
+  {
+   "finding": "F-03",
+   "period": "Oct 2026",
+   "customer": "Yarrow Ridge, Inc.",
+   "ns": "188999",
+   "memo": "2026-10 usage accrual correction",
+   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "1150",
+     "debit": 307428,
+     "credit": 0
+    },
+    {
+     "account": "4010",
+     "debit": 0,
+     "credit": 307428
+    }
+   ]
+  },
+  {
+   "finding": "F-04",
+   "period": "Oct 2026",
+   "customer": "Meridian Process Systems, Inc.",
+   "ns": "335780",
+   "memo": "2026-10 platform recognition correction",
+   "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "2200",
+     "debit": 52603,
+     "credit": 0
+    },
+    {
+     "account": "4000",
+     "debit": 0,
+     "credit": 52603
+    }
+   ]
+  },
+  {
+   "finding": "F-04",
+   "period": "Oct 2026",
+   "customer": "Meridian Process Systems, Inc.",
+   "ns": "335780",
+   "memo": "Incremental contract asset reclass",
+   "calc": "Underlying 2200 after correction $547.95 debit → target 1160 $547.95; existing 1160 $21.92; increment $526.03",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "1160",
+     "debit": 52603,
+     "credit": 0
+    },
+    {
+     "account": "2200",
+     "debit": 0,
+     "credit": 52603
+    }
+   ]
+  }
+ ],
+ "billingDocs": [
+  {
+   "finding": "F-01",
+   "type": "Supplemental invoice",
+   "customer": "Juniper Signal Works, Inc.",
+   "stripe": "cus_e5ab4c55ca775a",
+   "linked": "RC-261101-437384-U",
+   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+   "issue": "November 2026",
+   "amount": 313522,
+   "detail": "28,502 runs × ($0.16 − $0.05)",
+   "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)"
+  },
+  {
+   "finding": "F-02",
+   "type": "Credit note",
+   "customer": "Cedar Harbor Labs, Inc.",
+   "stripe": "cus_c34b5d920c411f",
+   "linked": "RC-261101-639373-U",
+   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+   "issue": "November 2026",
+   "amount": -309680,
+   "detail": "7,742 runs × $0.40",
+   "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)"
+  },
+  {
+   "finding": "F-03",
+   "type": "Supplemental invoice",
+   "customer": "Yarrow Ridge, Inc.",
+   "stripe": "cus_46ee9e5b5a2782",
+   "linked": "(none issued)",
+   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+   "issue": "November 2026",
+   "amount": 307428,
+   "detail": "25,619 runs × $0.12",
+   "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)"
+  },
+  {
+   "finding": "F-04",
+   "type": "Supplemental invoice",
+   "customer": "Meridian Process Systems, Inc.",
+   "stripe": "cus_75c30f56fb3df9",
+   "linked": "(new line)",
+   "service": "2026-10-16 to 2026-11-01",
+   "issue": "November 2026",
+   "amount": 52603,
+   "detail": "Amendment one-time charge",
+   "booking": "Nov: Dr 1100 / Cr 2200 $526.03"
+  },
+  {
+   "finding": "F-05",
+   "type": "Supplemental invoice",
+   "customer": "Beacon Marsh, Inc.",
+   "stripe": "cus_6cd97b5f63f72f",
+   "linked": "RC-261101-810234-U",
+   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+   "issue": "November 2026",
+   "amount": 10000,
+   "detail": "1,000 runs × $0.10",
+   "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)"
+  }
+ ]
+}

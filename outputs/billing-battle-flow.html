@@ -1,0 +1,317 @@
+<title>Billing Battle Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centred column; each diagram sits on its own panel and scrolls sideways on narrow screens. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #18202c;
+  --muted: #5a6474;
+  --line: #d3d9e2;
+  --node-stroke: #aab4c3;
+  --edge: #6b7686;
+  --lane: #f0f3f7;
+  --lane-sys: #e8effc;
+  --lane-ai: #fbf4e6;
+  --ai: #8a5a0b;
+  --accent: #2152c4;
+  --stop: #bf3a30;
+  --ok: #23794b;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141b; --surface: #171c25; --ink: #e5e9f0; --muted: #9aa4b4; --line: #2c3442;
+    --node-stroke: #4a5568; --edge: #8b96a8; --lane: #141922; --lane-sys: #172235; --lane-ai: #211c13; --ai: #e0b062;
+    --accent: #7ea6ff; --stop: #f07a6e; --ok: #5cc48a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141b; --surface: #171c25; --ink: #e5e9f0; --muted: #9aa4b4; --line: #2c3442;
+  --node-stroke: #4a5568; --edge: #8b96a8; --lane: #141922; --lane-sys: #172235; --lane-ai: #211c13; --ai: #e0b062;
+  --accent: #7ea6ff; --stop: #f07a6e; --ok: #5cc48a;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1340px; margin: 0 auto;
+  padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px;
+}
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.lead { max-width: 68ch; color: var(--muted); margin: 10px 0 0; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 12px; text-wrap: balance; }
+h3 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+section { min-width: 0; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; }
+figcaption { color: var(--muted); max-width: 80ch; font-size: 14px; }
+.legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend svg { width: 40px; height: 10px; flex: none; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 40px; }
+.rules > div { min-width: 0; }
+.rules ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+code { font-family: var(--font-mono); font-size: 13px; color: var(--ink); background: var(--lane); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+
+table.outcomes { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
+.outcomes th, .outcomes td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); }
+.outcomes th { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+.outcomes td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.tag.ok { color: var(--ok); }
+.tag.bad { color: var(--stop); }
+.tag.na { color: var(--muted); }
+
+.fig1 { display: block; width: 100%; min-width: 1000px; height: auto; }
+.fig2 { display: block; width: 100%; max-width: 1080px; min-width: 820px; height: auto; margin: 0 auto; }
+
+svg text { font-family: var(--font-body); }
+.lane-a { fill: var(--surface); }
+.lane-sys { fill: var(--lane-sys); }
+.lane-ai { fill: var(--lane-ai); }
+.rule { stroke: var(--line); stroke-width: 1; }
+.grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.col { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; fill: var(--accent); text-anchor: middle; }
+.ll { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.ls { font-size: 11px; fill: var(--muted); }
+.ls.ai { fill: var(--ai); }
+.node rect { fill: var(--surface); stroke: var(--node-stroke); stroke-width: 1.2; }
+.node.ai rect { stroke: var(--ai); }
+.node.gate rect { stroke: var(--accent); stroke-width: 1.6; }
+.node.out rect { stroke: var(--ink); }
+.node text { text-anchor: middle; }
+.t { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.s { font-size: 10.5px; fill: var(--muted); }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+.edge.stop { stroke: var(--stop); stroke-dasharray: 5 4; }
+.edge.go { stroke: var(--ok); stroke-width: 1.6; }
+.edge.loop { stroke: var(--accent); stroke-dasharray: 6 4; stroke-width: 1.6; }
+.edge.dash { stroke-dasharray: 3 3; }
+.edge.wit { stroke: var(--accent); stroke-dasharray: 4 3; }
+.mk { fill: var(--edge); }
+.mk-stop { fill: var(--stop); }
+.mk-go { fill: var(--ok); }
+.mk-loop { fill: var(--accent); }
+.el { font-size: 10.5px; fill: var(--muted); }
+.el.stop { fill: var(--stop); }
+.el.go { fill: var(--ok); font-weight: 600; }
+.el.loop, .el.wit { fill: var(--accent); font-weight: 600; }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Finance Engineer Cup II · RelayCloud October review</p>
+    <h1>Billing Battle Flow</h1>
+    <p class="lead">Claude reads the contracts and messages. Code checks what Claude read and does all of the math. A separate Python program recomputes every number. A person approves each finding. Nothing is posted or issued by the build.</p>
+  </header>
+
+  <section>
+    <h2>Monthly run</h2>
+    <figure>
+      <div class="scroll">
+        <svg class="fig1" viewBox="0 0 1300 550" role="img" aria-label="Monthly run across four lanes. 1 the reviewer drops the month's exports in a new folder. 2 Claude drafts contract terms and message approvals with verbatim quotes. Code then runs three gates around the four-way match: gate 1 stops the run if a quote is not in its PDF, gate 2 marks the run Not ready if a completeness or ledger check fails, the four-way match produces findings, and gate 3 stops the run if the Python recompute disagrees. 3 the reviewer reviews the findings with evidence. 4 the Controller approves each finding or sends it back. 5 the reviewer books the October JEs and issues the November billing documents. Next month uses the same code with new exports.">
+          <defs>
+            <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="f1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-stop" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="f1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-go" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="f1l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-loop" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <!-- lanes -->
+          <rect class="lane-a" x="0" y="40" width="1300" height="110"/>
+          <rect class="lane-ai" x="0" y="150" width="1300" height="110"/>
+          <rect class="lane-sys" x="0" y="260" width="1300" height="140"/>
+          <rect class="lane-a" x="0" y="400" width="1300" height="110"/>
+          <line class="rule" x1="0" y1="40" x2="1300" y2="40"/>
+          <line class="rule" x1="0" y1="150" x2="1300" y2="150"/>
+          <line class="rule" x1="0" y1="260" x2="1300" y2="260"/>
+          <line class="rule" x1="0" y1="400" x2="1300" y2="400"/>
+          <line class="rule" x1="0" y1="510" x2="1300" y2="510"/>
+
+          <!-- phases -->
+          <line class="grid" x1="120" y1="40" x2="120" y2="510"/>
+          <line class="grid" x1="380" y1="40" x2="380" y2="510"/>
+          <line class="grid" x1="900" y1="40" x2="900" y2="510"/>
+          <text class="col" x="250" y="26">INTAKE</text>
+          <text class="col" x="640" y="26">GATES AND FOUR-WAY MATCH</text>
+          <text class="col" x="1095" y="26">REVIEW AND APPROVE</text>
+
+          <!-- lane labels -->
+          <text class="ll" x="14" y="99">Reviewer</text>
+          <text class="ll" x="14" y="201">Claude</text>
+          <text class="ls ai" x="14" y="216">reads, never</text>
+          <text class="ls ai" x="14" y="230">calculates</text>
+          <text class="ll" x="14" y="325">Code</text>
+          <text class="ls" x="14" y="340">same result</text>
+          <text class="ls" x="14" y="354">every run</text>
+          <text class="ll" x="14" y="459">Controller</text>
+
+          <!-- intake -->
+          <path class="edge" d="M241 95 H315 V177" marker-end="url(#f1a)"/>
+          <text class="el" x="278" y="87" text-anchor="middle">asks Claude</text>
+          <path class="edge" d="M371 205 H445 V287" marker-end="url(#f1a)"/>
+          <text class="el" x="410" y="197" text-anchor="middle">drafts CSVs</text>
+
+          <!-- gates and match -->
+          <path class="edge go" d="M501 315 H519" marker-end="url(#f1g)"/>
+          <text class="el go" x="510" y="279" text-anchor="middle">pass</text>
+          <path class="edge go" d="M631 315 H649" marker-end="url(#f1g)"/>
+          <text class="el go" x="640" y="279" text-anchor="middle">ready</text>
+          <path class="edge" d="M761 315 H779" marker-end="url(#f1a)"/>
+          <text class="el" x="770" y="279" text-anchor="middle">findings</text>
+          <path class="edge go" d="M891 315 H945 V123" marker-end="url(#f1g)"/>
+          <text class="el go" x="918" y="307" text-anchor="middle">agrees</text>
+
+          <path class="edge stop" d="M445 343 V366" marker-end="url(#f1s)"/>
+          <text class="el stop" x="445" y="384" text-anchor="middle">not in PDF: stop</text>
+          <path class="edge stop" d="M575 343 V366" marker-end="url(#f1s)"/>
+          <text class="el stop" x="575" y="384" text-anchor="middle">fails: Not ready</text>
+          <path class="edge stop" d="M835 343 V366" marker-end="url(#f1s)"/>
+          <text class="el stop" x="835" y="384" text-anchor="middle">math differs: stop</text>
+
+          <!-- review and approve -->
+          <path class="edge" d="M1021 95 H1095 V427" marker-end="url(#f1a)"/>
+          <text class="el" x="1058" y="87" text-anchor="middle">proposed</text>
+          <path class="edge" d="M1151 455 H1225 V123" marker-end="url(#f1a)"/>
+          <text class="el" x="1188" y="447" text-anchor="middle">approved</text>
+          <path class="edge dash" d="M1039 470 H985 V123" marker-end="url(#f1a)"/>
+          <text class="el" x="993" y="236">send back</text>
+
+          <path class="edge loop" d="M1281 95 H1292 V535 H185 V123" marker-end="url(#f1l)"/>
+          <text class="el loop" x="738" y="528" text-anchor="middle">next month: same code, new exports. Reference files carry forward; Claude adds rows only for new documents.</text>
+
+          <!-- nodes -->
+          <g class="node"><rect x="129" y="67" width="112" height="56" rx="6"/><text class="t" x="185" y="91">1 · Drop exports</text><text class="s" x="185" y="108">new folder + period</text></g>
+          <g class="node ai"><rect x="259" y="177" width="112" height="56" rx="6"/><text class="t" x="315" y="201">2 · Draft terms</text><text class="s" x="315" y="218">contracts + messages</text></g>
+          <g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311">Gate 1 · Quotes</text><text class="s" x="445" y="328">verbatim in the PDF</text></g>
+          <g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Checks</text><text class="s" x="575" y="328">counts · usage · GL</text></g>
+          <g class="node"><rect x="649" y="287" width="112" height="56" rx="6"/><text class="t" x="705" y="311">Four-way match</text><text class="s" x="705" y="328">each customer</text></g>
+          <g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311">Gate 3 · Math</text><text class="s" x="835" y="328">Python recompute</text></g>
+          <g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">3 · Review</text><text class="s" x="965" y="108">evidence in the app</text></g>
+          <g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">4 · Approve</text><text class="s" x="1095" y="468">each finding</text></g>
+          <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">5 · Book + issue</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
+        </svg>
+      </div>
+      <figcaption>Three gates stand between the documents and a finding. Gate 1 stops the run if any quote is not in its PDF, or a value is not in its quote. Gate 2 marks the run Not ready if any of 40 checks fails: row counts, duplicate usage, daily batch-control totals, unbalanced journals. Gate 3 stops the run if the Python recompute disagrees with the engine. Claude never produces a number that reaches a finding or a JE.</figcaption>
+      <ul class="legend">
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge" x1="0" y1="5" x2="40" y2="5"/></svg>hand-off</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge go" x1="0" y1="5" x2="40" y2="5"/></svg>gate passed</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge stop" x1="0" y1="5" x2="40" y2="5"/></svg>gate stops the run</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge dash" x1="0" y1="5" x2="40" y2="5"/></svg>sent back</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge loop" x1="0" y1="5" x2="40" y2="5"/></svg>next month</li>
+      </ul>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Four-way match, one customer</h2>
+    <figure>
+      <div class="scroll">
+        <svg class="fig2" viewBox="0 0 1080 420" role="img" aria-label="Contract terms and metering combine into the expected amount. The billing test compares expected with what Stripe billed; a difference becomes a billing document with a November issue date. The books test compares expected with what NetSuite posted; a difference becomes an October JE. Two independent witnesses: the Python recompute must agree with the expected amount, and last month's Stripe price flags a price change that no contract document explains.">
+          <defs>
+            <marker id="f2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="f2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-stop" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="f2l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-loop" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <text class="col" x="115" y="26">SHOULD BE</text>
+          <text class="col" x="620" y="26">TESTS</text>
+          <text class="col" x="915" y="26">PROPOSAL</text>
+
+          <!-- data flow -->
+          <path class="edge" d="M210 148 H240 V200 H270" marker-end="url(#f2a)"/>
+          <text class="el" x="232" y="140" text-anchor="middle">terms</text>
+          <path class="edge" d="M210 268 H240 V216 H270" marker-end="url(#f2a)"/>
+          <text class="el" x="232" y="286" text-anchor="middle">runs</text>
+          <path class="edge" d="M460 200 H490 V158 H520" marker-end="url(#f2a)"/>
+          <path class="edge" d="M460 216 H490 V278 H520" marker-end="url(#f2a)"/>
+          <path class="edge" d="M620 86 V130" marker-end="url(#f2a)"/>
+          <text class="el" x="628" y="113">billed</text>
+          <path class="edge" d="M620 350 V306" marker-end="url(#f2a)"/>
+          <text class="el" x="628" y="333">posted</text>
+          <path class="edge stop" d="M720 158 H800" marker-end="url(#f2s)"/>
+          <text class="el stop" x="760" y="150" text-anchor="middle">differs</text>
+          <path class="edge stop" d="M720 278 H800" marker-end="url(#f2s)"/>
+          <text class="el stop" x="760" y="270" text-anchor="middle">differs</text>
+
+          <!-- independent witnesses -->
+          <path class="edge wit" d="M365 300 V238" marker-end="url(#f2l)"/>
+          <text class="el wit" x="373" y="274">must agree</text>
+          <path class="edge wit" d="M800 58 H700 V130" marker-end="url(#f2l)"/>
+          <text class="el wit" x="750" y="50" text-anchor="middle">T04</text>
+
+          <!-- nodes -->
+          <g class="node ai"><rect x="20" y="120" width="190" height="56" rx="6"/><text class="t" x="115" y="144">Contract</text><text class="s" x="115" y="161">terms with verified quotes</text></g>
+          <g class="node"><rect x="20" y="240" width="190" height="56" rx="6"/><text class="t" x="115" y="264">Metering</text><text class="s" x="115" y="281">de-duplicated, agrees to controls</text></g>
+          <g class="node"><rect x="270" y="180" width="190" height="56" rx="6"/><text class="t" x="365" y="204">Expected</text><text class="s" x="365" y="221">contract × metering · days ÷ 365</text></g>
+          <g class="node"><rect x="270" y="300" width="190" height="56" rx="6"/><text class="t" x="365" y="324">Python recompute</text><text class="s" x="365" y="341">own code, reads the PDFs' text</text></g>
+          <g class="node"><rect x="520" y="30" width="200" height="56" rx="6"/><text class="t" x="620" y="54">Stripe</text><text class="s" x="620" y="71">invoice lines + issued credits</text></g>
+          <g class="node gate"><rect x="520" y="130" width="200" height="56" rx="6"/><text class="t" x="620" y="154">Billing test</text><text class="s" x="620" y="171">expected vs Stripe billed</text></g>
+          <g class="node gate"><rect x="520" y="250" width="200" height="56" rx="6"/><text class="t" x="620" y="274">Books test</text><text class="s" x="620" y="291">expected vs NetSuite posted</text></g>
+          <g class="node"><rect x="520" y="350" width="200" height="56" rx="6"/><text class="t" x="620" y="374">NetSuite</text><text class="s" x="620" y="391">4010 · 4000 · 1160, by customer</text></g>
+          <g class="node"><rect x="800" y="30" width="230" height="56" rx="6"/><text class="t" x="915" y="54">Last month's Stripe price</text><text class="s" x="915" y="71">uses no extracted terms</text></g>
+          <g class="node out"><rect x="800" y="130" width="230" height="56" rx="6"/><text class="t" x="915" y="154">Billing document</text><text class="s" x="915" y="171">invoice or credit note, Nov issue date</text></g>
+          <g class="node out"><rect x="800" y="250" width="230" height="56" rx="6"/><text class="t" x="915" y="274">October JE</text><text class="s" x="915" y="291">Oct posting period, for approval</text></g>
+        </svg>
+      </div>
+      <figcaption>Each customer gets two tests. The billing test asks whether Stripe billed what the contract and metering support. The books test asks whether NetSuite recognized it. Either can be wrong without the other, so each has its own fix. Two witnesses do not depend on the extracted terms being right: the Python recompute, and test T04, which flags a price that changed from last month with no contract document behind it.</figcaption>
+      <ul class="legend">
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge" x1="0" y1="5" x2="40" y2="5"/></svg>data</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge stop" x1="0" y1="5" x2="40" y2="5"/></svg>a test differs</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge wit" x1="0" y1="5" x2="40" y2="5"/></svg>independent witness</li>
+      </ul>
+      <div class="scroll">
+        <table class="outcomes">
+          <caption style="text-align:left;font-size:14px;color:var(--muted);padding-bottom:6px">October 2026: what the two tests gave for the 30 customers</caption>
+          <thead><tr><th>Billing test</th><th>Books test</th><th>Proposed</th><th>Customers</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag ok">agrees</span></td><td><span class="tag ok">agrees</span></td><td>Nothing</td><td class="n">24</td></tr>
+            <tr><td><span class="tag bad">differs</span></td><td><span class="tag bad">differs</span></td><td>Billing document and October JE</td><td>Juniper Signal Works (price), Cedar Harbor Labs and Meridian Process Systems (amendments not loaded), Yarrow Ridge (no usage invoice)</td></tr>
+            <tr><td><span class="tag bad">differs</span></td><td><span class="tag ok">agrees</span></td><td>Billing document only, $100.00</td><td>Beacon Marsh: a record arrived after the Nov 1 invoice, but the accrual already includes it</td></tr>
+            <tr><td><span class="tag na">not measurable</span></td><td><span class="tag na">not measurable</span></td><td>No entry until Product Operations verifies ownership</td><td>Willow Passage usage: no verified product account. Workspace pa_676b6b455e0887 is kept apart, with conditional exposure of $0.00 to $19,904.80</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Why the numbers hold</h2>
+    <div class="rules">
+      <div>
+        <h3>Claude reads, code checks</h3>
+        <ul>
+          <li>Claude drafts 125 contract term lines and 10 message rows. Each has a page and a verbatim quote.</li>
+          <li><code>verify_reference.py</code> confirms every quote is in its PDF and every value is in its quote: 167 checks.</li>
+          <li>A request is never an approval. A workspace owner is never inferred from names or by elimination.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Every number has a second witness</h3>
+        <ul>
+          <li>40 checks run before any finding is trusted.</li>
+          <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 numbers for October and for the faulty test package.</li>
+          <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Run it</h3>
+        <ul>
+          <li><code>./run.sh</code> runs gate 1, the engine and gate 3 in one command.</li>
+          <li>Open <code>app/billing-review.html</code> in any browser. Nothing is uploaded.</li>
+          <li>In Claude Code, ask "run the billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>

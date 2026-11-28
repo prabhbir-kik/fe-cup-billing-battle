@@ -1,0 +1,13 @@
+measure,usd
+Underbilled (October service),7293.90
+Overbilled (October service),4144.00
+October 4010 usage revenue change,2065.50
+October 4000 platform revenue change,526.03
+Incremental 1160 reclass,526.03
+GL 4010 posted,74831.90
+4010 expected,71040.12
+GL 4000 posted,93764.36
+4000 expected,94290.39
+"Conditional exposure, low (not booked)",0.00
+"Conditional exposure, high (not booked)",53191.20
+Run ready (no failing checks),NO

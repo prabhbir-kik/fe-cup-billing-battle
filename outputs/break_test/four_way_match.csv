@@ -1,0 +1,31 @@
+customer,netsuite_id,allowance,rate_usd,metered_runs,expected_usage_usd,stripe_usage_net_usd,gl_4010_usd,usage_status,expected_platform_rev_usd,gl_4000_usd,target_1160_usd,platform_status
+"Alder Fieldworks, Inc.",186097,10000,0.0800,29697,1575.76,1575.76,1575.76,Agrees,2038.36,2038.36,0.00,Agrees
+"Brookstone Data, Inc.",866587,10000,0.0800,35513,2041.04,2041.04,2041.04,Agrees,2038.36,2038.36,0.00,Agrees
+"Copper Finch Systems, Inc.",477694,10000,0.0800,25344,1227.52,1227.52,1227.52,Agrees,2038.36,2038.36,0.00,Agrees
+"Driftwood Research, Inc.",731059,10000,0.0800,26767,1341.36,1341.36,1341.36,Agrees,2038.36,2038.36,0.00,Agrees
+"Evergreen Dispatch, Inc.",436791,10000,0.0800,42808,2624.64,2624.64,2624.64,Agrees,2038.36,2038.36,0.00,Agrees
+"Falcon Ridge Software, Inc.",286595,10000,0.0800,83856,5908.48,5908.48,5908.48,Agrees,2038.36,2038.36,0.00,Agrees
+"Granite Orchard, Inc.",963044,10000,0.0800,56401,3712.08,3712.08,3712.08,Agrees,2038.36,2038.36,0.00,Agrees
+"Highwater Studio, Inc.",142182,10000,0.0800,,,5857.28,5857.28,Not measurable,2038.36,2038.36,0.00,Agrees
+"Indigo Trail Networks, Inc.",620310,10000,0.0800,46454,2916.32,2916.32,2916.32,Agrees,2038.36,2038.36,0.00,Agrees
+"Juniper Bay Analytics, Inc.",879513,10000,0.0800,37033,2162.64,2162.64,2162.64,Agrees,2038.36,2038.36,0.00,Agrees
+"Kestrel Bridge, Inc.",654552,20000,0.0600,65837,2750.22,2291.85,2750.22,Billing only,3057.53,3057.53,16.43,Agrees
+"Larch Point Services, Inc.",232251,20000,0.0600,37816,1068.96,1068.96,1068.96,Agrees,3057.53,3057.53,16.43,Agrees
+"Maple Lantern, Inc.",507826,20000,0.0600,102799,4967.94,4967.94,4967.94,Agrees,3057.53,3057.53,16.43,Agrees
+"Northbank Design, Inc.",553102,20000,0.0600,46740,1604.40,1604.40,1604.40,Agrees,3057.53,3057.53,16.43,Agrees
+"Oak Harbor Digital, Inc.",300468,20000,0.0600,53077,1984.62,1984.62,1984.62,Agrees,3057.53,3057.53,16.43,Agrees
+"Pine Summit Logistics, Inc.",561562,20000,0.0600,69804,2988.24,2988.24,2988.24,Agrees,3057.53,3057.53,16.43,Agrees
+"Quartz Meadow, Inc.",730965,20000,0.0600,84819,3889.14,3889.14,3889.14,Agrees,3057.53,3057.53,16.43,Agrees
+"Riverbend Operations, Inc.",856042,20000,0.0600,25761,345.66,345.66,345.66,Agrees,3057.53,3057.53,16.43,Agrees
+"Silver Current, Inc.",676664,20000,0.0600,72266,3135.96,3135.96,3135.96,Agrees,3057.53,3057.53,16.43,Agrees
+"Timberline Insights, Inc.",941670,20000,0.0600,79285,3557.10,3557.10,3557.10,Agrees,3057.53,3057.53,16.43,Agrees
+"Juniper Signal Works, Inc.",437384,30000,0.1600,58502,4560.32,1425.10,1425.10,Billing + books,4076.71,4076.71,21.92,Agrees
+"Westhaven Metrics, Inc.",240793,30000,0.0500,61866,1593.30,1593.30,1593.30,Agrees,4076.71,4076.71,21.92,Agrees
+"Cedar Harbor Labs, Inc.",639373,37742,0.4000,55852,7244.00,11388.00,11388.00,Billing + books,4076.71,4076.71,21.92,Agrees
+"Meridian Process Systems, Inc.",335780,30000,0.1200,49396,2327.52,2327.52,2327.52,Agrees,4602.74,4076.71,547.95,Billing + books
+"Yarrow Ridge, Inc.",188999,30000,0.1200,55619,3074.28,0.00,0.00,Billing + books,4076.71,4076.71,21.92,Agrees
+"Zephyr Grove, Inc.",148565,30000,0.0500,49052,852.60,852.60,852.60,Agrees,4076.71,4076.71,21.92,Agrees
+"Aspen Vale, Inc.",314334,30000,0.0500,25000,0.00,0.00,0.00,Agrees,4076.71,4076.71,21.92,Agrees
+"Beacon Marsh, Inc.",810234,30000,0.1000,44443,1444.30,1344.30,1444.30,Billing only,4076.71,4076.71,21.92,Agrees
+"Crescent Shore, Inc.",260381,40000,0.0400,43543,141.72,141.72,141.72,Agrees,5095.89,5095.89,0.00,Agrees
+"Willow Passage, Inc.",839653,40000,0.0400,,,0.00,0.00,Not measurable,5095.89,5095.89,0.00,Agrees

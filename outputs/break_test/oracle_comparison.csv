@@ -1,0 +1,241 @@
+customer,field,oracle (Python),engine (JS),result
+"Alder Fieldworks, Inc.",usage runs,29697,29697,AGREE
+"Alder Fieldworks, Inc.",allowance,10000,10000,AGREE
+"Alder Fieldworks, Inc.",expected usage (net),1575.76,1575.76,AGREE
+"Alder Fieldworks, Inc.",billed usage (net),1575.76,1575.76,AGREE
+"Alder Fieldworks, Inc.",GL 4010,1575.76,1575.76,AGREE
+"Alder Fieldworks, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Alder Fieldworks, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Alder Fieldworks, Inc.",target 1160,0,0,AGREE
+"Brookstone Data, Inc.",usage runs,35513,35513,AGREE
+"Brookstone Data, Inc.",allowance,10000,10000,AGREE
+"Brookstone Data, Inc.",expected usage (net),2041.04,2041.04,AGREE
+"Brookstone Data, Inc.",billed usage (net),2041.04,2041.04,AGREE
+"Brookstone Data, Inc.",GL 4010,2041.04,2041.04,AGREE
+"Brookstone Data, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Brookstone Data, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Brookstone Data, Inc.",target 1160,0,0,AGREE
+"Copper Finch Systems, Inc.",usage runs,25344,25344,AGREE
+"Copper Finch Systems, Inc.",allowance,10000,10000,AGREE
+"Copper Finch Systems, Inc.",expected usage (net),1227.52,1227.52,AGREE
+"Copper Finch Systems, Inc.",billed usage (net),1227.52,1227.52,AGREE
+"Copper Finch Systems, Inc.",GL 4010,1227.52,1227.52,AGREE
+"Copper Finch Systems, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Copper Finch Systems, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Copper Finch Systems, Inc.",target 1160,0,0,AGREE
+"Driftwood Research, Inc.",usage runs,26767,26767,AGREE
+"Driftwood Research, Inc.",allowance,10000,10000,AGREE
+"Driftwood Research, Inc.",expected usage (net),1341.36,1341.36,AGREE
+"Driftwood Research, Inc.",billed usage (net),1341.36,1341.36,AGREE
+"Driftwood Research, Inc.",GL 4010,1341.36,1341.36,AGREE
+"Driftwood Research, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Driftwood Research, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Driftwood Research, Inc.",target 1160,0,0,AGREE
+"Evergreen Dispatch, Inc.",usage runs,42808,42808,AGREE
+"Evergreen Dispatch, Inc.",allowance,10000,10000,AGREE
+"Evergreen Dispatch, Inc.",expected usage (net),2624.64,2624.64,AGREE
+"Evergreen Dispatch, Inc.",billed usage (net),2624.64,2624.64,AGREE
+"Evergreen Dispatch, Inc.",GL 4010,2624.64,2624.64,AGREE
+"Evergreen Dispatch, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Evergreen Dispatch, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Evergreen Dispatch, Inc.",target 1160,0,0,AGREE
+"Falcon Ridge Software, Inc.",usage runs,83856,83856,AGREE
+"Falcon Ridge Software, Inc.",allowance,10000,10000,AGREE
+"Falcon Ridge Software, Inc.",expected usage (net),5908.48,5908.48,AGREE
+"Falcon Ridge Software, Inc.",billed usage (net),5908.48,5908.48,AGREE
+"Falcon Ridge Software, Inc.",GL 4010,5908.48,5908.48,AGREE
+"Falcon Ridge Software, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Falcon Ridge Software, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Falcon Ridge Software, Inc.",target 1160,0,0,AGREE
+"Granite Orchard, Inc.",usage runs,56401,56401,AGREE
+"Granite Orchard, Inc.",allowance,10000,10000,AGREE
+"Granite Orchard, Inc.",expected usage (net),3712.08,3712.08,AGREE
+"Granite Orchard, Inc.",billed usage (net),3712.08,3712.08,AGREE
+"Granite Orchard, Inc.",GL 4010,3712.08,3712.08,AGREE
+"Granite Orchard, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Granite Orchard, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Granite Orchard, Inc.",target 1160,0,0,AGREE
+"Highwater Studio, Inc.",usage status,Not measurable,Not measurable,AGREE
+"Highwater Studio, Inc.",allowance,10000,10000,AGREE
+"Highwater Studio, Inc.",billed usage (net),5857.28,5857.28,AGREE
+"Highwater Studio, Inc.",GL 4010,5857.28,5857.28,AGREE
+"Highwater Studio, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Highwater Studio, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Highwater Studio, Inc.",target 1160,0,0,AGREE
+"Indigo Trail Networks, Inc.",usage runs,46454,46454,AGREE
+"Indigo Trail Networks, Inc.",allowance,10000,10000,AGREE
+"Indigo Trail Networks, Inc.",expected usage (net),2916.32,2916.32,AGREE
+"Indigo Trail Networks, Inc.",billed usage (net),2916.32,2916.32,AGREE
+"Indigo Trail Networks, Inc.",GL 4010,2916.32,2916.32,AGREE
+"Indigo Trail Networks, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Indigo Trail Networks, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Indigo Trail Networks, Inc.",target 1160,0,0,AGREE
+"Juniper Bay Analytics, Inc.",usage runs,37033,37033,AGREE
+"Juniper Bay Analytics, Inc.",allowance,10000,10000,AGREE
+"Juniper Bay Analytics, Inc.",expected usage (net),2162.64,2162.64,AGREE
+"Juniper Bay Analytics, Inc.",billed usage (net),2162.64,2162.64,AGREE
+"Juniper Bay Analytics, Inc.",GL 4010,2162.64,2162.64,AGREE
+"Juniper Bay Analytics, Inc.",expected platform revenue,2038.36,2038.36,AGREE
+"Juniper Bay Analytics, Inc.",GL 4000,2038.36,2038.36,AGREE
+"Juniper Bay Analytics, Inc.",target 1160,0,0,AGREE
+"Kestrel Bridge, Inc.",usage runs,65837,65837,AGREE
+"Kestrel Bridge, Inc.",allowance,20000,20000,AGREE
+"Kestrel Bridge, Inc.",expected usage (net),2750.22,2750.22,AGREE
+"Kestrel Bridge, Inc.",billed usage (net),2291.85,2291.85,AGREE
+"Kestrel Bridge, Inc.",GL 4010,2750.22,2750.22,AGREE
+"Kestrel Bridge, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Kestrel Bridge, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Kestrel Bridge, Inc.",target 1160,16.43,16.43,AGREE
+"Larch Point Services, Inc.",usage runs,37816,37816,AGREE
+"Larch Point Services, Inc.",allowance,20000,20000,AGREE
+"Larch Point Services, Inc.",expected usage (net),1068.96,1068.96,AGREE
+"Larch Point Services, Inc.",billed usage (net),1068.96,1068.96,AGREE
+"Larch Point Services, Inc.",GL 4010,1068.96,1068.96,AGREE
+"Larch Point Services, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Larch Point Services, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Larch Point Services, Inc.",target 1160,16.43,16.43,AGREE
+"Maple Lantern, Inc.",usage runs,102799,102799,AGREE
+"Maple Lantern, Inc.",allowance,20000,20000,AGREE
+"Maple Lantern, Inc.",expected usage (net),4967.94,4967.94,AGREE
+"Maple Lantern, Inc.",billed usage (net),4967.94,4967.94,AGREE
+"Maple Lantern, Inc.",GL 4010,4967.94,4967.94,AGREE
+"Maple Lantern, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Maple Lantern, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Maple Lantern, Inc.",target 1160,16.43,16.43,AGREE
+"Northbank Design, Inc.",usage runs,46740,46740,AGREE
+"Northbank Design, Inc.",allowance,20000,20000,AGREE
+"Northbank Design, Inc.",expected usage (net),1604.40,1604.4,AGREE
+"Northbank Design, Inc.",billed usage (net),1604.4,1604.4,AGREE
+"Northbank Design, Inc.",GL 4010,1604.40,1604.4,AGREE
+"Northbank Design, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Northbank Design, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Northbank Design, Inc.",target 1160,16.43,16.43,AGREE
+"Oak Harbor Digital, Inc.",usage runs,53077,53077,AGREE
+"Oak Harbor Digital, Inc.",allowance,20000,20000,AGREE
+"Oak Harbor Digital, Inc.",expected usage (net),1984.62,1984.62,AGREE
+"Oak Harbor Digital, Inc.",billed usage (net),1984.62,1984.62,AGREE
+"Oak Harbor Digital, Inc.",GL 4010,1984.62,1984.62,AGREE
+"Oak Harbor Digital, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Oak Harbor Digital, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Oak Harbor Digital, Inc.",target 1160,16.43,16.43,AGREE
+"Pine Summit Logistics, Inc.",usage runs,69804,69804,AGREE
+"Pine Summit Logistics, Inc.",allowance,20000,20000,AGREE
+"Pine Summit Logistics, Inc.",expected usage (net),2988.24,2988.24,AGREE
+"Pine Summit Logistics, Inc.",billed usage (net),2988.24,2988.24,AGREE
+"Pine Summit Logistics, Inc.",GL 4010,2988.24,2988.24,AGREE
+"Pine Summit Logistics, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Pine Summit Logistics, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Pine Summit Logistics, Inc.",target 1160,16.43,16.43,AGREE
+"Quartz Meadow, Inc.",usage runs,84819,84819,AGREE
+"Quartz Meadow, Inc.",allowance,20000,20000,AGREE
+"Quartz Meadow, Inc.",expected usage (net),3889.14,3889.14,AGREE
+"Quartz Meadow, Inc.",billed usage (net),3889.14,3889.14,AGREE
+"Quartz Meadow, Inc.",GL 4010,3889.14,3889.14,AGREE
+"Quartz Meadow, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Quartz Meadow, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Quartz Meadow, Inc.",target 1160,16.43,16.43,AGREE
+"Riverbend Operations, Inc.",usage runs,25761,25761,AGREE
+"Riverbend Operations, Inc.",allowance,20000,20000,AGREE
+"Riverbend Operations, Inc.",expected usage (net),345.66,345.66,AGREE
+"Riverbend Operations, Inc.",billed usage (net),345.66,345.66,AGREE
+"Riverbend Operations, Inc.",GL 4010,345.66,345.66,AGREE
+"Riverbend Operations, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Riverbend Operations, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Riverbend Operations, Inc.",target 1160,16.43,16.43,AGREE
+"Silver Current, Inc.",usage runs,72266,72266,AGREE
+"Silver Current, Inc.",allowance,20000,20000,AGREE
+"Silver Current, Inc.",expected usage (net),3135.96,3135.96,AGREE
+"Silver Current, Inc.",billed usage (net),3135.96,3135.96,AGREE
+"Silver Current, Inc.",GL 4010,3135.96,3135.96,AGREE
+"Silver Current, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Silver Current, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Silver Current, Inc.",target 1160,16.43,16.43,AGREE
+"Timberline Insights, Inc.",usage runs,79285,79285,AGREE
+"Timberline Insights, Inc.",allowance,20000,20000,AGREE
+"Timberline Insights, Inc.",expected usage (net),3557.10,3557.1,AGREE
+"Timberline Insights, Inc.",billed usage (net),3557.1,3557.1,AGREE
+"Timberline Insights, Inc.",GL 4010,3557.10,3557.1,AGREE
+"Timberline Insights, Inc.",expected platform revenue,3057.53,3057.53,AGREE
+"Timberline Insights, Inc.",GL 4000,3057.53,3057.53,AGREE
+"Timberline Insights, Inc.",target 1160,16.43,16.43,AGREE
+"Juniper Signal Works, Inc.",usage runs,58502,58502,AGREE
+"Juniper Signal Works, Inc.",allowance,30000,30000,AGREE
+"Juniper Signal Works, Inc.",expected usage (net),4560.32,4560.32,AGREE
+"Juniper Signal Works, Inc.",billed usage (net),1425.1,1425.1,AGREE
+"Juniper Signal Works, Inc.",GL 4010,1425.10,1425.1,AGREE
+"Juniper Signal Works, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Juniper Signal Works, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Juniper Signal Works, Inc.",target 1160,21.92,21.92,AGREE
+"Westhaven Metrics, Inc.",usage runs,61866,61866,AGREE
+"Westhaven Metrics, Inc.",allowance,30000,30000,AGREE
+"Westhaven Metrics, Inc.",expected usage (net),1593.30,1593.3,AGREE
+"Westhaven Metrics, Inc.",billed usage (net),1593.3,1593.3,AGREE
+"Westhaven Metrics, Inc.",GL 4010,1593.30,1593.3,AGREE
+"Westhaven Metrics, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Westhaven Metrics, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Westhaven Metrics, Inc.",target 1160,21.92,21.92,AGREE
+"Cedar Harbor Labs, Inc.",usage runs,55852,55852,AGREE
+"Cedar Harbor Labs, Inc.",allowance,37742,37742,AGREE
+"Cedar Harbor Labs, Inc.",expected usage (net),7244.00,7244,AGREE
+"Cedar Harbor Labs, Inc.",billed usage (net),11388,11388,AGREE
+"Cedar Harbor Labs, Inc.",GL 4010,11388.00,11388,AGREE
+"Cedar Harbor Labs, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Cedar Harbor Labs, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Cedar Harbor Labs, Inc.",target 1160,21.92,21.92,AGREE
+"Meridian Process Systems, Inc.",usage runs,49396,49396,AGREE
+"Meridian Process Systems, Inc.",allowance,30000,30000,AGREE
+"Meridian Process Systems, Inc.",expected usage (net),2327.52,2327.52,AGREE
+"Meridian Process Systems, Inc.",billed usage (net),2327.52,2327.52,AGREE
+"Meridian Process Systems, Inc.",GL 4010,2327.52,2327.52,AGREE
+"Meridian Process Systems, Inc.",expected platform revenue,4602.74,4602.74,AGREE
+"Meridian Process Systems, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Meridian Process Systems, Inc.",target 1160,547.95,547.95,AGREE
+"Yarrow Ridge, Inc.",usage runs,55619,55619,AGREE
+"Yarrow Ridge, Inc.",allowance,30000,30000,AGREE
+"Yarrow Ridge, Inc.",expected usage (net),3074.28,3074.28,AGREE
+"Yarrow Ridge, Inc.",billed usage (net),0,0,AGREE
+"Yarrow Ridge, Inc.",GL 4010,0,0,AGREE
+"Yarrow Ridge, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Yarrow Ridge, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Yarrow Ridge, Inc.",target 1160,21.92,21.92,AGREE
+"Zephyr Grove, Inc.",usage runs,49052,49052,AGREE
+"Zephyr Grove, Inc.",allowance,30000,30000,AGREE
+"Zephyr Grove, Inc.",expected usage (net),852.60,852.6,AGREE
+"Zephyr Grove, Inc.",billed usage (net),852.6,852.6,AGREE
+"Zephyr Grove, Inc.",GL 4010,852.60,852.6,AGREE
+"Zephyr Grove, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Zephyr Grove, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Zephyr Grove, Inc.",target 1160,21.92,21.92,AGREE
+"Aspen Vale, Inc.",usage runs,25000,25000,AGREE
+"Aspen Vale, Inc.",allowance,30000,30000,AGREE
+"Aspen Vale, Inc.",expected usage (net),0.00,0,AGREE
+"Aspen Vale, Inc.",billed usage (net),0,0,AGREE
+"Aspen Vale, Inc.",GL 4010,0,0,AGREE
+"Aspen Vale, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Aspen Vale, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Aspen Vale, Inc.",target 1160,21.92,21.92,AGREE
+"Beacon Marsh, Inc.",usage runs,44443,44443,AGREE
+"Beacon Marsh, Inc.",allowance,30000,30000,AGREE
+"Beacon Marsh, Inc.",expected usage (net),1444.30,1444.3,AGREE
+"Beacon Marsh, Inc.",billed usage (net),1344.3,1344.3,AGREE
+"Beacon Marsh, Inc.",GL 4010,1444.30,1444.3,AGREE
+"Beacon Marsh, Inc.",expected platform revenue,4076.71,4076.71,AGREE
+"Beacon Marsh, Inc.",GL 4000,4076.71,4076.71,AGREE
+"Beacon Marsh, Inc.",target 1160,21.92,21.92,AGREE
+"Crescent Shore, Inc.",usage runs,43543,43543,AGREE
+"Crescent Shore, Inc.",allowance,40000,40000,AGREE
+"Crescent Shore, Inc.",expected usage (net),141.72,141.72,AGREE
+"Crescent Shore, Inc.",billed usage (net),141.72,141.72,AGREE
+"Crescent Shore, Inc.",GL 4010,141.72,141.72,AGREE
+"Crescent Shore, Inc.",expected platform revenue,5095.89,5095.89,AGREE
+"Crescent Shore, Inc.",GL 4000,5095.89,5095.89,AGREE
+"Crescent Shore, Inc.",target 1160,0,0,AGREE
+"Willow Passage, Inc.",usage status,Not measurable,Not measurable,AGREE
+"Willow Passage, Inc.",allowance,40000,40000,AGREE
+"Willow Passage, Inc.",billed usage (net),0,0,AGREE
+"Willow Passage, Inc.",GL 4010,0,0,AGREE
+"Willow Passage, Inc.",expected platform revenue,5095.89,5095.89,AGREE
+"Willow Passage, Inc.",GL 4000,5095.89,5095.89,AGREE
+"Willow Passage, Inc.",target 1160,0,0,AGREE
+Unverified pa_676b6b455e0887,unverified runs,49762,49762,AGREE
+Unverified pa_8106ec036dd8a2,unverified runs,83216,83216,AGREE

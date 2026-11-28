@@ -1,0 +1,6 @@
+# Internal working notes for this competition entry (kept local, not published)
+CLAUDE.md
+.claude/settings.local.json
+.DS_Store
+__pycache__/
+*.pyc
