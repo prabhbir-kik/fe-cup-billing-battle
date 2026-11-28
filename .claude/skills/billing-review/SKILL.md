@@ -38,11 +38,11 @@ Claude never produces a number that reaches a finding or a JE. Every number come
 
 5. **Report.**
    - Lead with underbilled and overbilled (kept separate), the October revenue change by account, and the open items with conditional exposure (kept apart).
-   - Then list each error finding: customer, period, amount, why the four sources disagree, the proposed billing document (November issue date) and the proposed October JE.
+   - Then list each error finding in priority order (the `priority` column: 1 recurs until a billing setup is fixed, 2 one-off with the books wrong, 3 one-off billing fix): customer, priority, period, amount, why the four sources disagree, the proposed billing document (November issue date) and the proposed October JE.
    - Say plainly when a billing fix needs no October JE.
 
 6. **Answer questions.**
-   - Use the `billing-review` MCP tools (`get_finding`, `get_source_row`, `list_checks`, `get_review_status`) or `outputs/results.json`.
+   - Answer from the run's files: `outputs/findings.csv`, `proposed_jes.csv`, `proposed_billing_corrections.csv`, `four_way_match.csv`, `checks.csv`, `followups.csv` and `results.json`. Open a cited source row by its file and line (the line number is the CSV line, header = line 1).
    - Trace a finding in this order: contract quote, metering, Stripe, NetSuite, then the fix. Cite each source as file:line.
    - Quote numbers from the engine's results only. If a question needs a number the engine does not produce, say so. Do not compute it.
    - For "what did the checks catch" on `break_test/`, run it into its own folder: `sh run.sh break_test reference outputs/break_test`.

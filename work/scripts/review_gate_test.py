@@ -89,6 +89,15 @@ try:
     expect("Orphan: a decision for a finding not in this run is flagged; other months are ignored",
            chk(r, "C21")["status"] == "WARN" and "1 for a finding not in this run" in chk(r, "C21")["detail"], chk(r, "C21"))
     expect("Review never changes a number", money(r) == money(base), (money(r), money(base)))
+
+    # R1 scope: the lines that need sign-off are the lines findings rely on, plus every line Claude read.
+    need = [k.split("|", 1)[1] for k in base["signoff"]["required"]]
+    need.sort(key=lambda k: k in jsw_lines)            # the Juniper lines are already signed above; leave out one that is not
+    sign(ref, set(need[1:]), "TEST-PREP"); r = engine(ref)
+    expect("R1 scope: one required line left unsigned keeps C11 open", chk(r, "C11")["status"] == "WARN" and r["signoff"]["todo"] == 1, chk(r, "C11"))
+    sign(ref, {need[0]}, "TEST-PREP"); r = engine(ref)
+    expect(f"R1 scope: signing the {len(need)} required lines (of {base['signoff']['total']}) clears C11",
+           chk(r, "C11")["status"] == "PASS" and r["signoff"]["todo"] == 0, chk(r, "C11"))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 print(f"{sum(results)} of {len(results)} review-gate tests pass")

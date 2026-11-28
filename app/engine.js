@@ -223,10 +223,6 @@ function run(files, config) {
   const missingTerms = Object.keys(reg).filter(d => !terms.some(t => t.document_id === d));
   check('C10', 'Contracts', 'Every executed document in the register has term lines', missingTerms.length ? 'FAIL' : 'PASS',
     missingTerms.length ? `No terms for ${missingTerms.join(', ')}` : `${Object.keys(reg).length} documents, ${terms.length} term lines with page and quote`);
-  const unreviewed = terms.filter(t => !(t.reviewed_by || '').trim()), msgRows = R('approvals.csv'), unreviewedMsg = msgRows.filter(a => !(a.reviewed_by || '').trim());
-  check('C11', 'Review', 'Extracted reference lines signed off by a reviewer (R1)', unreviewed.length || unreviewedMsg.length ? 'WARN' : 'PASS',
-    unreviewed.length || unreviewedMsg.length ? `${unreviewed.length} of ${terms.length} term lines and ${unreviewedMsg.length} of ${msgRows.length} message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.`
-      : `All ${terms.length} term lines and ${msgRows.length} message rows reviewed`);
   const termRows = (sf, term) => terms.filter(t => t.salesforce_account_id === sf && t.term === term).sort((a, b) => a.prec < b.prec ? -1 : 1);
   const onDay = (rows, d) => { let v = null; rows.forEach(r => { if (r.effective_from <= d && d < r.effective_to_exclusive) v = r; }); return v; };
   const monthDays = []; for (let n = dayNo(ms); n < dayNo(me); n++) monthDays.push(dateFromNo(n));
@@ -574,9 +570,13 @@ function run(files, config) {
       billingCorrection: 0, revenueAdj: {}, jes: [], billingDocs: [], actions: ['No action unless the Controller approves it.'] });
   });
 
-  // ---- order findings: errors by size, then open, explained
-  const rank = { Error: 0, Open: 1, Explained: 2 };
-  findings.sort((a, b) => rank[a.class] - rank[b.class] || Math.abs(b.billingCorrection) + sumAdj(b) - (Math.abs(a.billingCorrection) + sumAdj(a)));
+  // ---- order findings: errors by priority, then by size; then open, then explained.
+  // Priority 1: the cause is billing setup that repeats on the next run (amendment not loaded, T01; billed price differs from the contract, T03).
+  // Priority 2: a one-off error that also leaves this month's books wrong (it has a JE). Priority 3: a one-off billing fix; the books are right.
+  const rank = { Error: 0, Open: 1, Explained: 2 }, PRIO = { 1: 'Recurs until fixed', 2: 'One-off, books wrong', 3: 'One-off, billing only' };
+  const prio = f => f.class !== 'Error' ? 9 : f.why.some(w => w.test === 'T01' || w.test === 'T03') ? 1 : f.jes.length ? 2 : 3;
+  findings.forEach(f => { const n = prio(f); f.priority = f.class === 'Error' ? `${n} · ${PRIO[n]}` : f.class === 'Open' ? 'Needs information' : 'No action'; });
+  findings.sort((a, b) => rank[a.class] - rank[b.class] || prio(a) - prio(b) || Math.abs(b.billingCorrection) + sumAdj(b) - (Math.abs(a.billingCorrection) + sumAdj(a)));
   findings.forEach((f, i) => f.id = 'F-' + String(i + 1).padStart(2, '0'));
 
   // ======================================================================= human review: R1 (reference lines signed off), R2 (Controller decision)
@@ -612,6 +612,22 @@ function run(files, config) {
     const status = rv.state === 'Approved' ? `Approved by ${initialsOf(rv.approver)} on ${rv.decided_at || '(no date)'}` : 'Proposed: needs Controller approval';
     f.jes.forEach(j => j.status = status); f.billingDocs.forEach(b => b.status = status);
   });
+  // R1 scope: every line a finding relies on, and every line Claude read (amendments and messages).
+  // The other lines are parser-read terms of customers whose four sources agree; Gate 1 checks their quote and value,
+  // and Gate 3 recomputes from the contract text, so a person's sign-off adds little there.
+  const relied = new Set(findings.flatMap(f => f.review.relies.map(x => x.file + '|' + x.key)));
+  const byClaude = x => /Claude/.test(x.extracted_by || '');
+  const needT = terms.filter(t => relied.has('contract_terms.csv|' + t.term_line_id) || byClaude(t));
+  const needM = appr.filter(a => relied.has('approvals.csv|' + a.message_id) || byClaude(a));
+  const todoT = needT.filter(t => !(t.reviewed_by || '').trim()), todoM = needM.filter(a => !(a.reviewed_by || '').trim());
+  const signoff = { required: needT.map(t => 'contract_terms.csv|' + t.term_line_id).concat(needM.map(a => 'approvals.csv|' + a.message_id)),
+                    todo: todoT.length + todoM.length, total: terms.length + appr.length };
+  signoff.reviewed = signoff.required.length - signoff.todo;
+  check('C11', 'Review', 'Reference lines that need sign-off are signed off by a reviewer (R1)', signoff.todo ? 'WARN' : 'PASS',
+    (signoff.todo ? `${signoff.todo} of ${signoff.required.length} lines that need sign-off have no reviewer initials. Findings that rely on them are Provisional and cannot be approved.`
+                  : `All ${signoff.required.length} lines that need sign-off are reviewed.`) +
+    ` Lines that need sign-off: every line a finding relies on, and every line Claude read. The other ${signoff.total - signoff.required.length} lines are parser-read terms of customers whose four sources agree; Gate 1 and Gate 3 cover them.`,
+    todoT.map(t => ev('contract_terms.csv', t._line, t.term_line_id, `${t.document_id} ${t.term}`)).concat(todoM.map(a => ev('approvals.csv', a._line, a.message_id, a.event_type))));
   const act = findings.filter(f => f.class !== 'Explained'), nState = st => act.filter(f => f.review.state === st).length;
   const blocked = act.filter(f => f.review.state === 'Blocked'), staleF = act.filter(f => f.review.state === 'Stale');
   const provisional = findings.filter(f => f.review.terms === 'Provisional');
@@ -645,7 +661,7 @@ function run(files, config) {
     ready: !checks.some(c => c.status === 'FAIL'),
     review: { approved: nState('Approved'), pending: nState('Pending'), blocked: blocked.length, stale: staleF.length, rejected: nState('Rejected'), needsInfo: nState('Needs information'), provisional: provisional.length },
   };
-  return { config: C, summary, checks, findings, followups, grid, jes: findings.flatMap(f => f.jes.map(j => Object.assign({ finding: f.id }, j))),
+  return { config: C, summary, signoff, checks, findings, followups, grid, jes: findings.flatMap(f => f.jes.map(j => Object.assign({ finding: f.id }, j))),
            billingDocs: findings.flatMap(f => f.billingDocs.map(b => Object.assign({ finding: f.id }, b))) };
 
   function sumAdj(f) { return Object.values(f.revenueAdj || {}).reduce((s, v) => s + Math.abs(v), 0); }
@@ -683,8 +699,8 @@ function decisionsCSV(r, baseText, edits) {
 const usd = c => (c / 100).toFixed(2);
 function exportsCSV(r) {
   return {
-    'findings.csv': toCSV([['finding','class','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','tests','calculation','actions','evidence','review_status','approver','review_note','decided_at','terms_review','unreviewed_lines']]
-      .concat(r.findings.map(f => [f.id, f.class, f.customer, f.ns, f.component, f.period, f.title, usd(f.billingCorrection), usd((f.revenueAdj || {})['4010'] || 0), usd((f.revenueAdj || {})['4000'] || 0), usd(f.reclass || 0),
+    'findings.csv': toCSV([['finding','class','priority','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','tests','calculation','actions','evidence','review_status','approver','review_note','decided_at','terms_review','unreviewed_lines']]
+      .concat(r.findings.map(f => [f.id, f.class, f.priority, f.customer, f.ns, f.component, f.period, f.title, usd(f.billingCorrection), usd((f.revenueAdj || {})['4010'] || 0), usd((f.revenueAdj || {})['4000'] || 0), usd(f.reclass || 0),
         f.exposure ? usd(f.exposure[1]) : '', [...new Set(f.why.map(w => w.test))].join(' '), f.calc || '', f.actions.join(' | '), f.evidence.map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | '),
         f.review.state, f.review.approver, f.review.note, f.review.decided_at, f.review.terms, f.review.unreviewed.join(' | ')]))),
     'proposed_jes.csv': toCSV([['finding','posting_period','customer_internal_id','customer','account','debit','credit','memo','calculation','status']]

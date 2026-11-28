@@ -33,7 +33,6 @@ C07,Usage,Unique usage records equal the stated population,FAIL,1923 unique; STA
 C08,Usage,Usage available by the close cutoff,PASS,0 record(s) ingested after 2026-11-11T18:00:00-07:00 excluded,
 C09,Usage,"De-duplicated usage agrees to independent batch controls (count and units, every day, all accounts)",FAIL,1 of 61 days differ,usage_batch_controls.csv:51 2026-10-20
 C10,Contracts,Every executed document in the register has term lines,PASS,"32 documents, 125 term lines with page and quote",
-C11,Review,Extracted reference lines signed off by a reviewer (R1),WARN,125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.,
 C12,Billing,Invoice headers agree to their lines,PASS,124 invoices; subtotal − discount = total and lines sum to subtotal,
 C13,Identity,Every Stripe invoice maps to a Salesforce customer,PASS,All mapped,
 C14,Ledger,Every GL transaction balances,FAIL,"1 unbalanced: JE-c0acb4eefbab5b (RECLASS-OCT-654552, debits − credits = $16.43)",netsuite_gl_detail.csv:94 JE-c0acb4eefbab5b RECLASS-OCT-654552
@@ -41,6 +40,7 @@ C15,Ledger,GL lines available by the close cutoff,PASS,0 line(s) created after c
 C16,Ledger,"Opening balances: one row per customer for 1100, 1150, 1160 and 2200",PASS,120 rows; 0 with both sides nonzero,
 C17,Ledger,Oct 2026 recognised plan rows join posted GL journals and agree,PASS,30 plan rows agree to GL,
 C18,Ledger,Prior-month usage accruals fully released by this month's invoices,PASS,All customers: opening 1150 equals the usage invoices issued on the 1st,
+C11,Review,Reference lines that need sign-off are signed off by a reviewer (R1),WARN,"35 of 35 lines that need sign-off have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Lines that need sign-off: every line a finding relies on, and every line Claude read. The other 100 lines are parser-read terms of customers whose four sources agree; Gate 1 and Gate 3 cover them.",contract_terms.csv:24 OF-2026-157:usage_allowance:2026-09-01 | contract_terms.csv:25 OF-2026-157:overage_rate:2026-09-01 | contract_terms.csv:26 OF-2026-164:platform_annual_fee:2026-09-01 | contract_terms.csv:27 OF-2026-164:platform_invoice:2026-09-01 | contract_terms.csv:40 OF-2026-188:usage_allowance:2026-09-01
 C19,Review,Every finding that needs action has a Controller decision (R2),WARN,0 approved · 0 rejected · 0 need information · 9 pending · 0 blocked · 0 stale. 14 finding(s) rest on unreviewed reference lines.,
 C20,Review,Approver is not the person who reviewed the reference lines (segregation of duties),PASS,No approvals recorded yet,
 C21,Review,"Decisions match this run (no stale, unknown or orphan decisions)",PASS,"0 decision row(s) for 2026-10, all matched",

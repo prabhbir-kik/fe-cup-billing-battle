@@ -326,7 +326,7 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>Run it</h3>
         <ul>
-          <li>In Claude Code, ask "Run the October billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>. Ask follow-up questions; a read-only MCP server lets Claude cite each source row.</li>
+          <li>In Claude Code, ask "Run the October billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>. Ask follow-up questions; Claude answers from the output files and cites each source row by file and line.</li>
           <li><code>sh run.sh</code> runs gate 1, the engine and gate 3 in one command.</li>
           <li>Open <code>app/billing-review.html</code> in any browser. Nothing is uploaded.</li>
         </ul>
@@ -434,7 +434,7 @@ svg text { font-family: var(--font-body); }
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it enforces</th><th>October</th></tr></thead>
           <tbody>
-            <tr><td class="id">C11</td><td>Lines signed off (R1)</td><td>Every extracted term and message line has reviewer initials. A finding that relies on an unreviewed line is Provisional and cannot be approved.</td><td class="res"><span class="tag warn">warning</span>0 of 135 lines reviewed yet</td></tr>
+            <tr><td class="id">C11</td><td>Lines signed off (R1)</td><td>Every line that needs sign-off has reviewer initials: every line a finding relies on, and every line Claude read. A finding that relies on an unreviewed line is Provisional and cannot be approved.</td><td class="res"><span class="tag warn">warning</span>0 of 31 lines that need sign-off reviewed yet</td></tr>
             <tr><td class="id">C19</td><td>Decisions recorded (R2)</td><td>Every finding that needs action has a Controller decision: approved, rejected or needs information.</td><td class="res"><span class="tag warn">warning</span>6 findings pending</td></tr>
             <tr><td class="id">C20</td><td>Segregation of duties</td><td>The approver is not the person who reviewed the lines behind the finding. Such an approval is blocked.</td><td class="res"><span class="tag ok">pass</span>no approvals yet</td></tr>
             <tr><td class="id">C21</td><td>Decisions still match</td><td>A decision recorded for different amounts is Stale and must be made again. A decision for a finding that no longer exists is flagged.</td><td class="res"><span class="tag ok">pass</span>nothing stale</td></tr>

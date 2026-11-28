@@ -67,6 +67,48 @@
    "provisional": 14
   }
  },
+ "signoff": {
+  "required": [
+   "contract_terms.csv|OF-2026-157:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-157:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-164:platform_annual_fee:2026-09-01",
+   "contract_terms.csv|OF-2026-164:platform_invoice:2026-09-01",
+   "contract_terms.csv|OF-2026-188:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-188:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-221:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-221:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-309:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-309:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-320:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-320:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-331:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-331:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-375:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-375:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-397:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-397:overage_rate:2026-09-01",
+   "contract_terms.csv|OF-2026-408:usage_allowance:2026-09-01",
+   "contract_terms.csv|OF-2026-408:overage_rate:2026-09-01",
+   "contract_terms.csv|AM-OF-2026-157:usage_allowance:2026-10-16",
+   "contract_terms.csv|AM-OF-2026-164:platform_annual_fee_increment:2026-10-16",
+   "contract_terms.csv|AM-OF-2026-164:platform_invoice:2026-11-01",
+   "contract_terms.csv|AM-OF-2026-164:platform_one_time_charge:2026-10-16",
+   "contract_terms.csv|AM-OF-2026-164:platform_one_time_charge:2027-08-01",
+   "approvals.csv|MSG-2026-104",
+   "approvals.csv|MSG-2026-108",
+   "approvals.csv|MSG-2026-109",
+   "approvals.csv|MSG-2026-116",
+   "approvals.csv|MSG-2026-119",
+   "approvals.csv|MSG-2026-125",
+   "approvals.csv|MSG-2026-130",
+   "approvals.csv|MSG-2026-131",
+   "approvals.csv|MSG-2026-132",
+   "approvals.csv|MSG-2026-133"
+  ],
+  "todo": 35,
+  "total": 135,
+  "reviewed": 0
+ },
  "checks": [
   {
    "id": "C01",
@@ -387,14 +429,6 @@
    "evidence": []
   },
   {
-   "id": "C11",
-   "group": "Review",
-   "name": "Extracted reference lines signed off by a reviewer (R1)",
-   "status": "WARN",
-   "detail": "125 of 125 term lines and 10 of 10 message rows have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. run.sh checks every quote against the PDF text (verify_reference.py); the browser app alone does not.",
-   "evidence": []
-  },
-  {
    "id": "C12",
    "group": "Billing",
    "name": "Invoice headers agree to their lines",
@@ -456,6 +490,225 @@
    "status": "PASS",
    "detail": "All customers: opening 1150 equals the usage invoices issued on the 1st",
    "evidence": []
+  },
+  {
+   "id": "C11",
+   "group": "Review",
+   "name": "Reference lines that need sign-off are signed off by a reviewer (R1)",
+   "status": "WARN",
+   "detail": "35 of 35 lines that need sign-off have no reviewer initials. Findings that rely on them are Provisional and cannot be approved. Lines that need sign-off: every line a finding relies on, and every line Claude read. The other 100 lines are parser-read terms of customers whose four sources agree; Gate 1 and Gate 3 cover them.",
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 24,
+     "key": "OF-2026-157:usage_allowance:2026-09-01",
+     "detail": "OF-2026-157 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 25,
+     "key": "OF-2026-157:overage_rate:2026-09-01",
+     "detail": "OF-2026-157 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 26,
+     "key": "OF-2026-164:platform_annual_fee:2026-09-01",
+     "detail": "OF-2026-164 platform_annual_fee"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 27,
+     "key": "OF-2026-164:platform_invoice:2026-09-01",
+     "detail": "OF-2026-164 platform_invoice"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 40,
+     "key": "OF-2026-188:usage_allowance:2026-09-01",
+     "detail": "OF-2026-188 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 41,
+     "key": "OF-2026-188:overage_rate:2026-09-01",
+     "detail": "OF-2026-188 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 52,
+     "key": "OF-2026-221:usage_allowance:2026-09-01",
+     "detail": "OF-2026-221 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 53,
+     "key": "OF-2026-221:overage_rate:2026-09-01",
+     "detail": "OF-2026-221 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 84,
+     "key": "OF-2026-309:usage_allowance:2026-09-01",
+     "detail": "OF-2026-309 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 85,
+     "key": "OF-2026-309:overage_rate:2026-09-01",
+     "detail": "OF-2026-309 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 88,
+     "key": "OF-2026-320:usage_allowance:2026-09-01",
+     "detail": "OF-2026-320 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 89,
+     "key": "OF-2026-320:overage_rate:2026-09-01",
+     "detail": "OF-2026-320 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 92,
+     "key": "OF-2026-331:usage_allowance:2026-09-01",
+     "detail": "OF-2026-331 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 93,
+     "key": "OF-2026-331:overage_rate:2026-09-01",
+     "detail": "OF-2026-331 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 100,
+     "key": "OF-2026-375:usage_allowance:2026-09-01",
+     "detail": "OF-2026-375 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 101,
+     "key": "OF-2026-375:overage_rate:2026-09-01",
+     "detail": "OF-2026-375 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 108,
+     "key": "OF-2026-397:usage_allowance:2026-09-01",
+     "detail": "OF-2026-397 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 109,
+     "key": "OF-2026-397:overage_rate:2026-09-01",
+     "detail": "OF-2026-397 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 112,
+     "key": "OF-2026-408:usage_allowance:2026-09-01",
+     "detail": "OF-2026-408 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 113,
+     "key": "OF-2026-408:overage_rate:2026-09-01",
+     "detail": "OF-2026-408 overage_rate"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 122,
+     "key": "AM-OF-2026-157:usage_allowance:2026-10-16",
+     "detail": "AM-OF-2026-157 usage_allowance"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 123,
+     "key": "AM-OF-2026-164:platform_annual_fee_increment:2026-10-16",
+     "detail": "AM-OF-2026-164 platform_annual_fee_increment"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 124,
+     "key": "AM-OF-2026-164:platform_invoice:2026-11-01",
+     "detail": "AM-OF-2026-164 platform_invoice"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 125,
+     "key": "AM-OF-2026-164:platform_one_time_charge:2026-10-16",
+     "detail": "AM-OF-2026-164 platform_one_time_charge"
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 126,
+     "key": "AM-OF-2026-164:platform_one_time_charge:2027-08-01",
+     "detail": "AM-OF-2026-164 platform_one_time_charge"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 2,
+     "key": "MSG-2026-104",
+     "detail": "amendment_notice"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 3,
+     "key": "MSG-2026-108",
+     "detail": "concession_request"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 4,
+     "key": "MSG-2026-109",
+     "detail": "concession_approval"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 5,
+     "key": "MSG-2026-116",
+     "detail": "credit_void_confirmation"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 6,
+     "key": "MSG-2026-119",
+     "detail": "review_instruction"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 7,
+     "key": "MSG-2026-125",
+     "detail": "extract_status"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 8,
+     "key": "MSG-2026-130",
+     "detail": "onboarding_context"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 9,
+     "key": "MSG-2026-131",
+     "detail": "ownership_hold"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 10,
+     "key": "MSG-2026-132",
+     "detail": "concession_request"
+    },
+    {
+     "file": "approvals.csv",
+     "line": 11,
+     "key": "MSG-2026-133",
+     "detail": "review_authority"
+    }
+   ]
   },
   {
    "id": "C19",
@@ -598,6 +851,7 @@
    ],
    "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 55,852 − 37,742 = 18,110 runs × $0.40 = $7,244.00 expected. Billed $11,388.00, so credit note $4,144.00. Posted accrual $11,388.00, so October JE $4,144.00.",
    "title": "Overbilled $4,144.00 · October usage revenue overstated $4,144.00",
+   "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|639373|Usage|Error",
     "relies": [
@@ -750,6 +1004,7 @@
    ],
    "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
    "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22",
+   "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|437384|Usage|Error",
     "relies": [
@@ -782,121 +1037,6 @@
   },
   {
    "id": "F-03",
-   "customer": "Yarrow Ridge, Inc.",
-   "ns": "188999",
-   "sf": "001e11d0aa846d7AAA",
-   "component": "Usage",
-   "period": "2026-10",
-   "class": "Error",
-   "why": [
-    {
-     "test": "T05",
-     "text": "No usage invoice was issued, but 25,619 runs exceed the allowance"
-    },
-    {
-     "test": "T07",
-     "text": "October accrual in 4010 is $0.00; contract × metering gives $3,074.28"
-    }
-   ],
-   "billingCorrection": 307428,
-   "revenueAdj": {
-    "4010": 307428
-   },
-   "evidence": [
-    {
-     "file": "contract_terms.csv",
-     "line": 100,
-     "key": "OF-2026-375 usage_allowance = 30000",
-     "detail": "p.1: \"30,000 included runs per calendar month\""
-    },
-    {
-     "file": "contract_terms.csv",
-     "line": 101,
-     "key": "OF-2026-375 overage_rate = 0.12",
-     "detail": "p.1: \"Monthly, in arrears $0.12 / excess run\""
-    },
-    {
-     "file": "product_usage.csv",
-     "line": null,
-     "key": "31 records, 55,619 runs (pa_64b090ce98d42f)",
-     "detail": "product accounts pa_64b090ce98d42f, service dates 2026-10-01 to 2026-10-31, de-duplicated"
-    }
-   ],
-   "jes": [
-    {
-     "period": "Oct 2026",
-     "customer": "Yarrow Ridge, Inc.",
-     "ns": "188999",
-     "memo": "2026-10 usage accrual correction",
-     "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
-     "status": "Proposed: needs Controller approval",
-     "lines": [
-      {
-       "account": "1150",
-       "debit": 307428,
-       "credit": 0
-      },
-      {
-       "account": "4010",
-       "debit": 0,
-       "credit": 307428
-      }
-     ]
-    }
-   ],
-   "billingDocs": [
-    {
-     "type": "Supplemental invoice",
-     "customer": "Yarrow Ridge, Inc.",
-     "stripe": "cus_46ee9e5b5a2782",
-     "linked": "(none issued)",
-     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
-     "issue": "November 2026",
-     "amount": 307428,
-     "detail": "25,619 runs × $0.12",
-     "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
-     "status": "Proposed: needs Controller approval"
-    }
-   ],
-   "actions": [
-    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,074.28 (November 2026 issue date).",
-    "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,074.28.",
-    "Billing Ops: find why the usage invoice was not generated."
-   ],
-   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
-   "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28",
-   "review": {
-    "key": "2026-10|188999|Usage|Error",
-    "relies": [
-     {
-      "file": "contract_terms.csv",
-      "line": 100,
-      "key": "OF-2026-375:usage_allowance:2026-09-01",
-      "reviewed_by": ""
-     },
-     {
-      "file": "contract_terms.csv",
-      "line": 101,
-      "key": "OF-2026-375:overage_rate:2026-09-01",
-      "reviewed_by": ""
-     }
-    ],
-    "unreviewed": [
-     "OF-2026-375:usage_allowance:2026-09-01",
-     "OF-2026-375:overage_rate:2026-09-01"
-    ],
-    "terms": "Provisional",
-    "decision": "Pending",
-    "approver": "",
-    "decided_at": "",
-    "note": "",
-    "state": "Pending",
-    "reason": "",
-    "line": null
-   }
-  },
-  {
-   "id": "F-04",
    "customer": "Meridian Process Systems, Inc.",
    "ns": "335780",
    "sf": "001cf5f649adb5cAAA",
@@ -1043,6 +1183,7 @@
    ],
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "title": "Underbilled $526.03 · October platform revenue understated $526.03",
+   "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|335780|Platform|Error",
     "relies": [
@@ -1088,7 +1229,7 @@
    }
   },
   {
-   "id": "F-05",
+   "id": "F-04",
    "customer": "Kestrel Bridge, Inc.",
    "ns": "654552",
    "sf": "0013ac3411943d1AAA",
@@ -1177,6 +1318,7 @@
    ],
    "calc": "Allowance 20,000 (OF-2026-221); 65,837 − 20,000 = 45,837 runs × $0.06 = $2,750.22 expected. Billed $2,291.85, so supplemental invoice $458.37. Posted accrual equals expected, so no October JE.",
    "title": "Underbilled $458.37 · October books already correct",
+   "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|654552|Usage|Error",
     "relies": [
@@ -1196,6 +1338,122 @@
     "unreviewed": [
      "OF-2026-221:usage_allowance:2026-09-01",
      "OF-2026-221:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
+  },
+  {
+   "id": "F-05",
+   "customer": "Yarrow Ridge, Inc.",
+   "ns": "188999",
+   "sf": "001e11d0aa846d7AAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T05",
+     "text": "No usage invoice was issued, but 25,619 runs exceed the allowance"
+    },
+    {
+     "test": "T07",
+     "text": "October accrual in 4010 is $0.00; contract × metering gives $3,074.28"
+    }
+   ],
+   "billingCorrection": 307428,
+   "revenueAdj": {
+    "4010": 307428
+   },
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 100,
+     "key": "OF-2026-375 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 101,
+     "key": "OF-2026-375 overage_rate = 0.12",
+     "detail": "p.1: \"Monthly, in arrears $0.12 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 55,619 runs (pa_64b090ce98d42f)",
+     "detail": "product accounts pa_64b090ce98d42f, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    }
+   ],
+   "jes": [
+    {
+     "period": "Oct 2026",
+     "customer": "Yarrow Ridge, Inc.",
+     "ns": "188999",
+     "memo": "2026-10 usage accrual correction",
+     "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "1150",
+       "debit": 307428,
+       "credit": 0
+      },
+      {
+       "account": "4010",
+       "debit": 0,
+       "credit": 307428
+      }
+     ]
+    }
+   ],
+   "billingDocs": [
+    {
+     "type": "Supplemental invoice",
+     "customer": "Yarrow Ridge, Inc.",
+     "stripe": "cus_46ee9e5b5a2782",
+     "linked": "(none issued)",
+     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+     "issue": "November 2026",
+     "amount": 307428,
+     "detail": "25,619 runs × $0.12",
+     "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
+     "status": "Proposed: needs Controller approval"
+    }
+   ],
+   "actions": [
+    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,074.28 (November 2026 issue date).",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,074.28.",
+    "Billing Ops: find why the usage invoice was not generated."
+   ],
+   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
+   "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28",
+   "priority": "2 · One-off, books wrong",
+   "review": {
+    "key": "2026-10|188999|Usage|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 100,
+      "key": "OF-2026-375:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 101,
+      "key": "OF-2026-375:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-375:usage_allowance:2026-09-01",
+     "OF-2026-375:overage_rate:2026-09-01"
     ],
     "terms": "Provisional",
     "decision": "Pending",
@@ -1291,6 +1549,7 @@
    ],
    "calc": "Allowance 30,000 (OF-2026-408); 44,443 − 30,000 = 14,443 runs × $0.10 = $1,444.30 expected. Billed $1,344.30, so supplemental invoice $100.00. Posted accrual equals expected, so no October JE.",
    "title": "Underbilled $100.00 · October books already correct",
+   "priority": "3 · One-off, billing only",
    "review": {
     "key": "2026-10|810234|Usage|Error",
     "relies": [
@@ -1375,6 +1634,7 @@
    "actions": [
     "Product Operations: verify which product account(s) belong to this customer."
    ],
+   "priority": "Needs information",
    "review": {
     "key": "2026-10|142182|Usage|Open",
     "relies": [
@@ -1442,6 +1702,7 @@
     "No JE, no invoice and no credit until ownership is verified.",
     "Product Operations: also confirm the product account for Highwater Studio, Inc.; Willow Passage, Inc.; their October usage cannot be measured until then (check C05). Do not assign this workspace to them by elimination."
    ],
+   "priority": "Needs information",
    "review": {
     "key": "2026-10|Unverified workspace pa_8106ec036dd8a2|Usage|Open",
     "relies": [],
@@ -1499,6 +1760,7 @@
     "No JE, no invoice and no credit until ownership is verified.",
     "Product Operations: also confirm the product account for Highwater Studio, Inc.; Willow Passage, Inc.; their October usage cannot be measured until then (check C05). Do not assign this workspace to them by elimination."
    ],
+   "priority": "Needs information",
    "review": {
     "key": "2026-10|Unverified workspace pa_676b6b455e0887|Usage|Open",
     "relies": [
@@ -1558,6 +1820,7 @@
    "actions": [
     "No action."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|186097|Usage|Explained",
     "relies": [
@@ -1647,6 +1910,7 @@
    "actions": [
     "No action."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|676664|Usage|Explained",
     "relies": [
@@ -1743,6 +2007,7 @@
    "actions": [
     "No action."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|941670|Usage|Explained",
     "relies": [
@@ -1803,6 +2068,7 @@
    "actions": [
     "Product Operations: remove the repeated row from the metering export."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|240793|Usage|Explained",
     "relies": [],
@@ -1865,6 +2131,7 @@
    "actions": [
     "No action. Do not issue a second concession."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|148565|Usage|Explained",
     "relies": [
@@ -1930,6 +2197,7 @@
    "actions": [
     "No action."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|314334|Usage|Explained",
     "relies": [
@@ -1990,6 +2258,7 @@
    "actions": [
     "No action unless the Controller approves it."
    ],
+   "priority": "No action",
    "review": {
     "key": "2026-10|839653|Usage|Explained",
     "relies": [
@@ -3426,27 +3695,6 @@
   {
    "finding": "F-03",
    "period": "Oct 2026",
-   "customer": "Yarrow Ridge, Inc.",
-   "ns": "188999",
-   "memo": "2026-10 usage accrual correction",
-   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
-   "status": "Proposed: needs Controller approval",
-   "lines": [
-    {
-     "account": "1150",
-     "debit": 307428,
-     "credit": 0
-    },
-    {
-     "account": "4010",
-     "debit": 0,
-     "credit": 307428
-    }
-   ]
-  },
-  {
-   "finding": "F-04",
-   "period": "Oct 2026",
    "customer": "Meridian Process Systems, Inc.",
    "ns": "335780",
    "memo": "2026-10 platform recognition correction",
@@ -3466,7 +3714,7 @@
    ]
   },
   {
-   "finding": "F-04",
+   "finding": "F-03",
    "period": "Oct 2026",
    "customer": "Meridian Process Systems, Inc.",
    "ns": "335780",
@@ -3483,6 +3731,27 @@
      "account": "2200",
      "debit": 0,
      "credit": 52603
+    }
+   ]
+  },
+  {
+   "finding": "F-05",
+   "period": "Oct 2026",
+   "customer": "Yarrow Ridge, Inc.",
+   "ns": "188999",
+   "memo": "2026-10 usage accrual correction",
+   "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "1150",
+     "debit": 307428,
+     "credit": 0
+    },
+    {
+     "account": "4010",
+     "debit": 0,
+     "credit": 307428
     }
    ]
   }
@@ -3517,19 +3786,6 @@
   {
    "finding": "F-03",
    "type": "Supplemental invoice",
-   "customer": "Yarrow Ridge, Inc.",
-   "stripe": "cus_46ee9e5b5a2782",
-   "linked": "(none issued)",
-   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
-   "issue": "November 2026",
-   "amount": 307428,
-   "detail": "25,619 runs × $0.12",
-   "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
-   "status": "Proposed: needs Controller approval"
-  },
-  {
-   "finding": "F-04",
-   "type": "Supplemental invoice",
    "customer": "Meridian Process Systems, Inc.",
    "stripe": "cus_75c30f56fb3df9",
    "linked": "(new line)",
@@ -3541,7 +3797,7 @@
    "status": "Proposed: needs Controller approval"
   },
   {
-   "finding": "F-05",
+   "finding": "F-04",
    "type": "Supplemental invoice",
    "customer": "Kestrel Bridge, Inc.",
    "stripe": "cus_e55898135de61c",
@@ -3551,6 +3807,19 @@
    "amount": 45837,
    "detail": "45,837 runs × ($0.06 − $0.05)",
    "booking": "Nov: Dr 1100 / Cr 1150 $458.37 (releases the October accrual; no new revenue)",
+   "status": "Proposed: needs Controller approval"
+  },
+  {
+   "finding": "F-05",
+   "type": "Supplemental invoice",
+   "customer": "Yarrow Ridge, Inc.",
+   "stripe": "cus_46ee9e5b5a2782",
+   "linked": "(none issued)",
+   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+   "issue": "November 2026",
+   "amount": 307428,
+   "detail": "25,619 runs × $0.12",
+   "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
    "status": "Proposed: needs Controller approval"
   },
   {

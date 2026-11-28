@@ -33,9 +33,8 @@ for x in fails + warns:
     print(f"     {x['status']} {x['id']} {x['name']}: {x['detail']}")
 print(f"     {c['Error']} findings need correction · {c['Open']} open · {c['Explained']} explained · {c['Followup']} follow-up{'s' if c['Followup'] != 1 else ''}")
 print(f"     Underbilled {usd(s['underbilled'])} · overbilled {usd(s['overbilled'])} · {s['month']} revenue 4010 {sgn(s['usageRevAdj'])}, 4000 {sgn(s['platformRevAdj'])} · 1160 reclass {sgn(s['reclassAdj'])}")
-lines = [row for f in ("contract_terms.csv", "approvals.csv") if (ref / f).exists() for row in csv.DictReader(open(ref / f, encoding="utf-8"))]
-done = sum(1 for row in lines if (row.get("reviewed_by") or "").strip())
-print(f"     Sign-off: {done} of {len(lines)} reference lines reviewed (R1) · {rv['approved'] + rv['rejected'] + rv['needsInfo']} of {c['Error'] + c['Open']} Controller decisions (R2)")
+so = r["signoff"]
+print(f"     Sign-off: {so['reviewed']} of {len(so['required'])} reference lines that need sign-off (R1) · {rv['approved'] + rv['rejected'] + rv['needsInfo']} of {c['Error'] + c['Open']} Controller decisions (R2)")
 sys.exit(0 if s["ready"] else 10)
 PY
 READY=$?

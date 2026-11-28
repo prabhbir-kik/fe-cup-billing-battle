@@ -150,7 +150,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&a
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 // Human review (R1 sign-offs, R2 decisions) is kept as edits on top of the loaded reference files until the reviewer downloads them.
 const OPT = Object.keys(E.OPTIONAL);
-let eff = {}, edits = { terms: {}, appr: {}, dec: {} }, editsFor = null, termFilter = 'action', discardArmed = false;
+let eff = {}, edits = { terms: {}, appr: {}, dec: {} }, editsFor = null, termFilter = 'todo', discardArmed = false;
 let reviewer = ''; try { reviewer = localStorage.getItem('reviewer') || ''; } catch (e) {}
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const stateCls = s => ({ 'Needs information': 'NeedsInfo', 'n/a': 'na' }[s] || s);
@@ -194,8 +194,7 @@ function render() {
   const r = results, s = r.summary;
   $('#runMeta').textContent = `Period ${s.period} · cutoff ${s.cutoff}`;
   const fails = r.checks.filter(c => c.status === 'FAIL'), warns = r.checks.filter(c => c.status === 'WARN');
-  const todo = new Set(); r.findings.filter(f => f.class !== 'Explained').forEach(f => f.review.unreviewed.forEach(k => todo.add(k)));
-  const tabs = [['summary', 'Summary'], ['match', 'Four-way match'], ['findings', `Findings (${r.findings.length})`], ['terms', todo.size ? `Review terms (${todo.size} to do)` : 'Review terms (done)'],
+  const tabs = [['summary', 'Summary'], ['match', 'Four-way match'], ['findings', `Findings (${r.findings.length})`], ['terms', r.signoff.todo ? `Review terms (${r.signoff.todo} to do)` : 'Review terms (done)'],
                 ['fixes', `Proposed fixes (${r.jes.length} JEs · ${r.billingDocs.length} billing)`], ['checks', `Checks (${fails.length ? fails.length + ' failing' : 'all pass'})`]];
   $('#out').innerHTML = `
     <div class="status ${s.ready ? 'ready' : 'notready'}" role="status">
@@ -257,7 +256,7 @@ function summary(v) {
       </tbody></table></div>
       <p class="sub" style="margin-top:8px">Expected 4010 is contract × de-duplicated metering, net of approved concessions. Expected 4000 is actual service days ÷ 365, base schedule kept and increments added.</p></div>
     <div class="panel"><h3>What needs action</h3>
-      <table><tbody>${results.findings.filter(f => f.class !== 'Explained').map(f => `<tr class="click" data-goto="${f.id}"><td class="mono">${f.id}</td><td>${pill(f.class)}</td><td>${esc(f.customer)}<div class="muted">${esc(f.title)}</div></td><td>${pill(stateCls(f.review.state), f.review.state)}</td></tr>`).join('')}</tbody></table>
+      <table><tbody>${results.findings.filter(f => f.class !== 'Explained').map(f => `<tr class="click" data-goto="${f.id}"><td class="mono">${f.id}</td><td>${pill(f.class)}</td><td>${esc(f.customer)}<div class="muted">${f.class === 'Error' ? `Priority ${esc(f.priority)} · ` : ''}${esc(f.title)}</div></td><td>${pill(stateCls(f.review.state), f.review.state)}</td></tr>`).join('')}</tbody></table>
       <p class="sub" style="margin-top:8px">${results.summary.counts.Explained} differences have a valid explanation and need no action (see Findings).</p></div>
   </div>
   <div class="panel" style="margin-top:14px"><h3>Later-service follow-ups</h3><p class="sub">Found while reviewing ${s.month}. They are outside ${s.month}'s books, so they get no ${s.month} entry.</p>
@@ -282,7 +281,7 @@ function match(v) {
 }
 
 function findingsView(v) {
-  const groups = [['Error', 'Errors: action needed'], ['Open', 'Open: evidence needed before any entry'], ['Explained', 'Explained: no action']];
+  const groups = [['Error', 'Errors: action needed, by priority (1 recurs until fixed · 2 one-off, books wrong · 3 one-off, billing only)'], ['Open', 'Open: evidence needed before any entry'], ['Explained', 'Explained: no action']];
   v.innerHTML = groups.map(([cls, label]) => { const fs = results.findings.filter(f => f.class === cls); if (!fs.length) return '';
     return `<h2 style="margin:8px 0">${label}</h2><div class="list">${fs.map(card).join('')}</div>`; }).join('');
 }
@@ -290,7 +289,7 @@ function card(f) {
   const rv = f.review, key = rv.key;
   const adj = Object.entries(f.revenueAdj || {}).filter(([, x]) => x);
   return `<details class="finding ${f.class}" id="${f.id}">
-  <summary><span class="fid">${f.id}</span><span class="ft"><b>${esc(f.customer)} · ${f.component}</b><span class="muted">${esc(f.title)}</span></span>
+  <summary><span class="fid">${f.id}</span><span class="ft"><b>${esc(f.customer)} · ${f.component}</b><span class="muted">${f.class === 'Error' ? `Priority ${esc(f.priority)} · ` : ''}${esc(f.title)}</span></span>
     <span class="amt">${f.billingCorrection ? (f.billingCorrection > 0 ? 'Bill +' : 'Credit ') + fmt(Math.abs(f.billingCorrection)) : ''}${adj.length ? `<div class="muted">${adj.map(([a, x]) => a + ' ' + (x > 0 ? '+' : '') + fmt(x)).join(' · ')}</div>` : ''}${f.exposure ? `<div class="muted">exposure ≤ ${fmt(f.exposure[1])}</div>` : ''}</span></summary>
   <div class="body">
     <div><h3>Why the sources disagree</h3><ul class="why">${f.why.map(w => `<li><span>${pill('test', w.test)}</span><span>${esc(w.text)}${(w.evidence || []).map(evBtn).join(' ')}</span></li>`).join('')}</ul></div>
@@ -361,27 +360,28 @@ function termsView(v) {
   const r = results, T = E.parseCSV(eff['contract_terms.csv'] || '').rows, M = E.parseCSV(eff['approvals.csv'] || '').rows;
   const usedBy = {}; r.findings.forEach(f => f.review.relies.forEach(x => (usedBy[x.file + '|' + x.key] = usedBy[x.file + '|' + x.key] || []).push(f)));
   const uses = (file, key) => usedBy[file + '|' + key] || [];
-  const keep = (file, key, done) => termFilter === 'all' ? true : termFilter === 'todo' ? !done
-    : termFilter.startsWith('F-') ? uses(file, key).some(f => f.id === termFilter) : uses(file, key).some(f => f.class !== 'Explained');
+  const need = new Set(r.signoff.required), needs = (file, key) => need.has(file + '|' + key);
+  const keep = (file, key, done) => termFilter === 'all' ? true : termFilter === 'todo' ? needs(file, key) && !done : termFilter === 'required' ? needs(file, key)
+    : uses(file, key).some(f => f.id === termFilter);
   const reg = {}; E.parseCSV(files['contract_register.csv'] || '').rows.forEach(x => reg[x.document_id] = x.document_filename);
   const local = location.protocol === 'file:';
   const src = (doc, page) => local && reg[doc] ? `<a href="../source/contracts/${encodeURIComponent(reg[doc])}#page=${encodeURIComponent(page)}" target="_blank" rel="noopener">${esc(doc)} p.${esc(page)}</a>` : `${esc(doc)} p.${esc(page)}`;
   const msgSrc = local ? '<a href="../source/billing_followups.pdf" target="_blank" rel="noopener">billing_followups.pdf</a>' : 'billing_followups.pdf';
-  const box = (kind, id, rb) => `<input type="checkbox" id="rv-${kind}-${esc(id)}" data-kind="${kind}" data-id="${esc(id)}" ${rb ? 'checked' : ''} ${reviewer ? '' : 'disabled'} aria-label="Reviewed ${esc(id)}">${rb ? `<div class="muted mono">${esc(rb)}</div>` : ''}`;
+  const box = (kind, id, rb) => `<input type="checkbox" id="rv-${kind}-${esc(id)}" data-kind="${kind}" data-id="${esc(id)}" ${rb ? 'checked' : ''} ${reviewer ? '' : 'disabled'} aria-label="Reviewed ${esc(id)}">${rb ? `<div class="muted mono">${esc(rb)}</div>` : ''}${needs(kind === 'terms' ? 'contract_terms.csv' : 'approvals.csv', id) ? '' : '<div class="muted">no sign-off needed</div>'}`;
   const ids = fs => fs.map(f => `<button data-goto="${f.id}">${f.id}</button>`).join(' ');
   const rb = x => (x.reviewed_by || '').trim();
   const tRows = T.filter(t => keep('contract_terms.csv', t.term_line_id, rb(t))), mRows = M.filter(m => keep('approvals.csv', m.message_id, rb(m)));
   const withLines = r.findings.filter(f => f.review.relies.length);
   v.innerHTML = `<div class="panel"><h2>Review the extracted terms and messages (R1)</h2>
-  <p class="sub">A parser read the standard order forms; Claude read the amendments and the messages. The line under each term says which. When you use <code>run.sh</code>, <code>verify_reference.py</code> proves that each quote is in the text of its PDF and each value is in its quote; this browser page does not run that check. Sign off here, not in Excel: Excel changes dates when it saves, and the run then stops (check C22). Your review checks the meaning: the right term, value, unit and dates. A finding that relies on an unreviewed line stays Provisional, and the Controller cannot approve it. The Controller must be a different person from the reviewer.</p>
+  <p class="sub">A parser read the standard order forms; Claude read the amendments and the messages. The line under each term says which. You sign off ${r.signoff.required.length} of the ${r.signoff.total} lines: every line a finding relies on, and every line Claude read. The rest are parser-read terms of customers whose four sources agree, and the gates cover them. When you use <code>run.sh</code>, <code>verify_reference.py</code> proves that each quote is in the text of its PDF and each value is in its quote; this browser page does not run that check. Sign off here, not in Excel: Excel changes dates when it saves, and the run then stops (check C22). Your review checks the meaning: the right term, value, unit and dates. A finding that relies on an unreviewed line stays Provisional, and the Controller cannot approve it. The Controller must be a different person from the reviewer.</p>
   <div class="revbar">
     <label for="revBy">Your initials</label><input id="revBy" value="${esc(reviewer)}" size="8" autocomplete="off" placeholder="AB">
     <label for="termFilter">Show</label><select id="termFilter">
-      <option value="action" ${termFilter === 'action' ? 'selected' : ''}>Lines behind findings that need action</option>
-      <option value="todo" ${termFilter === 'todo' ? 'selected' : ''}>Lines not yet reviewed</option>
-      <option value="all" ${termFilter === 'all' ? 'selected' : ''}>All lines</option>
+      <option value="todo" ${termFilter === 'todo' ? 'selected' : ''}>Lines to sign off, not yet reviewed</option>
+      <option value="required" ${termFilter === 'required' ? 'selected' : ''}>All lines that need sign-off</option>
+      <option value="all" ${termFilter === 'all' ? 'selected' : ''}>All lines, including those with no sign-off needed</option>
       ${withLines.map(f => `<option value="${f.id}" ${termFilter === f.id ? 'selected' : ''}>Lines behind ${f.id} · ${esc(f.customer)}</option>`).join('')}</select>
-    <span class="muted">${T.filter(rb).length} of ${T.length} term lines and ${M.filter(rb).length} of ${M.length} messages reviewed${reviewer ? '' : ' · enter your initials to start'}</span>
+    <span class="muted">${r.signoff.reviewed} of ${r.signoff.required.length} lines that need sign-off are reviewed${reviewer ? '' : ' · enter your initials to start'}</span>
   </div>
   <h3>Contract terms (${tRows.length} shown)</h3>
   <div class="scroll"><table class="terms"><thead><tr><th>Reviewed</th><th>Term</th><th>Source</th><th class="num">Value</th><th>Effective (end-exclusive)</th><th>Quote from the PDF</th><th>Used by</th></tr></thead><tbody>

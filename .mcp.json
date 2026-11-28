@@ -1,1 +1,0 @@
-{"mcpServers": {"billing-review": {"command": "python3", "args": ["-I", "mcp/billing_review_server.py"]}}}
