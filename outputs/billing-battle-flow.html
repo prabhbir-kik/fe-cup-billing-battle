@@ -20,6 +20,7 @@
   --accent: #2152c4;
   --stop: #bf3a30;
   --ok: #23794b;
+  --warn: #9a5b00;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
@@ -27,7 +28,7 @@
   :root:not([data-theme="light"]) {
     --bg: #10141b; --surface: #171c25; --ink: #e5e9f0; --muted: #9aa4b4; --line: #2c3442;
     --node-stroke: #4a5568; --edge: #8b96a8; --lane: #141922; --lane-sys: #172235; --lane-ai: #211c13; --ai: #e0b062;
-    --accent: #7ea6ff; --stop: #f07a6e; --ok: #5cc48a;
+    --accent: #7ea6ff; --stop: #f07a6e; --ok: #5cc48a; --warn: #e3a447;
     color-scheme: dark;
   }
 }
@@ -72,6 +73,23 @@ table.outcomes { width: 100%; min-width: 640px; border-collapse: collapse; font-
 .tag.bad { color: var(--stop); }
 .tag.na { color: var(--muted); }
 
+.stack { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; display: grid; gap: 10px; scroll-margin-top: 16px; }
+.card h3 .where { font-family: var(--font-body); font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; margin-left: 8px; }
+.card p { margin: 0; max-width: 80ch; }
+.card .note { color: var(--muted); font-size: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); align-items: center; margin-top: 10px; }
+.outcomes tr.grp td { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); padding-top: 14px; }
+.outcomes td.id { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.outcomes td.res { white-space: normal; min-width: 150px; }
+.outcomes td.res .tag { margin-right: 6px; }
+.tag.warn { color: var(--warn); }
+.tag.find { color: var(--accent); }
+svg a { cursor: pointer; }
+svg a:hover .node rect, svg a:focus-visible .node rect { stroke-width: 2.6; }
+svg a:focus { outline: none; }
+svg a:focus-visible .node rect { stroke: var(--ink); }
+
 .fig1 { display: block; width: 100%; min-width: 1000px; height: auto; }
 .fig2 { display: block; width: 100%; max-width: 1080px; min-width: 820px; height: auto; margin: 0 auto; }
 
@@ -112,7 +130,7 @@ svg text { font-family: var(--font-body); }
   <header>
     <p class="eyebrow">Finance Engineer Cup II · RelayCloud October review</p>
     <h1>Billing Battle Flow</h1>
-    <p class="lead">Claude reads the contracts and messages. Code checks what Claude read and does all of the math. A separate Python program recomputes every number. A person approves each finding. Nothing is posted or issued by the build.</p>
+    <p class="lead">Claude reads the contracts and messages. Code checks what Claude read and does all of the math. A separate Python program recomputes every number. People sign off the terms and approve each finding. Nothing is posted or issued by the build. Every check is explained at the end of the page.</p>
   </header>
 
   <section>
@@ -193,16 +211,16 @@ svg text { font-family: var(--font-body); }
           <!-- nodes -->
           <g class="node"><rect x="129" y="67" width="112" height="56" rx="6"/><text class="t" x="185" y="91">1 · Drop exports</text><text class="s" x="185" y="108">new folder + period</text></g>
           <g class="node ai"><rect x="259" y="177" width="112" height="56" rx="6"/><text class="t" x="315" y="201">2 · Draft terms</text><text class="s" x="315" y="218">contracts + messages</text></g>
-          <g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311">Gate 1 · Quotes</text><text class="s" x="445" y="328">verbatim in the PDF</text></g>
-          <g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Checks</text><text class="s" x="575" y="328">counts · usage · GL</text></g>
-          <g class="node"><rect x="649" y="287" width="112" height="56" rx="6"/><text class="t" x="705" y="311">Four-way match</text><text class="s" x="705" y="328">each customer</text></g>
-          <g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311">Gate 3 · Math</text><text class="s" x="835" y="328">Python recompute</text></g>
-          <g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">3 · Review</text><text class="s" x="965" y="108">sign off terms (R1)</text></g>
-          <g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">4 · Approve</text><text class="s" x="1095" y="468">each finding (R2)</text></g>
+          <a href="#gate-1" aria-label="Gate 1 checks"><g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311">Gate 1 · Quotes</text><text class="s" x="445" y="328">verbatim in the PDF</text></g></a>
+          <a href="#gate-2" aria-label="Gate 2 checks"><g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Checks</text><text class="s" x="575" y="328">counts · usage · GL</text></g></a>
+          <a href="#match-tests" aria-label="Four-way match tests"><g class="node"><rect x="649" y="287" width="112" height="56" rx="6"/><text class="t" x="705" y="311">Four-way match</text><text class="s" x="705" y="328">12 tests per customer</text></g></a>
+          <a href="#gate-3" aria-label="Gate 3 recompute"><g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311">Gate 3 · Math</text><text class="s" x="835" y="328">Python recompute</text></g></a>
+          <a href="#review" aria-label="Review checks"><g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">3 · Review</text><text class="s" x="965" y="108">sign off terms (R1)</text></g></a>
+          <a href="#review" aria-label="Approval checks"><g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">4 · Approve</text><text class="s" x="1095" y="468">each finding (R2)</text></g></a>
           <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">5 · Book + issue</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
         </svg>
       </div>
-      <figcaption>Three gates stand between the documents and a finding. Gate 1 stops the run if any quote is not in its PDF, or a value is not in its quote. Gate 2 marks the run Not ready if any of its checks fails: row counts, duplicate usage, daily batch-control totals, unbalanced journals. Gate 3 stops the run if the Python recompute disagrees with the engine. Claude never produces a number that reaches a finding or a JE. A finding counts as approved only when one person has signed off the lines behind it (R1), a different person has approved it (R2), and its amounts have not changed since.</figcaption>
+      <figcaption>Three gates stand between the documents and a finding. Two sign-offs, by two different people, stand between a finding and the books. Claude never produces a number that reaches a finding or a JE. Select a gate or a review step to jump to its checks.</figcaption>
       <ul class="legend">
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge" x1="0" y1="5" x2="40" y2="5"/></svg>hand-off</li>
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge go" x1="0" y1="5" x2="40" y2="5"/></svg>gate passed</li>
@@ -256,8 +274,8 @@ svg text { font-family: var(--font-body); }
           <g class="node"><rect x="270" y="180" width="190" height="56" rx="6"/><text class="t" x="365" y="204">Expected</text><text class="s" x="365" y="221">contract × metering · days ÷ 365</text></g>
           <g class="node"><rect x="270" y="300" width="190" height="56" rx="6"/><text class="t" x="365" y="324">Python recompute</text><text class="s" x="365" y="341">own code, reads the PDFs' text</text></g>
           <g class="node"><rect x="520" y="30" width="200" height="56" rx="6"/><text class="t" x="620" y="54">Stripe</text><text class="s" x="620" y="71">invoice lines + issued credits</text></g>
-          <g class="node gate"><rect x="520" y="130" width="200" height="56" rx="6"/><text class="t" x="620" y="154">Billing test</text><text class="s" x="620" y="171">expected vs Stripe billed</text></g>
-          <g class="node gate"><rect x="520" y="250" width="200" height="56" rx="6"/><text class="t" x="620" y="274">Books test</text><text class="s" x="620" y="291">expected vs NetSuite posted</text></g>
+          <a href="#match-tests" aria-label="Billing tests"><g class="node gate"><rect x="520" y="130" width="200" height="56" rx="6"/><text class="t" x="620" y="154">Billing test</text><text class="s" x="620" y="171">expected vs Stripe billed</text></g></a>
+          <a href="#match-tests" aria-label="Books tests"><g class="node gate"><rect x="520" y="250" width="200" height="56" rx="6"/><text class="t" x="620" y="274">Books test</text><text class="s" x="620" y="291">expected vs NetSuite posted</text></g></a>
           <g class="node"><rect x="520" y="350" width="200" height="56" rx="6"/><text class="t" x="620" y="374">NetSuite</text><text class="s" x="620" y="391">4010 · 4000 · 1160, by customer</text></g>
           <g class="node"><rect x="800" y="30" width="230" height="56" rx="6"/><text class="t" x="915" y="54">Last month's Stripe price</text><text class="s" x="915" y="71">uses no extracted terms</text></g>
           <g class="node out"><rect x="800" y="130" width="230" height="56" rx="6"/><text class="t" x="915" y="154">Billing document</text><text class="s" x="915" y="171">invoice or credit note, Nov issue date</text></g>
@@ -300,7 +318,7 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>Every number has a second witness</h3>
         <ul>
-          <li>44 checks run on every run. Three of them enforce the human review.</li>
+          <li>44 checks run on every run. Four of them cover the human review.</li>
           <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 numbers for October and for the faulty test package.</li>
           <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
         </ul>
@@ -313,6 +331,130 @@ svg text { font-family: var(--font-body); }
           <li>In Claude Code, ask "run the billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>.</li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <h2>Every check, explained</h2>
+    <p class="lead">The checks run in the same order as the monthly run above. A gate check stops the run or marks it Not ready, so nobody acts on bad inputs. A four-way match test stops nothing: it turns a disagreement into a finding. The October column shows what each check found in this package.</p>
+    <div class="tags"><span><span class="tag ok">pass</span> no problem</span><span><span class="tag warn">warning</span> shown; the run continues</span><span><span class="tag bad">fail</span> stops the run or marks it Not ready</span><span><span class="tag find">finding</span> raises a finding</span><span><span class="tag na">explained</span> a difference with a valid reason</span></div>
+    <div class="stack" style="margin-top:16px">
+
+      <div class="card" id="gate-1">
+        <h3>Gate 1 · Quotes<span class="where">verify_reference.py · 167 checks · runs before the engine</span></h3>
+        <p>Claude reads the PDFs and writes each contract term and message to a CSV, with the page and the exact words it relied on. This script checks that work against the PDF text. One failure stops the run.</p>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>Check</th><th>What it asks</th><th>Why it matters</th><th>October</th></tr></thead>
+          <tbody>
+            <tr><td>Quote in the PDF</td><td>Is each quote found word for word in its PDF?</td><td>Claude cannot paraphrase or invent a term.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
+            <tr><td>Value in the quote</td><td>Does the value appear in its own quote, for example 0.16 in “$0.16 / excess run”?</td><td>Catches a misread number, even when the quote itself is right.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
+            <tr><td>Every document covered</td><td>Does each document in the contract register have term lines?</td><td>No order form or amendment can be skipped.</td><td class="res"><span class="tag ok">pass</span>32 of 32 documents</td></tr>
+          </tbody></table></div>
+        <p class="note">While the build was made, this gate caught a real slip: a quote that joined a word the PDF splits across two lines.</p>
+      </div>
+
+      <div class="card" id="gate-2">
+        <h3>Gate 2 · Checks on the exports<span class="where">engine · C01–C18 · runs before any finding</span></h3>
+        <p>These checks ask whether the supplied files are complete and consistent. A failure marks the run Not ready, and every number on the page is labelled provisional.</p>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>ID</th><th>Check</th><th>What it catches</th><th>October</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="4">Completeness</td></tr>
+            <tr><td class="id">C01</td><td>Columns as documented</td><td>A file whose columns differ from START_HERE, or a row with extra or missing fields. A changed layout would put data in the wrong column with no error.</td><td class="res"><span class="tag ok">pass</span>15 of 15 files</td></tr>
+            <tr><td class="id">C02</td><td>Row counts</td><td>An export with fewer or more rows than START_HERE states, such as a cut-off download.</td><td class="res"><span class="tag ok">pass</span>10 of 10 files</td></tr>
+            <tr class="grp"><td colspan="4">Customer identity</td></tr>
+            <tr><td class="id">C03</td><td>One ID per system</td><td>A customer without its own Stripe or NetSuite ID, so its invoices could land on another customer.</td><td class="res"><span class="tag ok">pass</span>30 customers</td></tr>
+            <tr><td class="id">C13</td><td>Invoices map to customers</td><td>A Stripe invoice for an unknown customer, which no test would ever look at.</td><td class="res"><span class="tag ok">pass</span>124 invoices</td></tr>
+            <tr><td class="id">C04</td><td>Usage has a verified owner</td><td>A product account with no verified customer. Its usage is kept apart, never matched by name or by elimination.</td><td class="res"><span class="tag warn">warning</span>1 workspace kept apart: pa_676b6b455e0887</td></tr>
+            <tr><td class="id">C05</td><td>Customer usage can be measured</td><td>A customer with no verified product account. Its usage shows as Not measurable, not as zero.</td><td class="res"><span class="tag warn">warning</span>Willow Passage</td></tr>
+            <tr class="grp"><td colspan="4">Usage</td></tr>
+            <tr><td class="id">C06</td><td>Duplicates removed</td><td>A record_id that appears twice. An exact repeat is dropped. A repeat with different values stops the run.</td><td class="res"><span class="tag ok">pass</span>1 exact repeat dropped: Westhaven Metrics, 1,730 runs</td></tr>
+            <tr><td class="id">C07</td><td>Unique records match</td><td>A unique record count that differs from the 1,924 that START_HERE states.</td><td class="res"><span class="tag ok">pass</span>1,924 records</td></tr>
+            <tr><td class="id">C08</td><td>Usage by the cutoff</td><td>Records ingested after the close cutoff of Nov 11, 18:00. They are left out.</td><td class="res"><span class="tag ok">pass</span>none after the cutoff</td></tr>
+            <tr><td class="id">C09</td><td>Batch controls agree</td><td>A lost or changed usage batch. Record count and units must agree to the independent daily controls, every day.</td><td class="res"><span class="tag ok">pass</span>61 of 61 days</td></tr>
+            <tr class="grp"><td colspan="4">Contracts and billing</td></tr>
+            <tr><td class="id">C10</td><td>Every document has terms</td><td>An executed order form or amendment with no term lines in the reference file.</td><td class="res"><span class="tag ok">pass</span>32 documents, 125 lines</td></tr>
+            <tr><td class="id">C12</td><td>Invoices add up</td><td>An invoice whose lines do not sum to its subtotal, or whose subtotal minus discount is not its total.</td><td class="res"><span class="tag ok">pass</span>124 invoices</td></tr>
+            <tr class="grp"><td colspan="4">Ledger</td></tr>
+            <tr><td class="id">C14</td><td>Journals balance</td><td>A GL transaction whose debits and credits differ, for example a missing leg.</td><td class="res"><span class="tag ok">pass</span>170 transactions</td></tr>
+            <tr><td class="id">C15</td><td>GL by the cutoff</td><td>GL lines created after the cutoff. They are left out.</td><td class="res"><span class="tag ok">pass</span>none after the cutoff</td></tr>
+            <tr><td class="id">C16</td><td>Opening balances complete</td><td>A customer missing an opening row for 1100, 1150, 1160 or 2200, or a row with both sides nonzero.</td><td class="res"><span class="tag ok">pass</span>120 rows</td></tr>
+            <tr><td class="id">C17</td><td>Revenue plans join the GL</td><td>An October revenue-plan row with no posted journal, or a different amount.</td><td class="res"><span class="tag ok">pass</span>30 of 30 rows</td></tr>
+            <tr><td class="id">C18</td><td>September accruals released</td><td>A September usage accrual in 1150 that the October 1 invoices did not fully release. A residual would mean the starting point is wrong.</td><td class="res"><span class="tag ok">pass</span>all 30 customers</td></tr>
+          </tbody></table></div>
+      </div>
+
+      <div class="card" id="match-tests">
+        <h3>Four-way match tests<span class="where">engine · T01–T12 · run for each customer</span></h3>
+        <p>Each test compares two of the four sources: contract, metering, Stripe and NetSuite. A disagreement becomes a finding with its evidence. T07 and T10 are the books tests; the others test billing or explain a difference.</p>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>ID</th><th>Test</th><th>What it catches</th><th>October</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="4">Usage</td></tr>
+            <tr><td class="id">T01</td><td>Amendment not loaded</td><td>A signed amendment with no billing load date, so Stripe still bills the old terms.</td><td class="res"><span class="tag find">finding</span>Cedar Harbor Labs, Meridian Process Systems</td></tr>
+            <tr><td class="id">T02</td><td>Overage runs</td><td>Billed overage runs that differ from the allowance applied to all of the customer's verified usage, added up first.</td><td class="res"><span class="tag find">finding</span>Cedar Harbor Labs, Beacon Marsh. <span class="tag na">explained</span>Silver Current and Timberline Insights: two accounts each, billed correctly</td></tr>
+            <tr><td class="id">T03</td><td>Price vs contract</td><td>A billed price per run that differs from the contract rate.</td><td class="res"><span class="tag find">finding</span>Juniper Signal Works: $0.05 billed, $0.16 in the contract</td></tr>
+            <tr><td class="id">T04</td><td>Price vs last month</td><td>A price that changed from last month with no contract document behind it. It does not use the extracted terms, so it still works if a rate was misread.</td><td class="res"><span class="tag find">finding</span>Juniper Signal Works: $0.16 in September</td></tr>
+            <tr><td class="id">T05</td><td>Missing usage invoice</td><td>Overage that is due with no usage invoice issued. No invoice is correct when no overage is due.</td><td class="res"><span class="tag find">finding</span>Yarrow Ridge. <span class="tag na">explained</span>Aspen Vale, under its allowance</td></tr>
+            <tr><td class="id">T06</td><td>Late usage</td><td>Usage that arrived after the usage invoice was created.</td><td class="res"><span class="tag find">finding</span>Beacon Marsh: 1,000 runs ingested Nov 3</td></tr>
+            <tr><td class="id">T07</td><td>Usage accrual (books)</td><td>An October 4010 accrual that differs from contract × metering, net of approved concessions.</td><td class="res"><span class="tag find">finding</span>Juniper Signal Works, Cedar Harbor Labs, Yarrow Ridge</td></tr>
+            <tr><td class="id">T08</td><td>Credits and concessions</td><td>A void credit with an effect, an issued credit with no Controller approval or applied twice, or a request treated as an approval.</td><td class="res"><span class="tag na">explained</span>Alder Fieldworks (void), Zephyr Grove (approved, applied once), Willow Passage (request only)</td></tr>
+            <tr><td class="id">T12</td><td>Unverified usage</td><td>Usage with no verified owner. It is kept apart, shown as a range of exposure, and never billed or booked.</td><td class="res"><span class="tag warn">open</span>pa_676b6b455e0887: 49,762 runs, $0.00 to $19,904.80</td></tr>
+            <tr class="grp"><td colspan="4">Platform subscription</td></tr>
+            <tr><td class="id">T09</td><td>Platform billing</td><td>Platform invoices for the periods that cover the month, or an amendment's one-time charge, that differ from the contract.</td><td class="res"><span class="tag find">finding</span>Meridian: $526.03 catch-up not billed</td></tr>
+            <tr><td class="id">T10</td><td>Platform revenue (books)</td><td>October 4000 revenue that differs from service days ÷ 365, with the base kept and the increment added.</td><td class="res"><span class="tag find">finding</span>Meridian: $526.03 increment not recognized</td></tr>
+            <tr><td class="id">T11</td><td>Contract asset</td><td>A net debit left in 2200 after the revenue fix. Only the increment over the existing 1160 reclass is proposed.</td><td class="res"><span class="tag find">finding</span>Meridian: $526.03 to 1160</td></tr>
+          </tbody></table></div>
+      </div>
+
+      <div class="card" id="gate-3">
+        <h3>Gate 3 · Math<span class="where">oracle_check.py · 240 numbers · runs after the engine</span></h3>
+        <p>A second program, written separately in Python, recomputes the numbers from the CSVs and the PDF text. It does not use the engine or Claude's term file. If any number differs, the run stops.</p>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>Number recomputed</th><th class="n">Compared</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>Usage runs</td><td class="n">29</td><td>Willow Passage is checked as Not measurable instead</td></tr>
+            <tr><td>Allowance</td><td class="n">30</td><td>Weighted by day for amendments and partial months</td></tr>
+            <tr><td>Expected usage, net of approved concessions</td><td class="n">29</td><td>Not compared for Willow Passage</td></tr>
+            <tr><td>Billed usage, net of issued credits</td><td class="n">30</td><td></td></tr>
+            <tr><td>GL 4010 usage revenue</td><td class="n">30</td><td></td></tr>
+            <tr><td>Expected platform revenue</td><td class="n">30</td><td>Service days ÷ 365, base plus increment</td></tr>
+            <tr><td>GL 4000 platform revenue</td><td class="n">30</td><td></td></tr>
+            <tr><td>1160 contract asset target</td><td class="n">30</td><td></td></tr>
+            <tr><td>Usage status Not measurable</td><td class="n">1</td><td>Willow Passage</td></tr>
+            <tr><td>Unverified workspace runs</td><td class="n">1</td><td>pa_676b6b455e0887</td></tr>
+          </tbody></table></div>
+        <p class="note"><span class="tag ok">pass</span> 240 of 240 agree on October. They also agree 240 of 240 on the break-test package, so the check is not tuned to October's answers.</p>
+      </div>
+
+      <div class="card" id="review">
+        <h3>Human review<span class="where">engine · C11, C19–C21 · people decide, code enforces</span></h3>
+        <p>These checks do not stop the run. They control what counts as approved: an approved JE or billing document needs both sign-offs, by two different people.</p>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>ID</th><th>Check</th><th>What it enforces</th><th>October</th></tr></thead>
+          <tbody>
+            <tr><td class="id">C11</td><td>Lines signed off (R1)</td><td>Every AI-read term and message line has reviewer initials. A finding that relies on an unreviewed line is Provisional and cannot be approved.</td><td class="res"><span class="tag warn">warning</span>0 of 135 lines reviewed yet</td></tr>
+            <tr><td class="id">C19</td><td>Decisions recorded (R2)</td><td>Every finding that needs action has a Controller decision: approved, rejected or needs information.</td><td class="res"><span class="tag warn">warning</span>6 findings pending</td></tr>
+            <tr><td class="id">C20</td><td>Segregation of duties</td><td>The approver is not the person who reviewed the lines behind the finding. Such an approval is blocked.</td><td class="res"><span class="tag ok">pass</span>no approvals yet</td></tr>
+            <tr><td class="id">C21</td><td>Decisions still match</td><td>A decision recorded for different amounts is Stale and must be made again. A decision for a finding that no longer exists is flagged.</td><td class="res"><span class="tag ok">pass</span>nothing stale</td></tr>
+          </tbody></table></div>
+        <p class="note"><code>review_gate_test.py</code> proves each review gate blocks what it should: 7 of 7 tests pass.</p>
+      </div>
+
+      <div class="card" id="break-test">
+        <h3>Proof the checks fire<span class="where">break_test/ · the same package with 5 injected faults</span></h3>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>Fault injected</th><th>What fires</th></tr></thead>
+          <tbody>
+            <tr><td>B1 · Deleted one Cedar Harbor Labs usage record (2,618 runs)</td><td class="res"><span class="tag bad">fail</span>C07: 1,923 unique records. C09: Oct 20 differs from its batch control</td></tr>
+            <tr><td>B2 · Repeated a record with 2,896 runs instead of 2,396</td><td class="res"><span class="tag bad">fail</span>C06: a conflicting repeat</td></tr>
+            <tr><td>B3 · Lowered Kestrel Bridge's October price from 6¢ to 5¢ a run</td><td class="res"><span class="tag find">finding</span>T03 and T04: underbilled $458.37</td></tr>
+            <tr><td>B4 · Blanked Highwater Studio's product-account mapping</td><td class="res"><span class="tag warn">warning</span>C04 and C05, plus two open items. Nothing is booked</td></tr>
+            <tr><td>B5 · Deleted one leg of a reclass journal</td><td class="res"><span class="tag bad">fail</span>C02: 339 GL rows, 340 stated. C14: the journal does not balance</td></tr>
+          </tbody></table></div>
+        <p class="note">The run is marked Not ready, so none of the provisional numbers can be mistaken for final ones.</p>
+      </div>
+
     </div>
   </section>
 </main>
