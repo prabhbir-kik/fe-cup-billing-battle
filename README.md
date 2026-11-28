@@ -42,8 +42,20 @@ Follow-ups (later service): Meridian's Nov 1 platform invoice is $4,000 vs $5,00
 1. **AI reads; code checks what it read.** Claude drafts `reference/contract_terms.csv` (125 term lines) and `reference/approvals.csv` (10 messages) with page and quote. `work/scripts/verify_reference.py` confirms every quote is verbatim in its PDF and every value appears in its quote — 167 checks, 0 failures. (It caught a real slip: a quote that joined a word the PDF hyphenates across a line.)
 2. **Independent witnesses, not one.** A wrong extracted term cannot hide: the price test compares contract to Stripe, and test T04 compares this month's price to last month's with no reference to the extracted terms at all.
 3. **The math is computed twice.** `app/engine.js` (JavaScript, integer cents) and `work/scripts/oracle_check.py` (Python `Decimal`, no shared code) agree on **240 of 240** numbers. The recompute reads the source CSVs and the contract text extracted from the PDFs (`work/contract_text/`). It does not read the engine or `contract_terms.csv`. It takes the period and cutoff from `run_config.json`, so it runs on every package, not only October. For a customer with no verified product account, it checks that usage is "Not measurable" rather than comparing zeros.
-4. **Gates before findings.** 40 checks run first: file headers and row counts against START_HERE, usage de-duplication, usage vs independent batch controls on all 61 days, GL balance, opening-balance shape, plan-to-GL join, prior-month accrual release. Any failure marks the run *Not ready*.
+4. **Gates before findings.** 44 checks run first: file headers and row counts against START_HERE, usage de-duplication, usage vs independent batch controls on all 61 days, GL balance, opening-balance shape, plan-to-GL join, prior-month accrual release. Any failure marks the run *Not ready*.
 5. **The checks are proven to fire.** `break_test/` is the same package with five injected faults (`break_test/FAULTS.md`). `./run.sh break_test reference outputs/break_test` flags each one and marks the run *Not ready*. The independent recompute still agrees with the engine on the faulty data (240 of 240), which shows it is not tuned to October's answers.
+
+6. **People review; code enforces the review.** See *Human review* below. `python3 -I work/scripts/review_gate_test.py` proves each review gate blocks what it should (7 tests, on temporary copies with test initials).
+
+## Human review (R1, R2)
+Claude drafts the reference lines and the engine proposes every correction, but nothing counts as approved until people sign it off. The code does not do the review; it enforces it.
+
+| Step | Who | Where | What the code enforces |
+|---|---|---|---|
+| **R1 · Reference sign-off** (before approval) | Revenue accountant | App → **Review terms** tab: enter your initials, tick each line after checking it against the PDF (the source links open the page). Download `contract_terms.csv` / `approvals.csv` into `reference/`. | A finding that relies on an unreviewed line is **Provisional** and cannot be approved. The run still works; check C11 shows what is left. |
+| **R2 · Controller decision** (after the run) | Controller | App → each finding → **Human review**: decision, initials, note. Download `decisions.csv` into `reference/`. | A JE or billing document shows **Approved** only if (1) the lines behind it are reviewed, (2) the approver did not review them, and (3) the amounts are the ones approved. Otherwise it is **Blocked** or **Stale** (checks C19–C21). |
+
+Review edits stay in your browser until you download the files; the app shows a banner until then. `run.sh` reads `reference/decisions.csv`, so the CSVs in `outputs/` carry the same review status. The submitted files hold no sign-offs or approvals: those belong to the people doing the review.
 
 ## Policy choices (from START_HERE)
 - Platform revenue = actual service days ÷ 365 per component (base kept, increment added), each rounded once; billing periods covering October are reconciled separately from revenue.
@@ -53,4 +65,4 @@ Follow-ups (later service): Meridian's Nov 1 platform invoice is $4,000 vs $5,00
 - Proposed billing documents use November issue dates; October-service corrections post to Oct 2026. Nothing is posted or issued.
 
 ## Folder
-- `source/` — contestant package, untouched. `reference/` — reviewed inputs the team maintains. `app/` — the engine and the browser app. `work/` — build and verification scripts, extracted PDF text. `outputs/` — results. `break_test/` — injected-fault copy. `.claude/skills/billing-review/` — the agent runbook.
+- `source/` — contestant package, untouched. `reference/` — reviewed inputs the team maintains: contract terms, message approvals, Controller decisions (`decisions.csv`) and `run_config.json`. `app/` — the engine and the browser app. `work/` — build and verification scripts, extracted PDF text. `outputs/` — results. `break_test/` — injected-fault copy. `.claude/skills/billing-review/` — the agent runbook.

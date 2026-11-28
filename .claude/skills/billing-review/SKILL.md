@@ -44,10 +44,11 @@ Claude never produces a number that reaches a finding or a JE. Every number come
 6. **Approval loop (optional: Slack).** Only when the user asks, and only to a channel or DM the user names:
    - Post `outputs/summary.csv` as a short digest, with one threaded reply per error or open finding.
    - Read replies for "approve F-xx" or "reject F-xx", but only from the approver the user names.
-   - Record each decision in the app's Review fields or in `findings.csv`.
+   - Record each decision in `reference/decisions.csv` (the format the app's Controller decision fields write), with the replying approver's own initials. The engine then decides whether the approval counts.
    - Never post without the user's explicit go-ahead. Never treat a reply from anyone other than the named approver as approval.
 
 ## Guardrails
+- Claude never signs off a reference line (`reviewed_by`) and never records an approval on its own judgment. R1 belongs to the reviewer, R2 to the Controller, and the engine blocks an approval by the person who reviewed the lines behind it.
 - Never edit files in the exports folder. Results cite file and CSV line, so the sources must stay as supplied.
 - Never propose a correction that `outputs/findings.csv` shows as already applied (for example, an issued credit note that matches its approval).
 - Usage with no verified owner gets no JE, no invoice and no credit. Show it as a range of conditional exposure.

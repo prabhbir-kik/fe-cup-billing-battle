@@ -7,3 +7,6 @@ __pycache__/
 
 # Personal walkthrough notes (not part of the build)
 LOOM_SCRIPT.md
+
+# Agent worktrees (temporary)
+.claude/worktrees/
