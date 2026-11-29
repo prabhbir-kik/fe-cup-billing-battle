@@ -54,7 +54,7 @@
    "Error": 5,
    "Open": 1,
    "Explained": 7,
-   "Followup": 4
+   "Followup": 5
   },
   "ready": true,
   "review": {
@@ -1119,7 +1119,7 @@
     "Revenue Accounting: after Controller approval, post the October JE: Dr 2200 / Cr 4000 $526.03.",
     "Revenue Accounting: after Controller approval, post the October JE: Dr 1160 / Cr 2200 $526.03 (contract asset reclass).",
     "Billing Ops: load AM-OF-2026-164 into Stripe before the next platform run.",
-    "Revenue Accounting: add an increment element to plan RP-26645e070609bc (base schedule unchanged)."
+    "Revenue Accounting: add an increment element of $10,520.55 ($12,000.00/yr × 320/365, 2026-10-16 to 2027-09-01) to revenue plan RP-26645e070609bc; the base schedule is unchanged."
    ],
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "title": "Underbilled $526.03 · October platform revenue understated $526.03",
@@ -1436,7 +1436,7 @@
    ],
    "jes": [],
    "billingDocs": [],
-   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
+   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.",
    "actions": [
     "Product Operations: verify the owner. Billing may assign the usage only after that.",
     "No JE, no invoice and no credit until ownership is verified.",
@@ -1976,6 +1976,25 @@
      "line": 86,
      "key": "RC-261101-437384-U",
      "detail": "$0.05/run on price price_9163e0b6ff40e5"
+    }
+   ]
+  },
+  {
+   "customer": "Meridian Process Systems, Inc.",
+   "period": "2026-10-16 to 2027-09-01",
+   "text": "Add an increment element of $10,520.55 ($12,000.00/yr × 320/365, 2026-10-16 to 2027-09-01) to revenue plan RP-26645e070609bc; the base schedule is unchanged.",
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 123,
+     "key": "AM-OF-2026-164",
+     "detail": "increment $12,000.00/yr"
+    },
+    {
+     "file": "netsuite_revenue_plan_detail.csv",
+     "line": 279,
+     "key": "RP-26645e070609bc",
+     "detail": "no increment element"
     }
    ]
   },

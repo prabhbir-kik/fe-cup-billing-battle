@@ -54,7 +54,7 @@
    "Error": 6,
    "Open": 3,
    "Explained": 7,
-   "Followup": 5
+   "Followup": 6
   },
   "ready": false,
   "review": {
@@ -815,7 +815,7 @@
      "ns": "639373",
      "memo": "2026-10 usage accrual correction",
      "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 55,852 − 37,742 = 18,110 runs × $0.40 = $7,244.00 expected. Billed $11,388.00, so credit note $4,144.00. Posted accrual $11,388.00, so October JE $4,144.00.",
-     "status": "Proposed: needs Controller approval",
+     "status": "Not ready: do not post (a check failed)",
      "lines": [
       {
        "account": "4010",
@@ -841,7 +841,7 @@
      "amount": -414400,
      "detail": "10,360 runs × $0.40",
      "booking": "Nov: Dr 1150 / Cr 1100 $4,144.00 (reverses the excess release; no second revenue reduction)",
-     "status": "Proposed: needs Controller approval"
+     "status": "Not ready: do not post (a check failed)"
     }
    ],
    "actions": [
@@ -968,7 +968,7 @@
      "ns": "437384",
      "memo": "2026-10 usage accrual correction",
      "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
-     "status": "Proposed: needs Controller approval",
+     "status": "Not ready: do not post (a check failed)",
      "lines": [
       {
        "account": "1150",
@@ -994,7 +994,7 @@
      "amount": 313522,
      "detail": "28,502 runs × ($0.16 − $0.05)",
      "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
-     "status": "Proposed: needs Controller approval"
+     "status": "Not ready: do not post (a check failed)"
     }
    ],
    "actions": [
@@ -1125,7 +1125,7 @@
      "ns": "335780",
      "memo": "2026-10 platform recognition correction",
      "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
-     "status": "Proposed: needs Controller approval",
+     "status": "Not ready: do not post (a check failed)",
      "lines": [
       {
        "account": "2200",
@@ -1145,7 +1145,7 @@
      "ns": "335780",
      "memo": "Incremental contract asset reclass",
      "calc": "Underlying 2200 after correction $547.95 debit → target 1160 $547.95; existing 1160 $21.92; increment $526.03",
-     "status": "Proposed: needs Controller approval",
+     "status": "Not ready: do not post (a check failed)",
      "lines": [
       {
        "account": "1160",
@@ -1171,7 +1171,7 @@
      "amount": 52603,
      "detail": "Amendment one-time charge",
      "booking": "Nov: Dr 1100 / Cr 2200 $526.03",
-     "status": "Proposed: needs Controller approval"
+     "status": "Not ready: do not post (a check failed)"
     }
    ],
    "actions": [
@@ -1179,7 +1179,7 @@
     "Revenue Accounting: after Controller approval, post the October JE: Dr 2200 / Cr 4000 $526.03.",
     "Revenue Accounting: after Controller approval, post the October JE: Dr 1160 / Cr 2200 $526.03 (contract asset reclass).",
     "Billing Ops: load AM-OF-2026-164 into Stripe before the next platform run.",
-    "Revenue Accounting: add an increment element to plan RP-26645e070609bc (base schedule unchanged)."
+    "Revenue Accounting: add an increment element of $10,520.55 ($12,000.00/yr × 320/365, 2026-10-16 to 2027-09-01) to revenue plan RP-26645e070609bc; the base schedule is unchanged."
    ],
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "title": "Underbilled $526.03 · October platform revenue understated $526.03",
@@ -1308,7 +1308,7 @@
      "amount": 45837,
      "detail": "45,837 runs × ($0.06 − $0.05)",
      "booking": "Nov: Dr 1100 / Cr 1150 $458.37 (releases the October accrual; no new revenue)",
-     "status": "Proposed: needs Controller approval"
+     "status": "Not ready: do not post (a check failed)"
     }
    ],
    "actions": [
@@ -1398,7 +1398,7 @@
      "ns": "188999",
      "memo": "2026-10 usage accrual correction",
      "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
-     "status": "Proposed: needs Controller approval",
+     "status": "Not ready: do not post (a check failed)",
      "lines": [
       {
        "account": "1150",
@@ -1424,7 +1424,7 @@
      "amount": 307428,
      "detail": "25,619 runs × $0.12",
      "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
-     "status": "Proposed: needs Controller approval"
+     "status": "Not ready: do not post (a check failed)"
     }
    ],
    "actions": [
@@ -1539,7 +1539,7 @@
      "amount": 10000,
      "detail": "1,000 runs × $0.10",
      "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)",
-     "status": "Proposed: needs Controller approval"
+     "status": "Not ready: do not post (a check failed)"
     }
    ],
    "actions": [
@@ -1696,7 +1696,7 @@
    ],
    "jes": [],
    "billingDocs": [],
-   "calc": "Upper bound = 83,216 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
+   "calc": "Upper bound = 83,216 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.",
    "actions": [
     "Product Operations: verify the owner. Billing may assign the usage only after that.",
     "No JE, no invoice and no credit until ownership is verified.",
@@ -1754,7 +1754,7 @@
    ],
    "jes": [],
    "billingDocs": [],
-   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. This bound can occur: Cedar Harbor Labs, Inc. ($0.40) is already over its allowance, so every added run would bill.",
+   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.",
    "actions": [
     "Product Operations: verify the owner. Billing may assign the usage only after that.",
     "No JE, no invoice and no credit until ownership is verified.",
@@ -2307,6 +2307,25 @@
      "line": 86,
      "key": "RC-261101-437384-U",
      "detail": "$0.05/run on price price_9163e0b6ff40e5"
+    }
+   ]
+  },
+  {
+   "customer": "Meridian Process Systems, Inc.",
+   "period": "2026-10-16 to 2027-09-01",
+   "text": "Add an increment element of $10,520.55 ($12,000.00/yr × 320/365, 2026-10-16 to 2027-09-01) to revenue plan RP-26645e070609bc; the base schedule is unchanged.",
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 123,
+     "key": "AM-OF-2026-164",
+     "detail": "increment $12,000.00/yr"
+    },
+    {
+     "file": "netsuite_revenue_plan_detail.csv",
+     "line": 279,
+     "key": "RP-26645e070609bc",
+     "detail": "no increment element"
     }
    ]
   },
@@ -3657,7 +3676,7 @@
    "ns": "639373",
    "memo": "2026-10 usage accrual correction",
    "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 55,852 − 37,742 = 18,110 runs × $0.40 = $7,244.00 expected. Billed $11,388.00, so credit note $4,144.00. Posted accrual $11,388.00, so October JE $4,144.00.",
-   "status": "Proposed: needs Controller approval",
+   "status": "Not ready: do not post (a check failed)",
    "lines": [
     {
      "account": "4010",
@@ -3678,7 +3697,7 @@
    "ns": "437384",
    "memo": "2026-10 usage accrual correction",
    "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
-   "status": "Proposed: needs Controller approval",
+   "status": "Not ready: do not post (a check failed)",
    "lines": [
     {
      "account": "1150",
@@ -3699,7 +3718,7 @@
    "ns": "335780",
    "memo": "2026-10 platform recognition correction",
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
-   "status": "Proposed: needs Controller approval",
+   "status": "Not ready: do not post (a check failed)",
    "lines": [
     {
      "account": "2200",
@@ -3720,7 +3739,7 @@
    "ns": "335780",
    "memo": "Incremental contract asset reclass",
    "calc": "Underlying 2200 after correction $547.95 debit → target 1160 $547.95; existing 1160 $21.92; increment $526.03",
-   "status": "Proposed: needs Controller approval",
+   "status": "Not ready: do not post (a check failed)",
    "lines": [
     {
      "account": "1160",
@@ -3741,7 +3760,7 @@
    "ns": "188999",
    "memo": "2026-10 usage accrual correction",
    "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
-   "status": "Proposed: needs Controller approval",
+   "status": "Not ready: do not post (a check failed)",
    "lines": [
     {
      "account": "1150",
@@ -3768,7 +3787,7 @@
    "amount": -414400,
    "detail": "10,360 runs × $0.40",
    "booking": "Nov: Dr 1150 / Cr 1100 $4,144.00 (reverses the excess release; no second revenue reduction)",
-   "status": "Proposed: needs Controller approval"
+   "status": "Not ready: do not post (a check failed)"
   },
   {
    "finding": "F-02",
@@ -3781,7 +3800,7 @@
    "amount": 313522,
    "detail": "28,502 runs × ($0.16 − $0.05)",
    "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
-   "status": "Proposed: needs Controller approval"
+   "status": "Not ready: do not post (a check failed)"
   },
   {
    "finding": "F-03",
@@ -3794,7 +3813,7 @@
    "amount": 52603,
    "detail": "Amendment one-time charge",
    "booking": "Nov: Dr 1100 / Cr 2200 $526.03",
-   "status": "Proposed: needs Controller approval"
+   "status": "Not ready: do not post (a check failed)"
   },
   {
    "finding": "F-04",
@@ -3807,7 +3826,7 @@
    "amount": 45837,
    "detail": "45,837 runs × ($0.06 − $0.05)",
    "booking": "Nov: Dr 1100 / Cr 1150 $458.37 (releases the October accrual; no new revenue)",
-   "status": "Proposed: needs Controller approval"
+   "status": "Not ready: do not post (a check failed)"
   },
   {
    "finding": "F-05",
@@ -3820,7 +3839,7 @@
    "amount": 307428,
    "detail": "25,619 runs × $0.12",
    "booking": "Nov: Dr 1100 / Cr 1150 $3,074.28 (releases the October accrual; no new revenue)",
-   "status": "Proposed: needs Controller approval"
+   "status": "Not ready: do not post (a check failed)"
   },
   {
    "finding": "F-06",
@@ -3833,7 +3852,7 @@
    "amount": 10000,
    "detail": "1,000 runs × $0.10",
    "booking": "Nov: Dr 1100 / Cr 1150 $100.00 (releases the October accrual; no new revenue)",
-   "status": "Proposed: needs Controller approval"
+   "status": "Not ready: do not post (a check failed)"
   }
  ]
 }

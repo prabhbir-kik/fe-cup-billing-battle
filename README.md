@@ -10,7 +10,7 @@ For each customer, this review checks that four sources agree: **contract ↔ me
 2. **The terms are read from the PDFs.** A parser reads the 30 standard order forms, which share one template. Claude reads the 2 amendments and the Controller's messages. This is the only AI step. Each term (allowance, rate, fee, dates) goes into `reference/contract_terms.csv`, and each approval or request goes into `reference/approvals.csv`. Next to each value is the exact sentence it came from.
 3. **Gate 1 checks what was read.** Each sentence must appear word for word in the text extracted from its PDF. Each value must appear in its sentence as a whole number; for a change "from X to Y", the value must be Y. There are 167 checks. If one fails, the run stops.
 4. **Gate 2: the engine does the math.** For each customer, it works out what should have been billed and booked. It then compares the result with Stripe and NetSuite, for usage and for the platform billing periods that cover October. Before any finding counts, 45 checks run: row counts against START_HERE, duplicates, late records, mappings, GL balance, opening balances and sign-offs. That is 22 kinds of check; the file checks repeat for each file.
-5. **Gate 3 checks the engine.** A separate Python script recomputes 240 key numbers from the raw files without the engine or the terms table. For each customer, it covers runs, allowance, expected and billed usage, GL 4010, expected platform revenue, GL 4000 and the 1160 target, plus the unverified usage. If any number differs, the run stops.
+5. **Gate 3 checks the engine.** A separate Python script recomputes 240 key numbers from the raw files without the engine or the terms table. For each customer, it covers runs, allowance, expected and billed usage, GL 4010, expected platform revenue, GL 4000 and the 1160 target, plus the unverified usage. Platform billing periods are checked by the engine only. If any number differs, the run stops.
 6. **People sign off.** A reviewer initials the 31 lines that need it (R1): every line a finding relies on, and every line Claude read. The other 104 lines are parser-read terms of customers whose four sources agree, and Gates 1 and 3 cover them. Then the Controller, a different person, approves or rejects each finding (R2). Until both happen, every fix stays **Proposed**.
 
 C01–C22 are the checks and T01–T12 are the match tests on each finding. The app's Checks tab and the flow chart explain each one.
@@ -45,7 +45,7 @@ Claude never signs off a line, never approves a finding, and never edits an expo
 | Exit code | Meaning |
 |---|---|
 | 0 | Ready. All gates passed. |
-| 3 | The run finished but is **Not ready**. It prints the failing checks. Fix them before you use the numbers. |
+| 3 | The run finished but is **Not ready**. It prints the failing checks. Every JE and billing document says "Not ready: do not post", and no approval counts. Fix the inputs and rerun. |
 | 1 | A gate stopped the run: a quote is not in its PDF, or the recompute disagrees. |
 | 2 | No JavaScript runtime. Macs have one built in. On Linux, install Node. |
 
@@ -79,7 +79,7 @@ Errors are ranked by priority, then by amount. **Priority 1** recurs on every ru
 Follow-ups for later service (`followups.csv`):
 - Meridian's Nov 1 platform invoice is $4,000 against $5,000.
 - Before the Dec 1 run, load both amendments into Stripe and correct the Juniper Signal Works price from $0.05 to $0.16. Otherwise the same errors repeat on November service.
-- Add an increment element to Meridian's revenue plan, with the base unchanged.
+- Add an increment element of $10,520.55 to Meridian's revenue plan ($12,000/yr × 320/365, Oct 16, 2026 to Sep 1, 2027), with the base unchanged.
 
 The files in `outputs/` are `findings.csv`, `proposed_jes.csv`, `proposed_billing_corrections.csv`, `four_way_match.csv`, `checks.csv`, `followups.csv`, `summary.csv` and `results.json`. Each finding cites its file and CSV line, and the line number is the Excel row number.
 
@@ -89,25 +89,35 @@ The code does not do the review. It enforces it.
 
 1. **Reviewer:** open the app and go to **Review terms**. Enter your initials. The tab lists the 31 lines that need sign-off. For each line, open the PDF link, check the term, value and dates, and tick the box. Download the changed file from the yellow banner and replace it in `reference/`.
 2. **Controller (a different person):** reload the app. On each finding, choose a decision and enter your initials. Download `decisions.csv` from the banner and replace it in `reference/`.
-3. **Anyone:** run `sh run.sh` again. A JE or billing document shows **Approved by XX on date** only when all three rules hold:
+3. **Anyone:** run `sh run.sh` again. A JE or billing document shows **Approved by XX on date** only when all four rules hold:
 
 | Rule | If it fails |
 |---|---|
 | Every extracted line behind the finding is reviewed (R1) | The finding is **Provisional**, and an approval is **Blocked** |
 | The approver did not review those lines | **Blocked** (check C20, segregation of duties) |
 | The amounts are the ones that were approved | **Stale**: decide again (check C21) |
+| The run is ready: no check failed | **Blocked**, and every JE and billing document says "Not ready: do not post" |
 
 Sign off in the app, not in Excel. Excel changes the dates when it saves, and check C22 then stops the run. The submitted files hold no sign-offs, because those belong to the people doing the review. Known limit: initials are typed, not tied to a login.
 
 ## 5. Run next month
 
-1. Put the new package in a new folder, for example `exports/2026-11/`. Never edit the exports.
-2. Ask Claude Code: *"Run the billing review on exports/2026-11."* Claude does these steps:
-   - It updates `reference/run_config.json` (period, cutoff, row counts) from the new START_HERE.
-   - It drafts lines for new contract documents only.
-   - It redrafts `reference/approvals.csv` from the new messages.
-   - It runs `sh run.sh exports/2026-11 reference outputs/2026-11`.
-3. Sign off and approve (section 4).
+Each month gets its own folder, so October's files are never overwritten and October can always be rerun exactly. October stays where it is (`source/`, `reference/`, `work/`, `outputs/`) as the worked example.
+
+```
+months/2026-11/exports/     the new package, as downloaded (never edit it)
+months/2026-11/reference/   a copy of last month's reference/, then updated
+months/2026-11/text/        the text of this month's PDFs
+months/2026-11/outputs/     the results
+```
+
+1. Make the folder. Put the package in `exports/`. Copy last month's `reference/` into `reference/`, and empty its `decisions.csv` (keep the header).
+2. Ask Claude Code: *"Run the billing review on months/2026-11."* Claude does these steps:
+   - It extracts the text of every PDF in the package into `text/`.
+   - It updates `run_config.json` (period, cutoff, row counts) from the new START_HERE.
+   - It drafts lines for new contract documents only, and redrafts `approvals.csv` from the new messages.
+   - It runs `sh run.sh months/2026-11/exports months/2026-11/reference months/2026-11/outputs months/2026-11/text`.
+3. Sign off and approve (section 4). In the app, choose `months/2026-11/exports` and `months/2026-11/reference`. The app's PDF links open October's files; for another month, open the PDF from its `exports/` folder.
 
 Claude needs `pypdf` to read new PDFs. Install it once with `python3 -m venv .venv && .venv/bin/pip install pypdf==7.0.1`. Nothing else needs installing.
 
@@ -128,7 +138,7 @@ Claude needs `pypdf` to read new PDFs. Install it once with `python3 -m venv .ve
 | Full run | `sh run.sh` | All 3 gates pass on October. The engine and the recompute agree on 240 of 240 numbers. |
 | Break test | `sh run.sh break_test reference outputs/break_test` | All 5 injected faults are caught (`break_test/FAULTS.md`). The run exits with code 3. |
 | Gate 1 misreads | `python3 -I work/scripts/gate1_misread_test.py` | A misread value stops the run: 6 misreads (a moved decimal, a dropped digit, the old value of a change) and 6 stops. |
-| Review gates | `python3 -I work/scripts/review_gate_test.py` | R1 and R2 block what they should, and signing the 31 required lines clears R1 (9 tests on temporary copies, with test initials). |
+| Review gates | `python3 -I work/scripts/review_gate_test.py` | R1 and R2 block what they should, a run that is Not ready blocks every approval, and signing the 31 required lines clears R1 (10 tests on temporary copies, with test initials). |
 
 Two witnesses for each price: the price test compares the contract with Stripe. Test T04 compares this month's Stripe price with last month's and does not use the extracted terms at all. A wrong extraction and a wrong Stripe price cannot both pass.
 

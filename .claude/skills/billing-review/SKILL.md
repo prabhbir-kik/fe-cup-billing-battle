@@ -12,29 +12,29 @@ Claude never produces a number that reaches a finding or a JE. Every number come
 ## Steps
 
 1. **Find the month's package.**
-   - Put the exports in a folder; `source/` is the October 2026 example.
-   - Read `START_HERE.pdf` for the period, the close cutoff and the stated row counts.
-   - Update `reference/run_config.json` to match. Do not edit any export file.
+   - October 2026 is the worked example: `source/`, `reference/`, text in `work/`, results in `outputs/`. Run it with `sh run.sh`. Never change those folders for another month.
+   - Any other month gets its own folder `months/<YYYY-MM>/` with `exports/` (the package), `reference/` (a copy of the previous month's reference folder, with `decisions.csv` reset to its header), `text/` and `outputs/`. Create what is missing; never edit an export file.
+   - Extract the text of every PDF in the package into `months/<YYYY-MM>/text/`: `.venv/bin/python -I work/scripts/pdftext.py months/<YYYY-MM>/exports/contracts months/<YYYY-MM>/text` and `.venv/bin/python -I work/scripts/pdftext.py months/<YYYY-MM>/exports months/<YYYY-MM>/text` (needs pypdf; see README section 5 for the one-time `.venv` setup).
+   - Read `START_HERE.pdf` for the period, the close cutoff and the stated row counts. Update that month's `reference/run_config.json` to match.
 
 2. **Intake new contracts (AI-read; quotes must be verbatim).**
-   - For each `contract_register.csv` document that has no rows in `reference/contract_terms.csv`, read its PDF in `contracts/`.
-   - Order forms follow one template. Run `python3 -I work/scripts/build_terms.py` to parse them.
+   - For each `contract_register.csv` document that has no rows in that month's `reference/contract_terms.csv`, read its PDF in `contracts/`.
+   - Order forms follow one template, so a parser reads them: `python3 -I work/scripts/build_terms.py <text_dir> <exports_dir>/contract_register.csv <scratch>/terms_draft.csv`. Copy only the new documents' rows into the month's `contract_terms.csv`; never overwrite lines that are already there or signed off.
    - For an amendment, add one row per term it changes. Copy the sentence from the PDF exactly into `source_quote`.
    - An amendment changes only the terms it names; never copy unchanged terms onto it.
    - Increments in the platform rate are rows of `platform_annual_fee_increment`. They are added to the base row, not substituted for it.
-   - First extract the PDF text into `work/contract_text/` with `work/scripts/pdftext.py` (needs pypdf; see README section 5 for the one-time `.venv` setup).
 
 3. **Intake messages (AI-read).**
-   - Add a row to `reference/approvals.csv` for each message that approves, requests, voids, holds or gives context. Copy the quote exactly.
+   - Redraft that month's `reference/approvals.csv` from the new `billing_followups.pdf`: one row for each message that approves, requests, voids, holds or gives context. Copy the quote exactly.
    - `controller_approved` is `Y` only when the Controller's own message approves the item.
    - A request is never an approval.
    - Never infer who owns a workspace from names or by elimination.
 
-4. **Run the gates and the engine:** `./run.sh <exports_dir> reference outputs`.
+4. **Run the gates and the engine:** `sh run.sh` for October, or `sh run.sh months/<YYYY-MM>/exports months/<YYYY-MM>/reference months/<YYYY-MM>/outputs months/<YYYY-MM>/text` for any other month.
    - Step 1 stops if any quote is not verbatim in its source, or any value is not in its quote.
    - Step 2 writes `outputs/results.json` and the CSVs.
    - Step 3 stops if the independent recompute differs.
-   - Exit code 3 means the run finished but is NOT READY: report the failing checks it printed and **do not** present the findings as final. Exit code 1 means a gate stopped the run.
+   - Exit code 3 means the run finished but is NOT READY: report the failing checks it printed and **do not** present the findings as final. Every JE then says "Not ready: do not post" and no approval counts. Exit code 1 means a gate stopped the run.
 
 5. **Report.**
    - Lead with underbilled and overbilled (kept separate), the October revenue change by account, and the open items with conditional exposure (kept apart).

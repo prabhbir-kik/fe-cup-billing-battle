@@ -526,7 +526,12 @@ function run(files, config) {
       if (dReclass) f.jes.push(je(dReclass > 0 ? A.contractAsset : A.deferred, dReclass > 0 ? A.deferred : A.contractAsset, Math.abs(dReclass), c, PL, 'Incremental contract asset reclass',
         `Underlying 2200 after correction ${fmtUSD(underlying)} debit → target 1160 ${fmtUSD(target1160)}; existing 1160 ${fmtUSD(existing1160)}; increment ${fmtUSD(dReclass)}`));
       amendHere.forEach(d => f.actions.push(`Billing Ops: load ${d.document_id} into Stripe before the next platform run.`));
-      if (planRow && dRev) f.actions.push(`Revenue Accounting: add an increment element to plan ${planRow['Revenue Plan ID']} (base schedule unchanged).`);
+      if (planRow && dRev) incRows.forEach(r => {
+        const days = overlapDays(r.effective_from, r.effective_to_exclusive, r.effective_from, r.effective_to_exclusive), amt = divRound(cents(r.value) * days, 365);
+        const text = `Add an increment element of ${fmtUSD(amt)} (${fmtUSD(cents(r.value))}/yr × ${days}/365, ${r.effective_from} to ${r.effective_to_exclusive}) to revenue plan ${planRow['Revenue Plan ID']}; the base schedule is unchanged.`;
+        f.actions.push(`Revenue Accounting: ${text.charAt(0).toLowerCase() + text.slice(1)}`);
+        followups.push({ customer: c.name, period: `${r.effective_from} to ${r.effective_to_exclusive}`, text, evidence: [ev('contract_terms.csv', r._line, r.document_id, `increment ${fmtUSD(cents(r.value))}/yr`), ev('netsuite_revenue_plan_detail.csv', planRow._line, planRow['Revenue Plan ID'], 'no increment element')] });
+      });
       f.actions.unshift(...ownerActions(f));
       findings.push(f);
       g.status.platform = dBillP && dRev ? 'Billing + books' : dBillP ? 'Billing only' : 'Books only';
@@ -542,10 +547,6 @@ function run(files, config) {
   });
 
   // ---- unverified usage (open) and unapproved requests (no effect)
-  // Is the exposure ceiling reachable? Only if a customer on the highest rate is already over its allowance.
-  const atMax = grid.filter(g => g.usage.accounts && g.usage.rate === maxRate && g.usage.overUnits > 0).map(g => g.customer);
-  const reach = atMax.length ? ` This bound can occur: ${atMax.join(', ')} (${fmtRate(maxRate)}) is already over its allowance, so every added run would bill.`
-                             : ' No customer on that rate is over its allowance, so the true exposure is lower.';
   unverifiedPAs.forEach(p => {
     const rs = usable.filter(r => r.product_account_id === p.pa && r.service_date >= ms && r.service_date < me);
     const u = rs.reduce((s, r) => s + (+r.units), 0);
@@ -556,7 +557,7 @@ function run(files, config) {
       why: [{ test: 'T12', text: `${rs.length} usage records on a product account with no verified Salesforce owner. Not assigned to any customer and not treated as zero.` }],
       evidence: [ev('product_account_mapping.csv', p.line, p.pa, `salesforce_account_id blank; label "${p.label}"`)].concat(hold.map(a => ev('approvals.csv', a._line, a.message_id, `"${a.source_quote}"`))),
       billingCorrection: 0, revenueAdj: {}, exposure: [0, divRound(u * maxRate, 10000)], jes: [], billingDocs: [],
-      calc: `Upper bound = ${u.toLocaleString()} runs × highest contract overage rate ${fmtRate(maxRate)} (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.${reach}`,
+      calc: `Upper bound = ${u.toLocaleString()} runs × highest contract overage rate ${fmtRate(maxRate)} (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.`,
       actions: ['Product Operations: verify the owner. Billing may assign the usage only after that.', 'No JE, no invoice and no credit until ownership is verified.']
         .concat(noPA.length ? [`Product Operations: also confirm the product account for ${noPA.map(c => c.name).join('; ')}; ${noPA.length > 1 ? 'their' : 'its'} ${MN} usage cannot be measured until then (check C05). Do not assign this workspace to ${noPA.length > 1 ? 'them' : 'it'} by elimination.`] : []) });
   });
@@ -585,6 +586,7 @@ function run(files, config) {
   const termAt = {}; terms.forEach(t => termAt[t._line] = t);
   const apprAt = {}; appr.forEach(a => apprAt[a._line] = a);
   const decRows = R('decisions.csv'), usedDec = new Set();
+  const notReady = checks.some(c => c.status === 'FAIL');   // a failed input check: the numbers are provisional, so nothing can be approved or posted
   findings.forEach(f => {
     const rel = [], seenRel = new Set();
     const add = (file, row) => { if (!row || seenRel.has(file + row._line)) return; seenRel.add(file + row._line);
@@ -602,14 +604,15 @@ function run(files, config) {
       if (stale) Object.assign(rv, { state: 'Stale', reason: 'The amounts changed after this decision was recorded. Decide again.' });
       else if (rv.decision === 'Approved') {
         const reviewers = new Set(rel.map(x => initialsOf(x.reviewed_by)).filter(Boolean));
-        if (!initialsOf(d.approver)) Object.assign(rv, { state: 'Blocked', reason: 'The approval has no approver initials.' });
+        if (notReady) Object.assign(rv, { state: 'Blocked', reason: 'The run is Not ready: a check failed, so the amounts are provisional. Fix the inputs and rerun before approving.' });
+        else if (!initialsOf(d.approver)) Object.assign(rv, { state: 'Blocked', reason: 'The approval has no approver initials.' });
         else if (unrev.length) Object.assign(rv, { state: 'Blocked', reason: `${unrev.length} reference line(s) behind this finding are not reviewed yet (R1).` });
         else if (reviewers.has(initialsOf(d.approver))) Object.assign(rv, { state: 'Blocked', reason: 'The approver also reviewed the reference lines behind this finding. Another person must approve.' });
         else rv.state = 'Approved';
       } else rv.state = rv.decision;
     }
     f.review = rv;
-    const status = rv.state === 'Approved' ? `Approved by ${initialsOf(rv.approver)} on ${rv.decided_at || '(no date)'}` : 'Proposed: needs Controller approval';
+    const status = notReady ? 'Not ready: do not post (a check failed)' : rv.state === 'Approved' ? `Approved by ${initialsOf(rv.approver)} on ${rv.decided_at || '(no date)'}` : 'Proposed: needs Controller approval';
     f.jes.forEach(j => j.status = status); f.billingDocs.forEach(b => b.status = status);
   });
   // R1 scope: every line a finding relies on, and every line Claude read (amendments and messages).

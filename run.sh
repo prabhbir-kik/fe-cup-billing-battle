@@ -1,6 +1,8 @@
 #!/bin/sh
 # One-command run of the full review (what the Claude Code skill calls).
-#   sh run.sh [exports_dir] [reference_dir] [out_dir]      defaults: source reference outputs
+#   sh run.sh [exports_dir] [reference_dir] [out_dir] [text_dir]      defaults: source reference outputs work
+#   text_dir holds the text extracted from that month's PDFs (contracts and billing_followups). One folder per month,
+#   for example: sh run.sh months/2026-11/exports months/2026-11/reference months/2026-11/outputs months/2026-11/text
 # 1. verify the extracted reference files against the text of the source PDFs (quotes verbatim, values in quotes, coverage)
 # 2. run the deterministic engine (same engine.js as the browser app) -> results.json + CSVs
 # 3. recompute independently in Python and compare every customer number
@@ -8,13 +10,13 @@
 #             1 = a gate stopped the run (bad quote, or the recompute differs); 2 = no JavaScript runtime found.
 set -u
 cd "$(dirname "$0")"
-EXP="${1:-source}"; REF="${2:-reference}"; OUT="${3:-outputs}"
+EXP="${1:-source}"; REF="${2:-reference}"; OUT="${3:-outputs}"; TXT="${4:-work}"
 mkdir -p "$OUT"
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
 if command -v node >/dev/null 2>&1; then RUNJS="node app/cli.js"; elif [ -x "$JSC" ]; then RUNJS="$JSC app/engine.js app/cli.js --"; else echo "Needs node, or macOS (built-in jsc). Or open app/billing-review.html in a browser."; exit 2; fi
 
-echo "1/3  Verifying reference files against the source PDFs"
-python3 -I work/scripts/verify_reference.py work "$EXP/contract_register.csv" "$REF/contract_terms.csv" "$REF/approvals.csv" "$OUT/reference_verification.csv" || { echo "STOP: a reference quote or value does not match its source."; exit 1; }
+echo "1/3  Verifying reference files against the text extracted from the PDFs ($TXT)"
+python3 -I work/scripts/verify_reference.py "$TXT" "$EXP/contract_register.csv" "$REF/contract_terms.csv" "$REF/approvals.csv" "$OUT/reference_verification.csv" || { echo "STOP: a reference quote or value does not match its source."; exit 1; }
 
 echo "2/3  Running the engine on $EXP"
 $RUNJS "$EXP" "$REF" json > "$OUT/results.json" || exit 1
@@ -40,7 +42,7 @@ PY
 READY=$?
 
 echo "3/3  Independent recompute (Python Decimal; reads the CSVs and the contract text directly, not the engine or contract_terms.csv)"
-python3 -I work/scripts/oracle_check.py "$EXP" work "$OUT/results.json" "$OUT/oracle_comparison.csv" "$REF/run_config.json" || { echo "STOP: engine and independent recompute differ."; exit 1; }
+python3 -I work/scripts/oracle_check.py "$EXP" "$TXT" "$OUT/results.json" "$OUT/oracle_comparison.csv" "$REF/run_config.json" || { echo "STOP: engine and independent recompute differ."; exit 1; }
 if [ "$READY" -ne 0 ]; then
   echo "Finished, NOT READY. Results in $OUT/ are provisional until the failing checks above are fixed."
   exit 3

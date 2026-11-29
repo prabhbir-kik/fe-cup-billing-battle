@@ -11,9 +11,9 @@ JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Help
 DEC_COLS = ["finding_key", "period", "customer_internal_id", "customer", "component", "class", "billing_correction_usd",
             "rev_4010_adj_usd", "rev_4000_adj_usd", "reclass_1160_usd", "decision", "approver", "decided_at", "note"]
 
-def engine(ref):
-    if shutil.which("node"): cmd = ["node", "app/cli.js", "source", str(ref), "json"]
-    elif os.path.exists(JSC): cmd = [JSC, "app/engine.js", "app/cli.js", "--", "source", str(ref), "json"]
+def engine(ref, exports="source"):
+    if shutil.which("node"): cmd = ["node", "app/cli.js", exports, str(ref), "json"]
+    elif os.path.exists(JSC): cmd = [JSC, "app/engine.js", "app/cli.js", "--", exports, str(ref), "json"]
     else: sys.exit("Needs node, or macOS (built-in jsc).")
     return json.loads(subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 
@@ -89,6 +89,13 @@ try:
     expect("Orphan: a decision for a finding not in this run is flagged; other months are ignored",
            chk(r, "C21")["status"] == "WARN" and "1 for a finding not in this run" in chk(r, "C21")["detail"], chk(r, "C21"))
     expect("Review never changes a number", money(r) == money(base), (money(r), money(base)))
+
+    # A failed run blocks approval: break_test has 5 injected faults, so its amounts are provisional.
+    decide(ref, [row_for(by(engine(ref, "break_test"), "Juniper Signal Works"), period, "Approved", "TEST-CTRL")])
+    r = engine(ref, "break_test"); f = by(r, "Juniper Signal Works")
+    expect("Not ready: on a run with a failed check, a valid approval is Blocked and no JE or billing document can be posted",
+           not r["summary"]["ready"] and f["review"]["state"] == "Blocked" and "Not ready" in f["review"]["reason"]
+           and all(x["status"].startswith("Not ready") for x in r["jes"] + r["billingDocs"]), f["review"])
 
     # R1 scope: the lines that need sign-off are the lines findings rely on, plus every line Claude read.
     need = [k.split("|", 1)[1] for k in base["signoff"]["required"]]

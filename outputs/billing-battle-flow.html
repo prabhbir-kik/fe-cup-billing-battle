@@ -316,10 +316,10 @@ svg text { font-family: var(--font-body); }
         </ul>
       </div>
       <div>
-        <h3>Every number has a second witness</h3>
+        <h3>The key numbers have a second witness</h3>
         <ul>
           <li>45 checks run on every run. Four of them cover the human review.</li>
-          <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 numbers for October and for the faulty test package.</li>
+          <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 key numbers (usage, platform revenue, 1160) for October and for the faulty test package. Platform billing periods are checked by the engine only.</li>
           <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
         </ul>
       </div>
@@ -439,7 +439,7 @@ svg text { font-family: var(--font-body); }
             <tr><td class="id">C20</td><td>Segregation of duties</td><td>The approver is not the person who reviewed the lines behind the finding. Such an approval is blocked.</td><td class="res"><span class="tag ok">pass</span>no approvals yet</td></tr>
             <tr><td class="id">C21</td><td>Decisions still match</td><td>A decision recorded for different amounts is Stale and must be made again. A decision for a finding that no longer exists is flagged.</td><td class="res"><span class="tag ok">pass</span>nothing stale</td></tr>
           </tbody></table></div>
-        <p class="note"><code>review_gate_test.py</code> proves each review gate blocks what it should: 7 of 7 tests pass.</p>
+        <p class="note"><code>review_gate_test.py</code> proves each review gate blocks what it should, including approval on a run that is Not ready: 10 of 10 tests pass.</p>
       </div>
 
       <div class="card" id="break-test">
