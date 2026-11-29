@@ -54,7 +54,7 @@
    "Error": 5,
    "Open": 1,
    "Explained": 7,
-   "Followup": 5
+   "Followup": 6
   },
   "ready": true,
   "review": {
@@ -1245,7 +1245,7 @@
    ],
    "billingDocs": [
     {
-     "type": "Supplemental invoice",
+     "type": "Late usage invoice",
      "customer": "Yarrow Ridge, Inc.",
      "stripe": "cus_46ee9e5b5a2782",
      "linked": "(none issued)",
@@ -1258,13 +1258,13 @@
     }
    ],
    "actions": [
-    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,074.28 (November 2026 issue date).",
+    "Billing Ops: after Controller approval, issue the late usage invoice for $3,074.28 (November 2026 issue date).",
     "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,074.28.",
     "Billing Ops: find why the usage invoice was not generated."
    ],
    "calc": "Allowance 30,000 (OF-2026-375); 55,619 − 30,000 = 25,619 runs × $0.12 = $3,074.28 expected. Billed $0.00, so supplemental invoice $3,074.28. Posted accrual $0.00, so October JE $3,074.28.",
    "title": "Underbilled $3,074.28 · October usage revenue understated $3,074.28",
-   "priority": "2 · One-off, books wrong",
+   "priority": "2 · Books wrong, cause to find",
    "review": {
     "key": "2026-10|188999|Usage|Error",
     "relies": [
@@ -1379,7 +1379,7 @@
    ],
    "calc": "Allowance 30,000 (OF-2026-408); 44,443 − 30,000 = 14,443 runs × $0.10 = $1,444.30 expected. Billed $1,344.30, so supplemental invoice $100.00. Posted accrual equals expected, so no October JE.",
    "title": "Underbilled $100.00 · October books already correct",
-   "priority": "3 · One-off, billing only",
+   "priority": "3 · Billing only, books right",
    "review": {
     "key": "2026-10|810234|Usage|Error",
     "relies": [
@@ -1447,11 +1447,252 @@
    ],
    "jes": [],
    "billingDocs": [],
-   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.",
+   "calc": "Upper bound = 49,762 runs × highest contract overage rate $0.40 (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. If Product Operations verifies a customer as the owner, the added October charge is that customer's contract applied to its total runs: $390.48 to $19,904.80 across the 30 customers (unverified_usage_scenarios.csv, every customer in name order). The table does not suggest an owner. Nothing is booked.",
+   "scenarios": [
+    {
+     "customer": "Alder Fieldworks, Inc.",
+     "ns": "186097",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 29697,
+     "added": 398096
+    },
+    {
+     "customer": "Aspen Vale, Inc.",
+     "ns": "314334",
+     "allowance": 30000,
+     "rate": 50000,
+     "ownRuns": 25000,
+     "added": 223810
+    },
+    {
+     "customer": "Beacon Marsh, Inc.",
+     "ns": "810234",
+     "allowance": 30000,
+     "rate": 100000,
+     "ownRuns": 44443,
+     "added": 497620
+    },
+    {
+     "customer": "Brookstone Data, Inc.",
+     "ns": "866587",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 35513,
+     "added": 398096
+    },
+    {
+     "customer": "Cedar Harbor Labs, Inc.",
+     "ns": "639373",
+     "allowance": 37742,
+     "rate": 400000,
+     "ownRuns": 58470,
+     "added": 1990480
+    },
+    {
+     "customer": "Copper Finch Systems, Inc.",
+     "ns": "477694",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 25344,
+     "added": 398096
+    },
+    {
+     "customer": "Crescent Shore, Inc.",
+     "ns": "260381",
+     "allowance": 40000,
+     "rate": 40000,
+     "ownRuns": 43543,
+     "added": 199048
+    },
+    {
+     "customer": "Driftwood Research, Inc.",
+     "ns": "731059",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 26767,
+     "added": 398096
+    },
+    {
+     "customer": "Evergreen Dispatch, Inc.",
+     "ns": "436791",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 42808,
+     "added": 398096
+    },
+    {
+     "customer": "Falcon Ridge Software, Inc.",
+     "ns": "286595",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 83856,
+     "added": 398096
+    },
+    {
+     "customer": "Granite Orchard, Inc.",
+     "ns": "963044",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 56401,
+     "added": 398096
+    },
+    {
+     "customer": "Highwater Studio, Inc.",
+     "ns": "142182",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 83216,
+     "added": 398096
+    },
+    {
+     "customer": "Indigo Trail Networks, Inc.",
+     "ns": "620310",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 46454,
+     "added": 398096
+    },
+    {
+     "customer": "Juniper Bay Analytics, Inc.",
+     "ns": "879513",
+     "allowance": 10000,
+     "rate": 80000,
+     "ownRuns": 37033,
+     "added": 398096
+    },
+    {
+     "customer": "Juniper Signal Works, Inc.",
+     "ns": "437384",
+     "allowance": 30000,
+     "rate": 160000,
+     "ownRuns": 58502,
+     "added": 796192
+    },
+    {
+     "customer": "Kestrel Bridge, Inc.",
+     "ns": "654552",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 65837,
+     "added": 298572
+    },
+    {
+     "customer": "Larch Point Services, Inc.",
+     "ns": "232251",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 37816,
+     "added": 298572
+    },
+    {
+     "customer": "Maple Lantern, Inc.",
+     "ns": "507826",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 102799,
+     "added": 298572
+    },
+    {
+     "customer": "Meridian Process Systems, Inc.",
+     "ns": "335780",
+     "allowance": 30000,
+     "rate": 120000,
+     "ownRuns": 49396,
+     "added": 597144
+    },
+    {
+     "customer": "Northbank Design, Inc.",
+     "ns": "553102",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 46740,
+     "added": 298572
+    },
+    {
+     "customer": "Oak Harbor Digital, Inc.",
+     "ns": "300468",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 53077,
+     "added": 298572
+    },
+    {
+     "customer": "Pine Summit Logistics, Inc.",
+     "ns": "561562",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 69804,
+     "added": 298572
+    },
+    {
+     "customer": "Quartz Meadow, Inc.",
+     "ns": "730965",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 84819,
+     "added": 298572
+    },
+    {
+     "customer": "Riverbend Operations, Inc.",
+     "ns": "856042",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 25761,
+     "added": 298572
+    },
+    {
+     "customer": "Silver Current, Inc.",
+     "ns": "676664",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 72266,
+     "added": 298572
+    },
+    {
+     "customer": "Timberline Insights, Inc.",
+     "ns": "941670",
+     "allowance": 20000,
+     "rate": 60000,
+     "ownRuns": 79285,
+     "added": 298572
+    },
+    {
+     "customer": "Westhaven Metrics, Inc.",
+     "ns": "240793",
+     "allowance": 30000,
+     "rate": 50000,
+     "ownRuns": 61866,
+     "added": 248810
+    },
+    {
+     "customer": "Willow Passage, Inc.",
+     "ns": "839653",
+     "allowance": 40000,
+     "rate": 40000,
+     "ownRuns": null,
+     "added": 39048
+    },
+    {
+     "customer": "Yarrow Ridge, Inc.",
+     "ns": "188999",
+     "allowance": 30000,
+     "rate": 120000,
+     "ownRuns": 55619,
+     "added": 597144
+    },
+    {
+     "customer": "Zephyr Grove, Inc.",
+     "ns": "148565",
+     "allowance": 30000,
+     "rate": 50000,
+     "ownRuns": 49052,
+     "added": 248810
+    }
+   ],
    "actions": [
-    "Product Operations: verify the owner. Billing may assign the usage only after that.",
-    "No JE, no invoice and no credit until ownership is verified.",
-    "Product Operations: also confirm the product account for Willow Passage, Inc.; its October usage cannot be measured until then (check C05). Do not assign this workspace to it by elimination."
+    "Product Operations: verify the owner. Start from the workspace's own facts: product account pa_676b6b455e0887, labelled \"Workspace pending identity verification\", mapping row effective from 2026-09-15, 0 runs in September, 49,762 runs on 31 days in October (2026-10-01 to 2026-10-31). Billing may assign the usage only after that.",
+    "No JE, no invoice and no credit until ownership is verified. Then take the charge for the verified customer from unverified_usage_scenarios.csv and rerun."
    ],
    "priority": "Needs information",
    "review": {
@@ -2025,6 +2266,19 @@
      "line": 124,
      "key": "AM-OF-2026-164",
      "detail": "platform_invoice $5,000.00"
+    }
+   ]
+  },
+  {
+   "customer": "Willow Passage, Inc.",
+   "period": "2026-10",
+   "text": "No verified product account, so October usage cannot be measured (check C05). It is not treated as zero. Product Operations: confirm the customer's product account.",
+   "evidence": [
+    {
+     "file": "salesforce_accounts.csv",
+     "line": 31,
+     "key": "00174337ea6baeeAAA",
+     "detail": "no row in product_account_mapping.csv"
     }
    ]
   },
@@ -3497,7 +3751,7 @@
   },
   {
    "finding": "F-04",
-   "type": "Supplemental invoice",
+   "type": "Late usage invoice",
    "customer": "Yarrow Ridge, Inc.",
    "stripe": "cus_46ee9e5b5a2782",
    "linked": "(none issued)",

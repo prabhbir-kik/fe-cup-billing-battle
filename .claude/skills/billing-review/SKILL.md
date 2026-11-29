@@ -38,7 +38,7 @@ Claude never produces a number that reaches a finding or a JE. Every number come
 
 5. **Report.**
    - Lead with underbilled and overbilled (kept separate), the October revenue change by account, and the open items with conditional exposure (kept apart).
-   - Then list each error finding in priority order (the `priority` column: 1 recurs until a billing setup is fixed, 2 one-off with the books wrong, 3 one-off billing fix): customer, priority, period, amount, why the four sources disagree, the proposed billing document (November issue date) and the proposed October JE.
+   - Then list each error finding in priority order (the `priority` column: 1 recurs until a billing setup is fixed, 2 books wrong with the cause still to find, 3 billing fix only): customer, priority, period, amount, why the four sources disagree, the proposed billing document (November issue date) and the proposed October JE.
    - Say plainly when a billing fix needs no October JE.
 
 6. **Answer questions.**
@@ -57,4 +57,4 @@ Claude never produces a number that reaches a finding or a JE. Every number come
 - Claude never signs off a reference line (`reviewed_by`) and never records an approval on its own judgment. R1 belongs to the reviewer, R2 to the Controller, and the engine blocks an approval by the person who reviewed the lines behind it.
 - Never edit files in the exports folder. Results cite file and CSV line, so the sources must stay as supplied.
 - Never propose a correction that `outputs/findings.csv` shows as already applied (for example, an issued credit note that matches its approval).
-- Usage with no verified owner gets no JE, no invoice and no credit. Show it as a range of conditional exposure.
+- Usage with no verified owner gets no JE, no invoice and no credit. Show it as a range of conditional exposure. Never name a likely owner, rank customers as candidates, or reason by elimination; `unverified_usage_scenarios.csv` lists every customer the same way so that Billing can act once Product Operations verifies the owner.

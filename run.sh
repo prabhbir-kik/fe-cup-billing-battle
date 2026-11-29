@@ -21,7 +21,7 @@ python3 -I work/scripts/verify_reference.py "$TXT" "$EXP/contract_register.csv" 
 echo "2/3  Running the engine on $EXP"
 $RUNJS "$EXP" "$REF" json > "$OUT/results.json" || exit 1
 rm -f "$OUT/proposed_october_jes.csv"   # renamed to proposed_jes.csv
-for f in summary.csv findings.csv proposed_jes.csv proposed_billing_corrections.csv four_way_match.csv checks.csv followups.csv; do
+for f in summary.csv findings.csv proposed_jes.csv proposed_billing_corrections.csv four_way_match.csv checks.csv followups.csv unverified_usage_scenarios.csv; do
   $RUNJS "$EXP" "$REF" "csv:$f" > "$OUT/$f"
 done
 python3 -I - "$OUT/results.json" "$REF" <<'PY'

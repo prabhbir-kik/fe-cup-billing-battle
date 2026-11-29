@@ -6,8 +6,8 @@ For each customer, this review checks that four sources agree: **contract ↔ me
 
 ## How it works
 
-1. **Get the package.** It holds 12 CSV exports (Salesforce, metering, Stripe, NetSuite), the contract PDFs and the Controller's messages. `source/` is October 2026, untouched.
-2. **The terms are read from the PDFs.** A parser reads the 30 standard order forms, which share one template. Claude reads the 2 amendments and the Controller's messages. This is the only AI step. Each term (allowance, rate, fee, dates) goes into `reference/contract_terms.csv`, and each approval or request goes into `reference/approvals.csv`. Next to each value is the exact sentence it came from.
+1. **Get the package.** It holds 12 CSV exports (Salesforce, metering, Stripe, NetSuite), the contract PDFs and the billing follow-up messages (from Sales, Billing, Product Operations and the Controller). `source/` is October 2026, untouched.
+2. **The terms are read from the PDFs.** A parser reads the 30 standard order forms, which share one template. Claude reads the 2 amendments and the messages. This is the only AI step. Each term (allowance, rate, fee, dates) goes into `reference/contract_terms.csv`, and each approval or request goes into `reference/approvals.csv`. Next to each value is the exact sentence it came from.
 3. **Gate 1 checks what was read.** Each sentence must appear word for word in the text extracted from its PDF. Each value must appear in its sentence as a complete number (0.16 matches "$0.16"; 0.05 does not). For a change "from X to Y", the value must be Y. There are 167 checks. If one fails, the run stops.
 4. **Gate 2: the engine does the math.** For each customer, it works out what should have been billed and booked. It then compares the result with Stripe and NetSuite, for usage and for the platform billing periods that cover October. Before any finding counts, 46 checks run: row counts against START_HERE, duplicates, late records, mappings, GL balance, each Stripe document's posting to NetSuite, opening balances and sign-offs. That is 23 kinds of check; the file checks repeat for each file.
 5. **Gate 3 checks the engine.** A separate Python script recomputes 240 key numbers from the raw files without the engine or the terms table. For each customer, it covers runs, allowance, expected and billed usage, GL 4010, expected platform revenue, GL 4000 and the 1160 target, plus the unverified usage. Platform billing periods are checked by the engine only. If any number differs, the run stops.
@@ -65,20 +65,20 @@ The app has six tabs: Summary, Four-way match, Findings, Review terms (R1), Prop
 | Underbilled (October service) | **$6,835.53**: Juniper Signal Works $3,135.22, Yarrow Ridge $3,074.28, Meridian $526.03, Beacon Marsh $100.00 |
 | Overbilled (October service) | **$3,096.80**: Cedar Harbor Labs |
 | October revenue change | **+$3,638.73**: 4010 +$3,112.70, 4000 +$526.03, plus an incremental 1160 reclass of $526.03 |
-| Conditional exposure (not booked) | $0.00 to $19,904.80: 49,762 runs on an unverified workspace × the highest contract rate ($0.40). The owner is unknown, so this is a ceiling, not a guess at the customer. |
+| Conditional exposure (not booked) | $0.00 to $19,904.80: 49,762 runs on an unverified workspace × the highest contract rate ($0.40). The owner is unknown, so this is a ceiling, not a guess at the customer. If Product Operations verifies an owner, `unverified_usage_scenarios.csv` gives the added charge for each of the 30 customers, worked out the same way and listed by name: $390.48 to $19,904.80. It does not suggest an owner. |
 | Platform billing | The invoices for the billing periods that cover October agree with the contracts for 29 of 30 customers. Meridian's $526.03 catch-up is missing (F-03). |
 | Bridges | GL 4010 $74,831.90 → $77,944.60 expected. GL 4000 $93,764.36 → $94,290.39 expected |
 
-Errors are ranked by priority. **Priority 1** recurs on every run until a billing setup is fixed (an amendment not loaded, a wrong price); the largest monthly cost comes first. **Priority 2** is a one-off error that also leaves October's books wrong. **Priority 3** is a one-off billing fix; the books are already right.
+Errors are ranked by priority. **Priority 1** recurs on every run until a billing setup is fixed (an amendment not loaded, a wrong price); the largest monthly cost comes first. **Priority 2** leaves October's books wrong, and its cause is not a known billing setting, so find the cause before the next run. **Priority 3** is a billing fix only; the books are already right.
 
 | ID | Priority | Customer | What the four sources show | Billing fix (Nov issue date) | October JE |
 |---|---|---|---|---|---|
 | F-01 | 1 | Cedar Harbor Labs | Amendment AM-OF-2026-157 (allowance 30,000 → 45,000 from Oct 16) was never loaded to billing. The day-weighted allowance is 37,742. Billing used 30,000. | Credit note $3,096.80 | Dr 4010 / Cr 1150 $3,096.80 |
 | F-02 | 1 | Juniper Signal Works | Billed $0.05 a run. The contract says $0.16. The same price ID billed $0.16 in September, and no document changed the rate. | Supplemental invoice $3,135.22 | Dr 1150 / Cr 4010 $3,135.22 |
 | F-03 | 1 | Meridian Process Systems | Amendment AM-OF-2026-164 ($48K → $60K from Oct 16) was never loaded. The $526.03 catch-up was not billed, and the increment was not recognized. | Supplemental invoice $526.03 | Dr 2200 / Cr 4000 $526.03; Dr 1160 / Cr 2200 $526.03 |
-| F-04 | 2 | Yarrow Ridge | 25,619 runs over the allowance, with no usage invoice and no accrual. | Supplemental invoice $3,074.28 (no usage invoice was issued) | Dr 1150 / Cr 4010 $3,074.28 |
+| F-04 | 2 | Yarrow Ridge | 25,619 runs over the allowance, with no usage invoice and no accrual. | Late usage invoice $3,074.28 (none was issued) | Dr 1150 / Cr 4010 $3,074.28 |
 | F-05 | 3 | Beacon Marsh | 1,000 runs for Oct 31 arrived on Nov 3, after the Nov 1 invoice. The Nov 5 accrual already includes them. | Supplemental invoice $100.00 | **None.** The books are already right. The $100 left in 1150 clears when the invoice posts. |
-| F-06 | Open | Workspace pa_676b6b455e0887 | 49,762 runs with no verified owner (MSG-2026-131). Not mapped to any customer, including Willow Passage, whose own October usage cannot be measured (no verified product account, check C05). | None | None. Product Operations must verify the owner, and Willow's product account. |
+| F-06 | Open | Workspace pa_676b6b455e0887 | 49,762 runs with no verified owner (MSG-2026-131). Not mapped to any customer. | None | None. Product Operations must verify the owner. |
 | F-07 to F-13 | — | Explained | The void Alder credit. Zephyr's approved $100 concession, applied once. The Westhaven duplicate row, excluded. Aspen Vale, under its allowance. Silver Current and Timberline, added up correctly. Willow's $250 request, not approved. | None | None |
 
 If they are not fixed before the Dec 1 run, the priority 1 errors repeat every month. At October volume, Cedar Harbor is overbilled $6,000.00 a month, Juniper Signal Works is underbilled $3,135.22, and Meridian is underbilled $1,000.00.
@@ -86,9 +86,10 @@ If they are not fixed before the Dec 1 run, the priority 1 errors repeat every m
 Follow-ups for later service (`followups.csv`):
 - Meridian's Nov 1 platform invoice is $4,000 against $5,000.
 - Before the Dec 1 run, load both amendments into Stripe and correct the Juniper Signal Works price from $0.05 to $0.16. Otherwise the same errors repeat on November service.
+- Willow Passage has no verified product account, so its October usage cannot be measured (check C05). Product Operations should confirm its product account.
 - Add an increment element of $10,520.55 to Meridian's revenue plan ($12,000/yr × 320/365, Oct 16, 2026 to Sep 1, 2027), with the base unchanged.
 
-The files in `outputs/` are `findings.csv`, `proposed_jes.csv`, `proposed_billing_corrections.csv`, `four_way_match.csv`, `checks.csv`, `followups.csv`, `summary.csv` and `results.json`. Each finding lists its reasons and its evidence. A single source row is cited by file and CSV line (the line number is the Excel row number). A usage total is cited by product account and record count.
+The files in `outputs/` are `findings.csv`, `proposed_jes.csv`, `proposed_billing_corrections.csv`, `four_way_match.csv`, `checks.csv`, `followups.csv`, `unverified_usage_scenarios.csv`, `summary.csv` and `results.json`. Each finding lists its reasons and its evidence. A single source row is cited by file and CSV line (the line number is the Excel row number). A usage total is cited by product account and record count.
 
 ## 4. Sign off (R1) and approve (R2)
 
@@ -125,6 +126,8 @@ months/2026-11/outputs/     the results
    - It drafts lines for new contract documents only, and redrafts `approvals.csv` from the new messages.
    - It runs `sh run.sh months/2026-11/exports months/2026-11/reference months/2026-11/outputs months/2026-11/text`.
 3. Sign off and approve (section 4). In the app, choose `months/2026-11/exports` and `months/2026-11/reference`. The app's PDF links open October's files; for another month, open the PDF from its `exports/` folder.
+
+**Limit of Gate 3 on a new month.** The independent recompute reads the contract text with its own rules. They cover this package's wording: the order-form template, two amendment sentences (an allowance change and a platform-rate change), one amendment per customer, and the Controller's approval sentence. Other wording is reported as "no recompute rule", and the numbers it affects differ, so the run stops. Someone then adds a rule to `work/scripts/oracle_check.py`. The engine itself reads the reviewed terms, so it needs no change.
 
 Claude needs `pypdf` to read new PDFs. Install it once with `python3 -m venv .venv && .venv/bin/pip install pypdf==7.0.1`. Nothing else needs installing.
 

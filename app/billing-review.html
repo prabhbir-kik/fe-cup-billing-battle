@@ -240,9 +240,9 @@ function render() {
 function summary(v) {
   const s = results.summary;
   const net = s.usageRevAdj + s.platformRevAdj;
-  const dl = [['findings', 'findings.csv'], ['jes', 'proposed_jes.csv'], ['billing', 'proposed_billing_corrections.csv'], ['match', 'four_way_match.csv'], ['checks', 'checks.csv'], ['followups', 'followups.csv'], ['summary', 'summary.csv'], ['json', 'results.json']];
+  const dl = [['findings', 'findings.csv'], ['jes', 'proposed_jes.csv'], ['billing', 'proposed_billing_corrections.csv'], ['match', 'four_way_match.csv'], ['checks', 'checks.csv'], ['followups', 'followups.csv'], ['scenarios', 'unverified_usage_scenarios.csv'], ['summary', 'summary.csv'], ['json', 'results.json']];
   v.innerHTML = `<div class="tiles">
-    <div class="tile"><span class="k">Underbilled, ${s.month} service</span><span class="v">${fmt(s.underbilled)}</span><span class="k">supplemental invoices, ${s.nextMonth} issue date</span></div>
+    <div class="tile"><span class="k">Underbilled, ${s.month} service</span><span class="v">${fmt(s.underbilled)}</span><span class="k">invoices to issue, ${s.nextMonth} issue date</span></div>
     <div class="tile"><span class="k">Overbilled, ${s.month} service</span><span class="v">${fmt(s.overbilled)}</span><span class="k">credit notes, ${s.nextMonth} issue date</span></div>
     <div class="tile"><span class="k">${s.month} revenue change</span><span class="v">${net >= 0 ? '+' : ''}${fmt(net)}</span><span class="k">4010 ${fmt(s.usageRevAdj)} · 4000 ${fmt(s.platformRevAdj)}</span></div>
     <div class="tile"><span class="k">Contract asset reclass</span><span class="v">${fmt(s.reclassAdj)}</span><span class="k">incremental only, Dr 1160 / Cr 2200</span></div>
@@ -281,7 +281,7 @@ function match(v) {
 }
 
 function findingsView(v) {
-  const groups = [['Error', 'Errors: action needed, by priority (1 recurs until fixed, largest monthly cost first · 2 one-off, books wrong · 3 one-off, billing only)'], ['Open', 'Open: evidence needed before any entry'], ['Explained', 'Explained: no action']];
+  const groups = [['Error', 'Errors: action needed, by priority (1 recurs until fixed, largest monthly cost first · 2 books wrong, cause to find · 3 billing only, books right)'], ['Open', 'Open: evidence needed before any entry'], ['Explained', 'Explained: no action']];
   v.innerHTML = groups.map(([cls, label]) => { const fs = results.findings.filter(f => f.class === cls); if (!fs.length) return '';
     return `<h2 style="margin:8px 0">${label}</h2><div class="list">${fs.map(card).join('')}</div>`; }).join('');
 }
@@ -299,6 +299,8 @@ function card(f) {
       ${f.jes.length ? `<div><h3>Proposed ${results.summary.month} JE</h3>${f.jes.map(j => `<table><tbody>${j.lines.map(l => `<tr><td class="mono">${l.account}</td><td class="num">${l.debit ? fmt(l.debit) : ''}</td><td class="num">${l.credit ? fmt(l.credit) : ''}</td></tr>`).join('')}</tbody></table><p class="muted" style="margin:4px 0 8px">${esc(j.memo)} · ${esc(j.period)}</p>`).join('')}</div>` : ''}
       <div><h3>Recommended next steps</h3><ul style="margin:6px 0;padding-left:18px">${f.actions.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>
     </div>
+    ${f.scenarios ? `<div><h3>If Product Operations verifies the owner</h3><p class="muted" style="margin:4px 0 8px">The added ${results.summary.month} charge for each customer, worked out the same way for all of them and listed in name order. It does not suggest an owner, and nothing is booked.</p>
+      <div class="scroll"><table><thead><tr><th>Customer</th><th class="num">Allowance · rate</th><th class="num">Own runs</th><th class="num">Added charge</th></tr></thead><tbody>${f.scenarios.map(x => `<tr><td>${esc(x.customer)}</td><td class="num">${x.allowance.toLocaleString()} · ${E.fmtRate(x.rate)}</td><td class="num">${x.ownRuns == null ? 'not measurable' : x.ownRuns.toLocaleString()}</td><td class="num">${fmt(x.added)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     <div><h3>Evidence</h3><div class="scroll"><table class="ev"><thead><tr><th>Source</th><th>Key</th><th>Detail</th></tr></thead><tbody>${f.evidence.map(e => `<tr><td>${evBtn(e)}</td><td class="mono">${esc(e.key)}</td><td>${esc(e.detail)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="decision"><h3>Human review</h3>
       <div class="revstate">${pill(stateCls(rv.terms), rv.terms === 'Reviewed' ? 'Terms reviewed' : rv.terms === 'n/a' ? 'No reference lines' : 'Terms provisional')}<span class="muted">${rv.relies.length ? `${rv.relies.length - rv.unreviewed.length} of ${rv.relies.length} extracted reference line(s) behind this finding are reviewed (R1).` : 'This finding does not rely on any extracted reference line.'}</span>${rv.unreviewed.length ? `<button data-tab-go="terms" data-filter="${f.id}">Review them</button>` : ''}</div>
@@ -415,7 +417,7 @@ $('#dlgClose').onclick = () => $('#rowDlg').close();
 function download(kind) {
   const r = results, all = E.exportsCSV(r);
   const name = { json: 'results.json', findings: 'findings.csv', jes: 'proposed_jes.csv', billing: 'proposed_billing_corrections.csv', match: 'four_way_match.csv',
-                 checks: 'checks.csv', summary: 'summary.csv', followups: 'followups.csv',
+                 checks: 'checks.csv', summary: 'summary.csv', followups: 'followups.csv', scenarios: 'unverified_usage_scenarios.csv',
                  terms: 'contract_terms.csv', approvals: 'approvals.csv', decisions: 'decisions.csv' }[kind];
   const REFS = ['terms', 'approvals', 'decisions'];
   let body = kind === 'json' ? JSON.stringify(r, null, 1) : (kind === 'terms' || kind === 'approvals') ? eff[name]

@@ -410,7 +410,7 @@ function run(files, config) {
         (dBooks ? ` Posted accrual ${fmtUSD(accrC)}, so ${MN} JE ${fmtUSD(Math.abs(dBooks))}.` : ` Posted accrual equals expected, so no ${MN} JE.`);
       f.title = [dBill > 0 ? `Underbilled ${fmtUSD(dBill)}` : dBill < 0 ? `Overbilled ${fmtUSD(-dBill)}` : 'Billing agrees',
                  dBooks ? `${MN} usage revenue ${dBooks > 0 ? 'understated' : 'overstated'} ${fmtUSD(Math.abs(dBooks))}` : `${MN} books already correct`].join(' · ');
-      if (dBill > 0) f.billingDocs.push({ type: 'Supplemental invoice', customer: c.name, stripe: c.stripe, linked: g.usage.invoice || '(none issued)', service: `${ms} to ${me} (end-exclusive)`, issue: NX, amount: dBill,
+      if (dBill > 0) f.billingDocs.push({ type: uLines.length ? 'Supplemental invoice' : 'Late usage invoice', customer: c.name, stripe: c.stripe, linked: g.usage.invoice || '(none issued)', service: `${ms} to ${me} (end-exclusive)`, issue: NX, amount: dBill,
         detail: !uLines.length ? `${overUnits.toLocaleString()} runs × ${fmtRate(rate)}` : (why.some(w => w.test === 'T03') ? `${billedQty.toLocaleString()} runs × (${fmtRate(rate)} − ${fmtRate(uLines[0].unitMicro)})` : `${(overUnits - billedQty).toLocaleString()} runs × ${fmtRate(rate)}`),
         booking: `${NXa}: Dr ${A.ar} / Cr ${A.unbilled} ${fmtUSD(dBill)} (releases the ${MN} accrual; no new revenue)` });
       if (dBill < 0) f.billingDocs.push({ type: 'Credit note', customer: c.name, stripe: c.stripe, linked: g.usage.invoice, service: `${ms} to ${me} (end-exclusive)`, issue: NX, amount: dBill,
@@ -582,15 +582,29 @@ function run(files, config) {
     const u = rs.reduce((s, r) => s + (+r.units), 0);
     const hold = apprFor(p.pa, 'ownership_hold');
     if (!u && !hold.length) return;
+    // If Product Operations verifies the owner, Billing needs that customer's charge at once. Compute it the same way for EVERY
+    // customer, listed in name order, so no customer is singled out: the table never suggests an owner (no identification by elimination).
+    const scenarios = grid.map(g => { const own = g.usage.accounts ? g.usage.units : 0, al = g.usage.allowance, rt = g.usage.rate;
+      return { customer: g.customer, ns: g.ns, allowance: al, rate: rt, ownRuns: g.usage.accounts ? own : null,
+               added: divRound(Math.max(0, own + u - al) * rt, 10000) - divRound(Math.max(0, own - al) * rt, 10000) }; })
+      .sort((a, b) => a.customer < b.customer ? -1 : 1);
+    const lo = Math.min(...scenarios.map(x => x.added)), hi = Math.max(...scenarios.map(x => x.added));
+    const prior = usable.filter(r => r.product_account_id === p.pa && r.service_date >= pms && r.service_date < ms).reduce((t, r) => t + (+r.units), 0);
+    const days = [...new Set(rs.map(r => r.service_date))].sort();
     findings.push({ id: fid(), customer: `Unverified workspace ${p.pa}`, ns: '', sf: '', component: 'Usage', period: C.period, class: 'Open',
       title: `${u.toLocaleString()} runs with no verified owner. Conditional exposure only: $0.00 to ${fmtUSD(divRound(u * maxRate, 10000))}`,
       why: [{ test: 'T12', text: `${rs.length} usage records on a product account with no verified Salesforce owner. Not assigned to any customer and not treated as zero.` }],
       evidence: [ev('product_account_mapping.csv', p.line, p.pa, `salesforce_account_id blank; label "${p.label}"`)].concat(hold.map(a => ev('approvals.csv', a._line, a.message_id, `"${a.source_quote}"`))),
       billingCorrection: 0, revenueAdj: {}, exposure: [0, divRound(u * maxRate, 10000)], jes: [], billingDocs: [],
-      calc: `Upper bound = ${u.toLocaleString()} runs × highest contract overage rate ${fmtRate(maxRate)} (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal.`,
-      actions: ['Product Operations: verify the owner. Billing may assign the usage only after that.', 'No JE, no invoice and no credit until ownership is verified.']
-        .concat(noPA.length ? [`Product Operations: also confirm the product account for ${noPA.map(c => c.name).join('; ')}; ${noPA.length > 1 ? 'their' : 'its'} ${MN} usage cannot be measured until then (check C05). Do not assign this workspace to ${noPA.length > 1 ? 'them' : 'it'} by elimination.`] : []) });
+      calc: `Upper bound = ${u.toLocaleString()} runs × highest contract overage rate ${fmtRate(maxRate)} (the owner, and so its rate and allowance, are unknown; the bound does not point to any customer); lower bound $0 if the workspace is internal. ` +
+        `If Product Operations verifies a customer as the owner, the added ${MN} charge is that customer's contract applied to its total runs: ${fmtUSD(lo)} to ${fmtUSD(hi)} across the ${scenarios.length} customers (unverified_usage_scenarios.csv, every customer in name order). The table does not suggest an owner. Nothing is booked.`,
+      scenarios,
+      actions: [`Product Operations: verify the owner. Start from the workspace's own facts: product account ${p.pa}, labelled "${p.label}", mapping row effective from ${p.from}, ${prior.toLocaleString()} runs in ${monthName(pms.slice(0, 7))}, ${u.toLocaleString()} runs on ${days.length} days in ${MN} (${days[0] || '—'} to ${days[days.length - 1] || '—'}). Billing may assign the usage only after that.`,
+                'No JE, no invoice and no credit until ownership is verified. Then take the charge for the verified customer from unverified_usage_scenarios.csv and rerun.'] });
   });
+  // A customer with no verified product account: its own usage is unknown. Listed on its own, never next to an unverified workspace.
+  noPA.forEach(c => followups.push({ customer: c.name, period: C.period, text: `No verified product account, so ${MN} usage cannot be measured (check C05). It is not treated as zero. Product Operations: confirm the customer's product account.`,
+    evidence: [ev('salesforce_accounts.csv', c.line, c.sf, 'no row in product_account_mapping.csv')] }));
   appr.filter(a => a.event_type === 'concession_request' && a.controller_approved !== 'Y').forEach(a => {
     const sf = a.applies_to; const approved = apprFor(sf, 'concession_approval').some(x => x.controller_approved === 'Y');
     if (approved) return;
@@ -604,8 +618,9 @@ function run(files, config) {
   // ---- order findings: errors by priority, then by size; then open, then explained.
   // Priority 1: the cause is billing setup that repeats on the next run (amendment not loaded, T01; billed price differs from the contract, T03).
   // Within priority 1, the larger monthly cost of leaving it unfixed comes first.
-  // Priority 2: a one-off error that also leaves this month's books wrong (it has a JE). Priority 3: a one-off billing fix; the books are right.
-  const rank = { Error: 0, Open: 1, Explained: 2 }, PRIO = { 1: 'Recurs until fixed', 2: 'One-off, books wrong', 3: 'One-off, billing only' };
+  // Priority 2: the books are wrong (it has a JE) and the cause is not a known billing setting, so find it before the next run.
+  // Priority 3: a billing fix only; the books are already right.
+  const rank = { Error: 0, Open: 1, Explained: 2 }, PRIO = { 1: 'Recurs until fixed', 2: 'Books wrong, cause to find', 3: 'Billing only, books right' };
   const prio = f => f.class !== 'Error' ? 9 : f.why.some(w => w.test === 'T01' || w.test === 'T03') ? 1 : f.jes.length ? 2 : 3;
   findings.forEach(f => { const n = prio(f); f.priority = f.class === 'Error' ? `${n} · ${PRIO[n]}` : f.class === 'Open' ? 'Needs information' : 'No action'; });
   findings.sort((a, b) => rank[a.class] - rank[b.class] || prio(a) - prio(b) || Math.abs(b.monthly || 0) - Math.abs(a.monthly || 0) || Math.abs(b.billingCorrection) + sumAdj(b) - (Math.abs(a.billingCorrection) + sumAdj(a)));
@@ -746,6 +761,9 @@ function exportsCSV(r) {
       .concat(r.grid.map(g => [g.customer, g.ns, g.usage.allowance, (g.usage.rate / 1e6).toFixed(4), g.usage.accounts ? g.usage.units : '', g.usage.accounts ? usd(g.usage.expNet) : '', usd(g.usage.billedNet), usd(g.usage.accrC), g.status.usage, g.platform.billPeriods, usd(g.platform.expBillC), usd(g.platform.billC), usd(g.platform.expRev), usd(g.platform.glRev), usd(g.platform.target1160), g.status.platform]))),
     'checks.csv': toCSV([['id','group','check','result','detail','evidence']].concat(r.checks.map(c => [c.id, c.group, c.name, c.status, c.detail,
       (c.evidence || []).slice(0, 5).map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | ')]))),
+    'unverified_usage_scenarios.csv': toCSV([['workspace','customer','netsuite_id','allowance','rate_usd','own_runs','added_charge_if_verified_owner_usd','note']]
+      .concat(r.findings.filter(f => f.scenarios).flatMap(f => f.scenarios.map(x => [f.customer.replace('Unverified workspace ', ''), x.customer, x.ns, x.allowance, (x.rate / 1e6).toFixed(4),
+        x.ownRuns == null ? '' : x.ownRuns, usd(x.added), x.ownRuns == null ? 'own usage not measurable (no verified product account); computed as if this were its only usage' : ''])))),
     'followups.csv': toCSV([['customer','period','follow_up']].concat(r.followups.map(x => [x.customer, x.period, x.text]))),
     'summary.csv': toCSV([['measure','usd']].concat([[`Underbilled (${r.summary.month} service)`, usd(r.summary.underbilled)], [`Overbilled (${r.summary.month} service)`, usd(r.summary.overbilled)],
       [`${r.summary.month} 4010 usage revenue change`, usd(r.summary.usageRevAdj)], [`${r.summary.month} 4000 platform revenue change`, usd(r.summary.platformRevAdj)], ['Incremental 1160 reclass', usd(r.summary.reclassAdj)],

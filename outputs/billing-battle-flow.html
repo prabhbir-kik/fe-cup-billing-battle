@@ -369,7 +369,7 @@ svg text { font-family: var(--font-body); }
             <tr><td class="id">C04</td><td>Usage has a verified owner</td><td>A product account with no verified customer. Its usage is kept apart, never matched by name or by elimination.</td><td class="res"><span class="tag warn">warning</span>1 workspace kept apart: pa_676b6b455e0887</td></tr>
             <tr><td class="id">C05</td><td>Customer usage can be measured</td><td>A customer with no verified product account. Its usage shows as Not measurable, not as zero.</td><td class="res"><span class="tag warn">warning</span>Willow Passage</td></tr>
             <tr class="grp"><td colspan="4">Usage</td></tr>
-            <tr><td class="id">C06</td><td>Duplicates removed</td><td>A record_id that appears twice. An exact repeat is dropped. A repeat with different values stops the run.</td><td class="res"><span class="tag ok">pass</span>1 exact repeat dropped: Westhaven Metrics, 1,730 runs</td></tr>
+            <tr><td class="id">C06</td><td>Duplicates removed</td><td>A record_id that appears twice. An exact repeat is dropped. A repeat with different values marks the run Not ready.</td><td class="res"><span class="tag ok">pass</span>1 exact repeat dropped: Westhaven Metrics, 1,730 runs</td></tr>
             <tr><td class="id">C07</td><td>Unique records match</td><td>A unique record count that differs from the 1,924 that START_HERE states.</td><td class="res"><span class="tag ok">pass</span>1,924 records</td></tr>
             <tr><td class="id">C08</td><td>Usage by the cutoff</td><td>Records ingested after the close cutoff of Nov 11, 18:00. They are left out.</td><td class="res"><span class="tag ok">pass</span>none after the cutoff</td></tr>
             <tr><td class="id">C09</td><td>Batch controls agree</td><td>A lost or changed usage batch. Record count and units must agree to the independent daily controls, every day.</td><td class="res"><span class="tag ok">pass</span>61 of 61 days</td></tr>
@@ -426,7 +426,7 @@ svg text { font-family: var(--font-body); }
             <tr><td>Usage status Not measurable</td><td class="n">1</td><td>Willow Passage</td></tr>
             <tr><td>Unverified workspace runs</td><td class="n">1</td><td>pa_676b6b455e0887</td></tr>
           </tbody></table></div>
-        <p class="note"><span class="tag ok">pass</span> 240 of 240 agree on October. They also agree 240 of 240 on the break-test package, so the check is not tuned to October's answers.</p>
+        <p class="note"><span class="tag ok">pass</span> 240 of 240 agree on October. They also agree 240 of 240 on the break-test package, so it does not just repeat October's answers. Its contract-text rules cover this package's wording; a new kind of amendment needs a new rule.</p>
       </div>
 
       <div class="card" id="review">

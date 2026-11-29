@@ -2,5 +2,6 @@
 "Juniper Signal Works, Inc.",Next billing run,Correct Stripe price price_9163e0b6ff40e5 from $0.05 to the contract rate $0.16 so Nov service bills correctly.
 "Meridian Process Systems, Inc.",2026-10-16 to 2027-09-01,"Add an increment element of $10,520.55 ($12,000.00/yr × 320/365, 2026-10-16 to 2027-09-01) to revenue plan RP-26645e070609bc; the base schedule is unchanged."
 "Meridian Process Systems, Inc.",2026-11-01 to 2026-12-01,"Platform invoice RC-261101-335780-P is $4,000.00; contract AM-OF-2026-164 gives $5,000.00. Difference $1,000.00 for later service."
+"Willow Passage, Inc.",2026-10,"No verified product account, so October usage cannot be measured (check C05). It is not treated as zero. Product Operations: confirm the customer's product account."
 "Cedar Harbor Labs, Inc.",Next billing run,Load AM-OF-2026-157 into Stripe so Nov service bills on the amended terms.
 "Meridian Process Systems, Inc.",Next billing run,Load AM-OF-2026-164 into Stripe so Nov service bills on the amended terms.

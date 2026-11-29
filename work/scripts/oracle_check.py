@@ -3,7 +3,10 @@
 Reads the source CSVs and the contract and message text extracted from the PDFs (work/contract_text/,
 work/source_text/). It does NOT use app/engine.js or reference/contract_terms.csv.
 Written separately, in Python with Decimal, and compared number by number to outputs/results.json.
-The period and close cutoff come from run_config.json, so the same check runs on any month's package.
+The period and close cutoff come from run_config.json. The contract-text rules cover this package's wording: the
+order-form template, two amendment sentences (an allowance change, a platform-rate change), one amendment per customer,
+and the Controller's approval sentence. Other wording is reported as "no recompute rule"; the numbers it affects differ,
+so the run stops until someone adds a rule here.
 Usage: python3 -I oracle_check.py <exports_dir> <pdf_text_dir> <results.json> <out.csv> <run_config.json>
 """
 import csv, json, re, sys, pathlib, collections, calendar
@@ -26,6 +29,8 @@ sf = rd("salesforce_accounts.csv"); reg = rd("contract_register.csv")
 docs = {p.stem: re.sub(r"\s+", " ", p.read_text()) for p in txt.rglob("*.txt")}
 of = {r["salesforce_account_id"]: r for r in reg if r["document_type"] == "order_form"}
 am = {r["salesforce_account_id"]: r for r in reg if r["document_type"] == "amendment"}
+multi = [s for s, n in collections.Counter(r["salesforce_account_id"] for r in reg if r["document_type"] == "amendment").items() if n > 1]
+no_rule = []                                                             # amendment documents whose wording no rule below reads
 num = lambda s: D(s.replace(",", ""))
 
 def contract(sid):
@@ -41,8 +46,9 @@ def contract(sid):
         before, after = overlap(t0, e0, M0, M1), overlap(e0, min(e1, t1), M0, M1)
         x = re.search(r"increase from ([\d,]+) to ([\d,]+) effective", a)
         if x: allow_days = num(x.group(1)) * before + num(x.group(2)) * after
-        x = re.search(r"increases from USD ([\d,]+) to USD ([\d,]+) effective", a)
-        if x: k["increment"] = (num(x.group(2)) - num(x.group(1)), after)
+        y = re.search(r"increases from USD ([\d,]+) to USD ([\d,]+) effective", a)
+        if y: k["increment"] = (num(y.group(2)) - num(y.group(1)), after)
+        if not (x or y): no_rule.append(am[sid]["document_id"])
     k["allow"] = int(H(allow_days / DAYS, "1"))                         # rounded once, half up
     return k
 
@@ -107,6 +113,10 @@ for pa, u in sorted(unver.items()):
     cmp(f"Unverified {pa}", "unverified runs", u, f["title"].split(" runs")[0].replace(",", "") if f else "missing", numeric=bool(f))
 with open(out_path, "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["customer", "field", "oracle (Python)", "engine (JS)", "result"]); w.writerows(rows)
+for doc in sorted(set(no_rule)):
+    print(f"   no recompute rule for the wording of {doc}; add one to work/scripts/oracle_check.py")
+if multi:
+    print(f"   {len(multi)} customer(s) have more than one amendment; this recompute reads one per customer")
 print(f"{len(rows)} numbers compared; {bad} differ")
 diff = [r for r in rows if r[-1] != "AGREE"]
 for c, field, mine, theirs, _ in diff[:20]:
