@@ -130,14 +130,14 @@ svg text { font-family: var(--font-body); }
   <header>
     <p class="eyebrow">Finance Engineer Cup II · RelayCloud October review</p>
     <h1>Billing Battle Flow</h1>
-    <p class="lead">A parser reads the standard order forms, and Claude reads the amendments and the messages. Code checks what they read and does all of the math. A separate Python program recomputes 240 key numbers. People sign off the terms and approve each finding. Nothing is posted or issued by the build. Every check is explained at the end of the page.</p>
+    <p class="lead">A parser reads the standard order forms, and Claude reads the amendments and the messages. Code checks what they read and does all of the math. A separate Python program recomputes 240 key numbers. People sign off the terms and approve each finding. Nothing is posted or issued by the build. The review has six steps: 1 Load, 2 Read, 3 Run, 4 Sign off, 5 Approve, 6 Rerun and post. Every check is explained at the end of the page.</p>
   </header>
 
   <section>
     <h2>Monthly run</h2>
     <figure>
       <div class="scroll">
-        <svg class="fig1" viewBox="0 0 1300 550" role="img" aria-label="Monthly run across four lanes. 1 the reviewer drops the month's exports in a new folder. 2 a parser and Claude draft contract terms and message approvals with verbatim quotes. Code then runs three gates around the four-way match: gate 1 stops the run if a quote is not in its PDF, gate 2 marks the run Not ready if a completeness or ledger check fails, the four-way match produces findings, and gate 3 stops the run if the Python recompute disagrees. 3 the reviewer reviews the findings with evidence. 4 the Controller approves each finding or sends it back. 5 the reviewer books the October JEs and issues the November billing documents. Next month uses the same code with new exports.">
+        <svg class="fig1" viewBox="0 0 1300 550" role="img" aria-label="The monthly run in six steps across four lanes. Step 1, Load: the reviewer puts the month's package in its own folder. Step 2, Read: a parser and Claude draft contract terms and message approvals with verbatim quotes. Step 3, Run: code runs Gate 1, which stops the run if a quote is not in its PDF; Gate 2, which marks the run Not ready if a data check fails; the four-way match, which produces findings; and Gate 3, which stops the run if the Python recompute disagrees. Step 4, Sign off: the reviewer signs off the terms behind the findings (R1). Step 5, Approve: the Controller approves each finding or sends it back (R2). Step 6, Rerun and post: the reviewer reruns, books the approved October JEs and issues the approved November billing documents. Next month uses the same code with new exports.">
           <defs>
             <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="f1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-stop" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -160,9 +160,9 @@ svg text { font-family: var(--font-body); }
           <line class="grid" x1="120" y1="40" x2="120" y2="510"/>
           <line class="grid" x1="380" y1="40" x2="380" y2="510"/>
           <line class="grid" x1="900" y1="40" x2="900" y2="510"/>
-          <text class="col" x="250" y="26">INTAKE</text>
-          <text class="col" x="640" y="26">GATES AND FOUR-WAY MATCH</text>
-          <text class="col" x="1095" y="26">REVIEW AND APPROVE</text>
+          <text class="col" x="250" y="26">STEPS 1–2 · INTAKE</text>
+          <text class="col" x="640" y="26">STEP 3 · RUN (sh run.sh)</text>
+          <text class="col" x="1095" y="26">STEPS 4–6 · REVIEW AND POST</text>
 
           <!-- lane labels -->
           <text class="ll" x="14" y="99">Reviewer</text>
@@ -209,22 +209,22 @@ svg text { font-family: var(--font-body); }
           <text class="el loop" x="738" y="528" text-anchor="middle">next month: same code, new exports. Reference files carry forward; Claude adds rows only for new documents.</text>
 
           <!-- nodes -->
-          <g class="node"><rect x="129" y="67" width="112" height="56" rx="6"/><text class="t" x="185" y="91">1 · Drop exports</text><text class="s" x="185" y="108">new folder + period</text></g>
-          <g class="node ai"><rect x="259" y="177" width="112" height="56" rx="6"/><text class="t" x="315" y="201">2 · Draft terms</text><text class="s" x="315" y="218">contracts + messages</text></g>
-          <a href="#gate-1" aria-label="Gate 1 checks"><g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311">Gate 1 · Quotes</text><text class="s" x="445" y="328">verbatim in the PDF</text></g></a>
-          <a href="#gate-2" aria-label="Gate 2 checks"><g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Checks</text><text class="s" x="575" y="328">counts · usage · GL</text></g></a>
+          <g class="node"><rect x="129" y="67" width="112" height="56" rx="6"/><text class="t" x="185" y="91">1 · Load</text><text class="s" x="185" y="108">package, own folder</text></g>
+          <g class="node ai"><rect x="259" y="177" width="112" height="56" rx="6"/><text class="t" x="315" y="201">2 · Read</text><text class="s" x="315" y="218">contracts + messages</text></g>
+          <a href="#gate-1" aria-label="Gate 1 checks"><g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311">Gate 1 · Quotes</text><text class="s" x="445" y="328">167 checks</text></g></a>
+          <a href="#gate-2" aria-label="Gate 2 checks"><g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Data</text><text class="s" x="575" y="328">42 checks</text></g></a>
           <a href="#match-tests" aria-label="Four-way match tests"><g class="node"><rect x="649" y="287" width="112" height="56" rx="6"/><text class="t" x="705" y="311">Four-way match</text><text class="s" x="705" y="328">12 tests per customer</text></g></a>
-          <a href="#gate-3" aria-label="Gate 3 recompute"><g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311">Gate 3 · Math</text><text class="s" x="835" y="328">Python recompute</text></g></a>
-          <a href="#review" aria-label="Review checks"><g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">3 · Review</text><text class="s" x="965" y="108">sign off terms (R1)</text></g></a>
-          <a href="#review" aria-label="Approval checks"><g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">4 · Approve</text><text class="s" x="1095" y="468">each finding (R2)</text></g></a>
-          <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">5 · Book + issue</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
+          <a href="#gate-3" aria-label="Gate 3 recompute"><g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311" style="font-size:11px">Gate 3 · Recompute</text><text class="s" x="835" y="328">240 numbers</text></g></a>
+          <a href="#review" aria-label="Sign-off checks"><g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">4 · Sign off</text><text class="s" x="965" y="108">31 lines (R1)</text></g></a>
+          <a href="#review" aria-label="Approval checks"><g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">5 · Approve</text><text class="s" x="1095" y="468">each finding (R2)</text></g></a>
+          <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">6 · Rerun + post</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
         </svg>
       </div>
-      <figcaption>Three gates stand between the documents and a finding. Two sign-offs, by two different people, stand between a finding and the books. Claude never produces a number that reaches a finding or a JE. Select a gate or a review step to jump to its checks.</figcaption>
+      <figcaption>Three gates stand between the documents and a finding. Two sign-offs, by two different people, stand between a finding and the books. Claude never produces a number that reaches a finding or a JE. Select a gate or step 4 or 5 to jump to its checks.</figcaption>
       <ul class="legend">
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge" x1="0" y1="5" x2="40" y2="5"/></svg>hand-off</li>
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge go" x1="0" y1="5" x2="40" y2="5"/></svg>gate passed</li>
-        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge stop" x1="0" y1="5" x2="40" y2="5"/></svg>gate stops the run</li>
+        <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge stop" x1="0" y1="5" x2="40" y2="5"/></svg>gate stops the run, or marks it Not ready</li>
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge dash" x1="0" y1="5" x2="40" y2="5"/></svg>sent back</li>
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge loop" x1="0" y1="5" x2="40" y2="5"/></svg>next month</li>
       </ul>
@@ -312,13 +312,13 @@ svg text { font-family: var(--font-body); }
           <li>A parser reads the 30 standard order forms (120 term lines). Claude reads the 2 amendments (5 lines) and the messages (10 rows). Each line has a page and a verbatim quote.</li>
           <li><code>verify_reference.py</code> confirms every quote is in the text of its PDF and every value is in its quote: 167 checks.</li>
           <li>A request is never an approval. A workspace owner is never inferred from names or by elimination.</li>
-          <li>A reviewer signs off each line (R1). The Controller approves each finding (R2) and cannot be the person who reviewed its lines.</li>
+          <li>A reviewer signs off the 31 lines that need it (step 4, R1). The Controller approves each finding (step 5, R2) and cannot be the person who reviewed its lines.</li>
         </ul>
       </div>
       <div>
         <h3>The key numbers have a second witness</h3>
         <ul>
-          <li>46 checks run on every run. Four of them cover the human review.</li>
+          <li>46 checks run on every run: 42 data checks (Gate 2) and 4 that follow the sign-off and approval steps.</li>
           <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 key numbers (usage, platform revenue, 1160) for October and for the faulty test package. Platform billing periods are checked by the engine only.</li>
           <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
         </ul>
@@ -326,8 +326,8 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>Run it</h3>
         <ul>
-          <li>In Claude Code, ask "Run the October billing review". The <code>billing-review</code> skill does the reading, then calls <code>run.sh</code>. Ask follow-up questions; Claude answers from the output files and cites each source row by file and line.</li>
-          <li><code>sh run.sh</code> runs gate 1, the engine and gate 3 in one command.</li>
+          <li>In Claude Code, ask "Run the October billing review". The <code>billing-review</code> skill does steps 1 to 3: it does the reading, then calls <code>run.sh</code>. Ask follow-up questions; Claude answers from the output files and cites each source row by file and line.</li>
+          <li><code>sh run.sh</code> is step 3: Gate 1, Gate 2, the four-way match and Gate 3 in one command. Its last line names the next step.</li>
           <li>Open <code>app/billing-review.html</code> in any browser. Nothing is uploaded.</li>
         </ul>
       </div>
@@ -342,7 +342,7 @@ svg text { font-family: var(--font-body); }
 
       <div class="card" id="gate-1">
         <h3>Gate 1 · Quotes<span class="where">verify_reference.py · 167 checks · runs before the engine</span></h3>
-        <p>Claude reads the PDFs and writes each contract term and message to a CSV, with the page and the exact words it relied on. This script checks that work against the PDF text. One failure stops the run.</p>
+        <p>In step 2, a parser and Claude read the PDFs and write each contract term and message to a CSV, with the page and the exact words relied on. This script checks that work against the PDF text. One failure stops the run.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>Check</th><th>What it asks</th><th>Why it matters</th><th>October</th></tr></thead>
           <tbody>
@@ -354,7 +354,7 @@ svg text { font-family: var(--font-body); }
       </div>
 
       <div class="card" id="gate-2">
-        <h3>Gate 2 · Checks on the exports<span class="where">engine · C01–C18, C22 and C23 · runs before any finding</span></h3>
+        <h3>Gate 2 · Data checks<span class="where">engine · 42 checks: C01–C10, C12–C18, C22 and C23 · runs before any finding</span></h3>
         <p>These checks ask whether the supplied files are complete and consistent. A failure marks the run Not ready, and every number on the page is labelled provisional.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it catches</th><th>October</th></tr></thead>
@@ -410,7 +410,7 @@ svg text { font-family: var(--font-body); }
       </div>
 
       <div class="card" id="gate-3">
-        <h3>Gate 3 · Math<span class="where">oracle_check.py · 240 numbers · runs after the engine</span></h3>
+        <h3>Gate 3 · Recompute<span class="where">oracle_check.py · 240 numbers · runs after the engine</span></h3>
         <p>A second program, written separately in Python, recomputes the numbers from the CSVs and the PDF text. It does not use the engine or Claude's term file. If any number differs, the run stops.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>Number recomputed</th><th class="n">Compared</th><th>Note</th></tr></thead>
@@ -430,8 +430,8 @@ svg text { font-family: var(--font-body); }
       </div>
 
       <div class="card" id="review">
-        <h3>Human review<span class="where">engine · C11, C19–C21 · people decide, code enforces</span></h3>
-        <p>These checks do not stop the run. They control what counts as approved: an approved JE or billing document needs both sign-offs, by two different people.</p>
+        <h3>Steps 4 and 5 · Sign off and approve<span class="where">engine · C11, C19–C21 · people decide, code enforces</span></h3>
+        <p>These checks do not stop the run. They control what counts as approved in step 6: an approved JE or billing document needs both sign-offs, by two different people, on a run that is ready.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it enforces</th><th>October</th></tr></thead>
           <tbody>

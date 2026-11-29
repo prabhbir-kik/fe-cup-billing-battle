@@ -338,7 +338,7 @@ function billing(v) {
 
 function checks(v) {
   const groups = [...new Set(results.checks.map(c => c.group))];
-  v.innerHTML = `<div class="panel"><h2>Completeness and reconciliation checks</h2><p class="sub">These run before any finding is trusted. A failing check marks the whole run Not ready. <span class="mono">run.sh</span> also runs two gates this page cannot: every quote is checked against its PDF, and a separate Python recompute must agree on every number.</p>
+  v.innerHTML = `<div class="panel"><h2>Gate 2 data checks and review checks</h2><p class="sub">The data checks run before any finding is trusted. A failing one marks the whole run Not ready. The review checks (C11, C19–C21) follow step 4, sign off, and step 5, approve. <span class="mono">run.sh</span> also runs Gate 1 and Gate 3, which this page cannot: every quote is checked against its PDF, and a separate Python recompute must agree on 240 key numbers.</p>
   <div class="scroll"><table><thead><tr><th>ID</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
   ${groups.map(gname => `<tr class="group"><th colspan="4">${gname}</th></tr>` + results.checks.filter(c => c.group === gname).map(c => `<tr><td class="mono">${c.id}</td><td>${esc(c.name)}</td><td>${pill(c.status)}</td><td>${esc(c.detail)}${c.evidence.length ? '<div>' + c.evidence.slice(0, 6).map(evBtn).join(' ') + (c.evidence.length > 6 ? ` <span class="muted">+${c.evidence.length - 6} more</span>` : '') + '</div>' : ''}</td></tr>`).join('')).join('')}
   </tbody></table></div></div>
