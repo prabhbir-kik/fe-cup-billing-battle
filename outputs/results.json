@@ -432,6 +432,14 @@
    "evidence": []
   },
   {
+   "id": "C23",
+   "group": "Ledger",
+   "name": "Each Stripe invoice and credit note posts to NetSuite AR once, at the same amount",
+   "status": "PASS",
+   "detail": "95 Stripe documents created 2026-10-01 to cutoff each post to 1100 once, for the same customer and amount; 1 void credit note(s) post nothing",
+   "evidence": []
+  },
+  {
    "id": "C16",
    "group": "Ledger",
    "name": "Opening balances: one row per customer for 1100, 1150, 1160 and 2200",
@@ -678,152 +686,6 @@
  "findings": [
   {
    "id": "F-01",
-   "customer": "Juniper Signal Works, Inc.",
-   "ns": "437384",
-   "sf": "001ff8487ef5b3dAAA",
-   "component": "Usage",
-   "period": "2026-10",
-   "class": "Error",
-   "why": [
-    {
-     "test": "T03",
-     "text": "Billed $0.05/run; contract rate is $0.16/run"
-    },
-    {
-     "test": "T04",
-     "text": "Price changed from $0.16 last month to $0.05 with no contract document changing the rate",
-     "evidence": [
-      {
-       "file": "stripe_invoice_lines.csv",
-       "line": 85,
-       "key": "RC-261001-437384-U",
-       "detail": "prior month at $0.16 on price price_9163e0b6ff40e5"
-      },
-      {
-       "file": "stripe_invoice_lines.csv",
-       "line": 86,
-       "key": "RC-261101-437384-U",
-       "detail": "this month at $0.05 on price price_9163e0b6ff40e5"
-      }
-     ]
-    },
-    {
-     "test": "T07",
-     "text": "October accrual in 4010 is $1,425.10; contract × metering gives $4,560.32"
-    }
-   ],
-   "billingCorrection": 313522,
-   "revenueAdj": {
-    "4010": 313522
-   },
-   "evidence": [
-    {
-     "file": "contract_terms.csv",
-     "line": 92,
-     "key": "OF-2026-331 usage_allowance = 30000",
-     "detail": "p.1: \"30,000 included runs per calendar month\""
-    },
-    {
-     "file": "contract_terms.csv",
-     "line": 93,
-     "key": "OF-2026-331 overage_rate = 0.16",
-     "detail": "p.1: \"Monthly, in arrears $0.16 / excess run\""
-    },
-    {
-     "file": "product_usage.csv",
-     "line": null,
-     "key": "31 records, 58,502 runs (pa_6f486d59fde2c4)",
-     "detail": "product accounts pa_6f486d59fde2c4, service dates 2026-10-01 to 2026-10-31, de-duplicated"
-    },
-    {
-     "file": "stripe_invoice_lines.csv",
-     "line": 86,
-     "key": "RC-261101-437384-U il_e620266becab6f",
-     "detail": "28,502 runs × $0.05 = $1,425.10"
-    },
-    {
-     "file": "netsuite_gl_detail.csv",
-     "line": 233,
-     "key": "JE-1ff986b849345d USG-OCT-437384",
-     "detail": "4010 October usage accrual: $1,425.10"
-    }
-   ],
-   "jes": [
-    {
-     "period": "Oct 2026",
-     "customer": "Juniper Signal Works, Inc.",
-     "ns": "437384",
-     "memo": "2026-10 usage accrual correction",
-     "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
-     "status": "Proposed: needs Controller approval",
-     "lines": [
-      {
-       "account": "1150",
-       "debit": 313522,
-       "credit": 0
-      },
-      {
-       "account": "4010",
-       "debit": 0,
-       "credit": 313522
-      }
-     ]
-    }
-   ],
-   "billingDocs": [
-    {
-     "type": "Supplemental invoice",
-     "customer": "Juniper Signal Works, Inc.",
-     "stripe": "cus_e5ab4c55ca775a",
-     "linked": "RC-261101-437384-U",
-     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
-     "issue": "November 2026",
-     "amount": 313522,
-     "detail": "28,502 runs × ($0.16 − $0.05)",
-     "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
-     "status": "Proposed: needs Controller approval"
-    }
-   ],
-   "actions": [
-    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,135.22 (November 2026 issue date), linked to RC-261101-437384-U.",
-    "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,135.22.",
-    "Billing Ops: correct the Stripe price for Juniper Signal Works, Inc. to $0.16/run before the next usage run."
-   ],
-   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
-   "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22",
-   "priority": "1 · Recurs until fixed",
-   "review": {
-    "key": "2026-10|437384|Usage|Error",
-    "relies": [
-     {
-      "file": "contract_terms.csv",
-      "line": 92,
-      "key": "OF-2026-331:usage_allowance:2026-09-01",
-      "reviewed_by": ""
-     },
-     {
-      "file": "contract_terms.csv",
-      "line": 93,
-      "key": "OF-2026-331:overage_rate:2026-09-01",
-      "reviewed_by": ""
-     }
-    ],
-    "unreviewed": [
-     "OF-2026-331:usage_allowance:2026-09-01",
-     "OF-2026-331:overage_rate:2026-09-01"
-    ],
-    "terms": "Provisional",
-    "decision": "Pending",
-    "approver": "",
-    "decided_at": "",
-    "note": "",
-    "state": "Pending",
-    "reason": "",
-    "line": null
-   }
-  },
-  {
-   "id": "F-02",
    "customer": "Cedar Harbor Labs, Inc.",
    "ns": "639373",
    "sf": "0011e97a0fc9929AAA",
@@ -937,6 +799,7 @@
    ],
    "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 58,470 − 37,742 = 20,728 runs × $0.40 = $8,291.20 expected. Billed $11,388.00, so credit note $3,096.80. Posted accrual $11,388.00, so October JE $3,096.80.",
    "title": "Overbilled $3,096.80 · October usage revenue overstated $3,096.80",
+   "monthly": -600000,
    "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|639373|Usage|Error",
@@ -964,6 +827,153 @@
      "OF-2026-157:usage_allowance:2026-09-01",
      "AM-OF-2026-157:usage_allowance:2026-10-16",
      "OF-2026-157:overage_rate:2026-09-01"
+    ],
+    "terms": "Provisional",
+    "decision": "Pending",
+    "approver": "",
+    "decided_at": "",
+    "note": "",
+    "state": "Pending",
+    "reason": "",
+    "line": null
+   }
+  },
+  {
+   "id": "F-02",
+   "customer": "Juniper Signal Works, Inc.",
+   "ns": "437384",
+   "sf": "001ff8487ef5b3dAAA",
+   "component": "Usage",
+   "period": "2026-10",
+   "class": "Error",
+   "why": [
+    {
+     "test": "T03",
+     "text": "Billed $0.05/run; contract rate is $0.16/run"
+    },
+    {
+     "test": "T04",
+     "text": "Price changed from $0.16 last month to $0.05 with no contract document changing the rate",
+     "evidence": [
+      {
+       "file": "stripe_invoice_lines.csv",
+       "line": 85,
+       "key": "RC-261001-437384-U",
+       "detail": "prior month at $0.16 on price price_9163e0b6ff40e5"
+      },
+      {
+       "file": "stripe_invoice_lines.csv",
+       "line": 86,
+       "key": "RC-261101-437384-U",
+       "detail": "this month at $0.05 on price price_9163e0b6ff40e5"
+      }
+     ]
+    },
+    {
+     "test": "T07",
+     "text": "October accrual in 4010 is $1,425.10; contract × metering gives $4,560.32"
+    }
+   ],
+   "billingCorrection": 313522,
+   "revenueAdj": {
+    "4010": 313522
+   },
+   "evidence": [
+    {
+     "file": "contract_terms.csv",
+     "line": 92,
+     "key": "OF-2026-331 usage_allowance = 30000",
+     "detail": "p.1: \"30,000 included runs per calendar month\""
+    },
+    {
+     "file": "contract_terms.csv",
+     "line": 93,
+     "key": "OF-2026-331 overage_rate = 0.16",
+     "detail": "p.1: \"Monthly, in arrears $0.16 / excess run\""
+    },
+    {
+     "file": "product_usage.csv",
+     "line": null,
+     "key": "31 records, 58,502 runs (pa_6f486d59fde2c4)",
+     "detail": "product accounts pa_6f486d59fde2c4, service dates 2026-10-01 to 2026-10-31, de-duplicated"
+    },
+    {
+     "file": "stripe_invoice_lines.csv",
+     "line": 86,
+     "key": "RC-261101-437384-U il_e620266becab6f",
+     "detail": "28,502 runs × $0.05 = $1,425.10"
+    },
+    {
+     "file": "netsuite_gl_detail.csv",
+     "line": 233,
+     "key": "JE-1ff986b849345d USG-OCT-437384",
+     "detail": "4010 October usage accrual: $1,425.10"
+    }
+   ],
+   "jes": [
+    {
+     "period": "Oct 2026",
+     "customer": "Juniper Signal Works, Inc.",
+     "ns": "437384",
+     "memo": "2026-10 usage accrual correction",
+     "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
+     "status": "Proposed: needs Controller approval",
+     "lines": [
+      {
+       "account": "1150",
+       "debit": 313522,
+       "credit": 0
+      },
+      {
+       "account": "4010",
+       "debit": 0,
+       "credit": 313522
+      }
+     ]
+    }
+   ],
+   "billingDocs": [
+    {
+     "type": "Supplemental invoice",
+     "customer": "Juniper Signal Works, Inc.",
+     "stripe": "cus_e5ab4c55ca775a",
+     "linked": "RC-261101-437384-U",
+     "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+     "issue": "November 2026",
+     "amount": 313522,
+     "detail": "28,502 runs × ($0.16 − $0.05)",
+     "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
+     "status": "Proposed: needs Controller approval"
+    }
+   ],
+   "actions": [
+    "Billing Ops: after Controller approval, issue the supplemental invoice for $3,135.22 (November 2026 issue date), linked to RC-261101-437384-U.",
+    "Revenue Accounting: after Controller approval, post the October JE: Dr 1150 / Cr 4010 $3,135.22.",
+    "Billing Ops: correct the Stripe price for Juniper Signal Works, Inc. to $0.16/run before the next usage run."
+   ],
+   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
+   "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22",
+   "monthly": 313522,
+   "priority": "1 · Recurs until fixed",
+   "review": {
+    "key": "2026-10|437384|Usage|Error",
+    "relies": [
+     {
+      "file": "contract_terms.csv",
+      "line": 92,
+      "key": "OF-2026-331:usage_allowance:2026-09-01",
+      "reviewed_by": ""
+     },
+     {
+      "file": "contract_terms.csv",
+      "line": 93,
+      "key": "OF-2026-331:overage_rate:2026-09-01",
+      "reviewed_by": ""
+     }
+    ],
+    "unreviewed": [
+     "OF-2026-331:usage_allowance:2026-09-01",
+     "OF-2026-331:overage_rate:2026-09-01"
     ],
     "terms": "Provisional",
     "decision": "Pending",
@@ -1123,6 +1133,7 @@
    ],
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "title": "Underbilled $526.03 · October platform revenue understated $526.03",
+   "monthly": 100000,
    "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|335780|Platform|Error",
@@ -3341,27 +3352,6 @@
   {
    "finding": "F-01",
    "period": "Oct 2026",
-   "customer": "Juniper Signal Works, Inc.",
-   "ns": "437384",
-   "memo": "2026-10 usage accrual correction",
-   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
-   "status": "Proposed: needs Controller approval",
-   "lines": [
-    {
-     "account": "1150",
-     "debit": 313522,
-     "credit": 0
-    },
-    {
-     "account": "4010",
-     "debit": 0,
-     "credit": 313522
-    }
-   ]
-  },
-  {
-   "finding": "F-02",
-   "period": "Oct 2026",
    "customer": "Cedar Harbor Labs, Inc.",
    "ns": "639373",
    "memo": "2026-10 usage accrual correction",
@@ -3377,6 +3367,27 @@
      "account": "1150",
      "debit": 0,
      "credit": 309680
+    }
+   ]
+  },
+  {
+   "finding": "F-02",
+   "period": "Oct 2026",
+   "customer": "Juniper Signal Works, Inc.",
+   "ns": "437384",
+   "memo": "2026-10 usage accrual correction",
+   "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
+   "status": "Proposed: needs Controller approval",
+   "lines": [
+    {
+     "account": "1150",
+     "debit": 313522,
+     "credit": 0
+    },
+    {
+     "account": "4010",
+     "debit": 0,
+     "credit": 313522
     }
    ]
   },
@@ -3447,19 +3458,6 @@
  "billingDocs": [
   {
    "finding": "F-01",
-   "type": "Supplemental invoice",
-   "customer": "Juniper Signal Works, Inc.",
-   "stripe": "cus_e5ab4c55ca775a",
-   "linked": "RC-261101-437384-U",
-   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
-   "issue": "November 2026",
-   "amount": 313522,
-   "detail": "28,502 runs × ($0.16 − $0.05)",
-   "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
-   "status": "Proposed: needs Controller approval"
-  },
-  {
-   "finding": "F-02",
    "type": "Credit note",
    "customer": "Cedar Harbor Labs, Inc.",
    "stripe": "cus_c34b5d920c411f",
@@ -3469,6 +3467,19 @@
    "amount": -309680,
    "detail": "7,742 runs × $0.40",
    "booking": "Nov: Dr 1150 / Cr 1100 $3,096.80 (reverses the excess release; no second revenue reduction)",
+   "status": "Proposed: needs Controller approval"
+  },
+  {
+   "finding": "F-02",
+   "type": "Supplemental invoice",
+   "customer": "Juniper Signal Works, Inc.",
+   "stripe": "cus_e5ab4c55ca775a",
+   "linked": "RC-261101-437384-U",
+   "service": "2026-10-01 to 2026-11-01 (end-exclusive)",
+   "issue": "November 2026",
+   "amount": 313522,
+   "detail": "28,502 runs × ($0.16 − $0.05)",
+   "booking": "Nov: Dr 1100 / Cr 1150 $3,135.22 (releases the October accrual; no new revenue)",
    "status": "Proposed: needs Controller approval"
   },
   {

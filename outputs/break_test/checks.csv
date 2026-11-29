@@ -37,6 +37,7 @@ C12,Billing,Invoice headers agree to their lines,PASS,124 invoices; subtotal −
 C13,Identity,Every Stripe invoice maps to a Salesforce customer,PASS,All mapped,
 C14,Ledger,Every GL transaction balances,FAIL,"1 unbalanced: JE-c0acb4eefbab5b (RECLASS-OCT-654552, debits − credits = $16.43)",netsuite_gl_detail.csv:94 JE-c0acb4eefbab5b RECLASS-OCT-654552
 C15,Ledger,GL lines available by the close cutoff,PASS,0 line(s) created after cutoff excluded,
+C23,Ledger,"Each Stripe invoice and credit note posts to NetSuite AR once, at the same amount",FAIL,1 document(s) do not tie,stripe_invoices.csv:36 RC-261101-654552-U
 C16,Ledger,"Opening balances: one row per customer for 1100, 1150, 1160 and 2200",PASS,120 rows; 0 with both sides nonzero,
 C17,Ledger,Oct 2026 recognised plan rows join posted GL journals and agree,PASS,30 plan rows agree to GL,
 C18,Ledger,Prior-month usage accruals fully released by this month's invoices,PASS,All customers: opening 1150 equals the usage invoices issued on the 1st,

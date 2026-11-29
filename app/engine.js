@@ -261,6 +261,26 @@ function run(files, config) {
     unbal.length ? `${unbal.length} unbalanced: ${unbal.map(([id, ls]) => `${id} (${ls[0]['Document Number']}, debits − credits = ${fmtUSD(ls.reduce((s, g) => s + cents(g.Debit) - cents(g.Credit), 0))})`).join('; ')}` : `${Object.keys(jr).length} transactions, debits = credits`,
     unbal.flatMap(([id, ls]) => ls.map(g => ev('netsuite_gl_detail.csv', g._line, `${id} ${g['Document Number']}`, `${g['Account Number']} Dr ${g.Debit || 0} Cr ${g.Credit || 0}`))));
   check('C15', 'Ledger', 'GL lines available by the close cutoff', 'PASS', `${glAfter.length} line(s) created after cutoff excluded`);
+  // C23: the Stripe ↔ NetSuite leg, document by document. Each invoice and issued credit note created this month (by cutoff) posts to AR
+  // once, for the same customer and amount; a void credit note posts nothing; no GL line points to a Stripe document missing from the export.
+  const ext = {}; glIn.forEach(g => { const x = g['External Source ID']; if (x) (ext[x] = ext[x] || []).push(g); });
+  const stripeDocs = R('stripe_invoices.csv').filter(i => localDate(i.created) >= ms && epoch(i.created) <= cutoff)
+    .map(i => ({ id: i.id, number: i.number, line: i._line, file: 'stripe_invoices.csv', cust: byStripe[i.customer_id], amt: +i.total, isVoid: false }))
+    .concat(credits.filter(n => localDate(n.created) >= ms && epoch(n.created) <= cutoff)
+    .map(n => ({ id: n.id, number: n.number, line: n._line, file: 'stripe_credit_notes.csv', cust: n.cust, amt: -(+n.amount), isVoid: n.status !== 'issued' })));
+  const tieBad = [];
+  stripeDocs.forEach(d => {
+    const gs = ext[d.id] || [], ar = gs.filter(g => g['Account Number'] === A.ar), txns = new Set(gs.map(g => g['Internal ID']));
+    const arAmt = ar.reduce((t, g) => t + cents(g.Debit) - cents(g.Credit), 0);
+    const why = d.isVoid ? (gs.length ? 'void credit note has NetSuite postings' : '')
+      : !gs.length ? 'no NetSuite posting' : txns.size > 1 ? `${txns.size} NetSuite transactions` : arAmt !== d.amt ? `${A.ar} ${fmtUSD(arAmt)}; Stripe ${fmtUSD(d.amt)}`
+      : d.cust && ar.some(g => g['Customer Internal ID'] !== d.cust.ns) ? 'posted to a different customer' : '';
+    if (why) tieBad.push(ev(d.file, d.line, d.number, why));
+  });
+  const knownDocs = new Set(R('stripe_invoices.csv').map(i => i.id).concat(credits.map(n => n.id)));
+  Object.keys(ext).filter(x => /^(in|cn)_/.test(x) && !knownDocs.has(x)).forEach(x => tieBad.push(ev('netsuite_gl_detail.csv', ext[x][0]._line, x, 'GL line points to a Stripe document that is not in the export')));
+  check('C23', 'Ledger', 'Each Stripe invoice and credit note posts to NetSuite AR once, at the same amount', tieBad.length ? 'FAIL' : 'PASS',
+    tieBad.length ? `${tieBad.length} document(s) do not tie` : `${stripeDocs.filter(d => !d.isVoid).length} Stripe documents created ${ms} to cutoff each post to ${A.ar} once, for the same customer and amount; ${stripeDocs.filter(d => d.isVoid).length} void credit note(s) post nothing`, tieBad);
   const kind = ls => { const a = new Set(ls.map(g => g['Account Number'])), t = ls[0]['Transaction Type'];
     if (a.has(A.contractAsset)) return 'reclass';
     if (a.has(A.platformRev)) return 'platform_recognition';
@@ -396,6 +416,11 @@ function run(files, config) {
       if (dBill < 0) f.billingDocs.push({ type: 'Credit note', customer: c.name, stripe: c.stripe, linked: g.usage.invoice, service: `${ms} to ${me} (end-exclusive)`, issue: NX, amount: dBill,
         detail: `${(billedQty - overUnits).toLocaleString()} runs × ${fmtRate(rate)}`, booking: `${NXa}: Dr ${A.unbilled} / Cr ${A.ar} ${fmtUSD(-dBill)} (reverses the excess release; no second revenue reduction)` });
       if (dBooks) f.jes.push(je(dBooks > 0 ? A.unbilled : A.usageRev, dBooks > 0 ? A.usageRev : A.unbilled, Math.abs(dBooks), c, PL, `${C.period} usage accrual correction`, f.calc));
+      // Cause in billing setup (amendment not loaded, wrong price): the next run repeats the error. Size it at this month's volume.
+      if (uLines.length && why.some(w => w.test === 'T01' || w.test === 'T03')) {
+        const aN = onDay(allowRows, me), rN = onDay(rateRows, me);
+        if (aN && rN) f.monthly = divRound(Math.max(0, units - (+aN.value)) * microUSD(rN.value), 10000) - divRound(Math.max(0, units - (units - lateUnits - billedQty)) * uLines[0].unitMicro, 10000);
+      }
       if (!dBooks) f.actions.push(`No ${MN} JE. The ${MN} accrual already equals contract × metering, so the ${fmtUSD(dBill)} left in ${A.unbilled} after the ${NXa} 1 release clears when the supplemental invoice posts.`);
       amendHere.forEach(d => f.actions.push(`Billing Ops: load ${d.document_id} into Stripe before the next usage run.`));
       if (why.some(w => w.test === 'T03')) f.actions.push(`Billing Ops: correct the Stripe price for ${c.name} to ${fmtRate(rate)}/run before the next usage run.`);
@@ -522,6 +547,11 @@ function run(files, config) {
       if (dBillP > 0) f.billingDocs.push({ type: 'Supplemental invoice', customer: c.name, stripe: c.stripe, linked: '(new line)', service: oneTime.filter(t => t.effective_from < me && ms < t.effective_to_exclusive).map(t => `${t.effective_from} to ${t.effective_to_exclusive}`).join(', ') || `${ms} to ${me}`,
         issue: NX, amount: dBillP, detail: 'Amendment one-time charge', booking: `${NXa}: Dr ${A.ar} / Cr ${A.deferred} ${fmtUSD(dBillP)}` });
       if (dBillP < 0) f.billingDocs.push({ type: 'Credit note', customer: c.name, stripe: c.stripe, linked: '', service: `${ms} to ${me}`, issue: NX, amount: dBillP, detail: 'Platform overbilling', booking: `${NXa}: Dr ${A.deferred} / Cr ${A.ar}` });
+      const nextP = expPeriods.find(p => p.p0 >= me);
+      if (amendHere.length && nextP) {
+        const sumL = ls => ls.reduce((t, l) => t + (+l.amount), 0), hitN = pLines.filter(l => l.ps === nextP.p0 && l.pe === nextP.p1), last = covering[covering.length - 1];
+        f.monthly = nextP.amt - (hitN.length ? sumL(hitN) : last ? sumL(pLines.filter(l => l.ps === last.p0 && l.pe === last.p1)) : 0);
+      }
       if (dRev) f.jes.push(je(dRev > 0 ? A.deferred : A.platformRev, dRev > 0 ? A.platformRev : A.deferred, Math.abs(dRev), c, PL, `${C.period} platform recognition correction`, f.calc));
       if (dReclass) f.jes.push(je(dReclass > 0 ? A.contractAsset : A.deferred, dReclass > 0 ? A.deferred : A.contractAsset, Math.abs(dReclass), c, PL, 'Incremental contract asset reclass',
         `Underlying 2200 after correction ${fmtUSD(underlying)} debit → target 1160 ${fmtUSD(target1160)}; existing 1160 ${fmtUSD(existing1160)}; increment ${fmtUSD(dReclass)}`));
@@ -573,11 +603,12 @@ function run(files, config) {
 
   // ---- order findings: errors by priority, then by size; then open, then explained.
   // Priority 1: the cause is billing setup that repeats on the next run (amendment not loaded, T01; billed price differs from the contract, T03).
+  // Within priority 1, the larger monthly cost of leaving it unfixed comes first.
   // Priority 2: a one-off error that also leaves this month's books wrong (it has a JE). Priority 3: a one-off billing fix; the books are right.
   const rank = { Error: 0, Open: 1, Explained: 2 }, PRIO = { 1: 'Recurs until fixed', 2: 'One-off, books wrong', 3: 'One-off, billing only' };
   const prio = f => f.class !== 'Error' ? 9 : f.why.some(w => w.test === 'T01' || w.test === 'T03') ? 1 : f.jes.length ? 2 : 3;
   findings.forEach(f => { const n = prio(f); f.priority = f.class === 'Error' ? `${n} · ${PRIO[n]}` : f.class === 'Open' ? 'Needs information' : 'No action'; });
-  findings.sort((a, b) => rank[a.class] - rank[b.class] || prio(a) - prio(b) || Math.abs(b.billingCorrection) + sumAdj(b) - (Math.abs(a.billingCorrection) + sumAdj(a)));
+  findings.sort((a, b) => rank[a.class] - rank[b.class] || prio(a) - prio(b) || Math.abs(b.monthly || 0) - Math.abs(a.monthly || 0) || Math.abs(b.billingCorrection) + sumAdj(b) - (Math.abs(a.billingCorrection) + sumAdj(a)));
   findings.forEach((f, i) => f.id = 'F-' + String(i + 1).padStart(2, '0'));
 
   // ======================================================================= human review: R1 (reference lines signed off), R2 (Controller decision)
@@ -702,9 +733,10 @@ function decisionsCSV(r, baseText, edits) {
 const usd = c => (c / 100).toFixed(2);
 function exportsCSV(r) {
   return {
-    'findings.csv': toCSV([['finding','class','priority','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','tests','calculation','actions','evidence','review_status','approver','review_note','decided_at','terms_review','unreviewed_lines']]
+    'findings.csv': toCSV([['finding','class','priority','customer','netsuite_id','component','period','title','billing_correction_usd','rev_4010_adj_usd','rev_4000_adj_usd','reclass_1160_usd','exposure_max_usd','repeats_each_month_if_not_fixed_usd','tests','reasons','calculation','actions','evidence','review_status','approver','review_note','decided_at','terms_review','unreviewed_lines']]
       .concat(r.findings.map(f => [f.id, f.class, f.priority, f.customer, f.ns, f.component, f.period, f.title, usd(f.billingCorrection), usd((f.revenueAdj || {})['4010'] || 0), usd((f.revenueAdj || {})['4000'] || 0), usd(f.reclass || 0),
-        f.exposure ? usd(f.exposure[1]) : '', [...new Set(f.why.map(w => w.test))].join(' '), f.calc || '', f.actions.join(' | '), f.evidence.map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`).join(' | '),
+        f.exposure ? usd(f.exposure[1]) : '', f.monthly != null ? usd(f.monthly) : '', [...new Set(f.why.map(w => w.test))].join(' '), f.why.map(w => `${w.test}: ${w.text}`).join(' | '), f.calc || '', f.actions.join(' | '),
+        [...new Set(f.evidence.concat(f.why.flatMap(w => w.evidence || [])).map(e => `${e.file}${e.line ? ':' + e.line : ''} ${e.key}`))].join(' | '),
         f.review.state, f.review.approver, f.review.note, f.review.decided_at, f.review.terms, f.review.unreviewed.join(' | ')]))),
     'proposed_jes.csv': toCSV([['finding','posting_period','customer_internal_id','customer','account','debit','credit','memo','calculation','status']]
       .concat(r.jes.flatMap(j => j.lines.map(l => [j.finding, j.period, j.ns, j.customer, l.account, l.debit ? usd(l.debit) : '', l.credit ? usd(l.credit) : '', j.memo, j.calc, j.status])))),

@@ -37,6 +37,7 @@ C12,Billing,Invoice headers agree to their lines,PASS,124 invoices; subtotal −
 C13,Identity,Every Stripe invoice maps to a Salesforce customer,PASS,All mapped,
 C14,Ledger,Every GL transaction balances,PASS,"170 transactions, debits = credits",
 C15,Ledger,GL lines available by the close cutoff,PASS,0 line(s) created after cutoff excluded,
+C23,Ledger,"Each Stripe invoice and credit note posts to NetSuite AR once, at the same amount",PASS,"95 Stripe documents created 2026-10-01 to cutoff each post to 1100 once, for the same customer and amount; 1 void credit note(s) post nothing",
 C16,Ledger,"Opening balances: one row per customer for 1100, 1150, 1160 and 2200",PASS,120 rows; 0 with both sides nonzero,
 C17,Ledger,Oct 2026 recognised plan rows join posted GL journals and agree,PASS,30 plan rows agree to GL,
 C18,Ledger,Prior-month usage accruals fully released by this month's invoices,PASS,All customers: opening 1150 equals the usage invoices issued on the 1st,

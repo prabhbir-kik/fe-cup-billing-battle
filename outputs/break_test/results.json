@@ -468,6 +468,21 @@
    "evidence": []
   },
   {
+   "id": "C23",
+   "group": "Ledger",
+   "name": "Each Stripe invoice and credit note posts to NetSuite AR once, at the same amount",
+   "status": "FAIL",
+   "detail": "1 document(s) do not tie",
+   "evidence": [
+    {
+     "file": "stripe_invoices.csv",
+     "line": 36,
+     "key": "RC-261101-654552-U",
+     "detail": "1100 $2,750.22; Stripe $2,291.85"
+    }
+   ]
+  },
+  {
    "id": "C16",
    "group": "Ledger",
    "name": "Opening balances: one row per customer for 1100, 1150, 1160 and 2200",
@@ -851,6 +866,7 @@
    ],
    "calc": "Allowance 37,742 (day-weighted across OF-2026-157 and AM-OF-2026-157); 55,852 − 37,742 = 18,110 runs × $0.40 = $7,244.00 expected. Billed $11,388.00, so credit note $4,144.00. Posted accrual $11,388.00, so October JE $4,144.00.",
    "title": "Overbilled $4,144.00 · October usage revenue overstated $4,144.00",
+   "monthly": -704720,
    "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|639373|Usage|Error",
@@ -1004,6 +1020,7 @@
    ],
    "calc": "Allowance 30,000 (OF-2026-331); 58,502 − 30,000 = 28,502 runs × $0.16 = $4,560.32 expected. Billed $1,425.10, so supplemental invoice $3,135.22. Posted accrual $1,425.10, so October JE $3,135.22.",
    "title": "Underbilled $3,135.22 · October usage revenue understated $3,135.22",
+   "monthly": 313522,
    "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|437384|Usage|Error",
@@ -1183,6 +1200,7 @@
    ],
    "calc": "base $48,000.00/yr × 31/365 = $4,076.71 + increment $12,000.00/yr × 16/365 = $526.03 = $4,602.74 expected revenue. Billing due $4,526.03, billed $4,000.00, so supplemental invoice $526.03. Posted 4000 $4,076.71, so October JE $526.03.",
    "title": "Underbilled $526.03 · October platform revenue understated $526.03",
+   "monthly": 100000,
    "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|335780|Platform|Error",
@@ -1318,6 +1336,7 @@
    ],
    "calc": "Allowance 20,000 (OF-2026-221); 65,837 − 20,000 = 45,837 runs × $0.06 = $2,750.22 expected. Billed $2,291.85, so supplemental invoice $458.37. Posted accrual equals expected, so no October JE.",
    "title": "Underbilled $458.37 · October books already correct",
+   "monthly": 45837,
    "priority": "1 · Recurs until fixed",
    "review": {
     "key": "2026-10|654552|Usage|Error",

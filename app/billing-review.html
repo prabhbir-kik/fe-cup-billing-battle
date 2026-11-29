@@ -256,7 +256,7 @@ function summary(v) {
       </tbody></table></div>
       <p class="sub" style="margin-top:8px">Expected 4010 is contract × de-duplicated metering, net of approved concessions. Expected 4000 is actual service days ÷ 365, base schedule kept and increments added.</p></div>
     <div class="panel"><h3>What needs action</h3>
-      <table><tbody>${results.findings.filter(f => f.class !== 'Explained').map(f => `<tr class="click" data-goto="${f.id}"><td class="mono">${f.id}</td><td>${pill(f.class)}</td><td>${esc(f.customer)}<div class="muted">${f.class === 'Error' ? `Priority ${esc(f.priority)} · ` : ''}${esc(f.title)}</div></td><td>${pill(stateCls(f.review.state), f.review.state)}</td></tr>`).join('')}</tbody></table>
+      <table><tbody>${results.findings.filter(f => f.class !== 'Explained').map(f => `<tr class="click" data-goto="${f.id}"><td class="mono">${f.id}</td><td>${pill(f.class)}</td><td>${esc(f.customer)}<div class="muted">${f.class === 'Error' ? `Priority ${esc(f.priority)} · ` : ''}${esc(f.title)}${f.monthly ? ` · repeats ${f.monthly > 0 ? 'underbilled' : 'overbilled'} ${fmt(Math.abs(f.monthly))} a month if not fixed` : ''}</div></td><td>${pill(stateCls(f.review.state), f.review.state)}</td></tr>`).join('')}</tbody></table>
       <p class="sub" style="margin-top:8px">${results.summary.counts.Explained} differences have a valid explanation and need no action (see Findings).</p></div>
   </div>
   <div class="panel" style="margin-top:14px"><h3>Later-service follow-ups</h3><p class="sub">Found while reviewing ${s.month}. They are outside ${s.month}'s books, so they get no ${s.month} entry.</p>
@@ -281,7 +281,7 @@ function match(v) {
 }
 
 function findingsView(v) {
-  const groups = [['Error', 'Errors: action needed, by priority (1 recurs until fixed · 2 one-off, books wrong · 3 one-off, billing only)'], ['Open', 'Open: evidence needed before any entry'], ['Explained', 'Explained: no action']];
+  const groups = [['Error', 'Errors: action needed, by priority (1 recurs until fixed, largest monthly cost first · 2 one-off, books wrong · 3 one-off, billing only)'], ['Open', 'Open: evidence needed before any entry'], ['Explained', 'Explained: no action']];
   v.innerHTML = groups.map(([cls, label]) => { const fs = results.findings.filter(f => f.class === cls); if (!fs.length) return '';
     return `<h2 style="margin:8px 0">${label}</h2><div class="list">${fs.map(card).join('')}</div>`; }).join('');
 }
@@ -289,7 +289,7 @@ function card(f) {
   const rv = f.review, key = rv.key;
   const adj = Object.entries(f.revenueAdj || {}).filter(([, x]) => x);
   return `<details class="finding ${f.class}" id="${f.id}">
-  <summary><span class="fid">${f.id}</span><span class="ft"><b>${esc(f.customer)} · ${f.component}</b><span class="muted">${f.class === 'Error' ? `Priority ${esc(f.priority)} · ` : ''}${esc(f.title)}</span></span>
+  <summary><span class="fid">${f.id}</span><span class="ft"><b>${esc(f.customer)} · ${f.component}</b><span class="muted">${f.class === 'Error' ? `Priority ${esc(f.priority)} · ` : ''}${esc(f.title)}${f.monthly ? ` · repeats each month if not fixed: ${f.monthly > 0 ? 'underbilled' : 'overbilled'} ${fmt(Math.abs(f.monthly))} at ${results.summary.month} volume` : ''}</span></span>
     <span class="amt">${f.billingCorrection ? (f.billingCorrection > 0 ? 'Bill +' : 'Credit ') + fmt(Math.abs(f.billingCorrection)) : ''}${adj.length ? `<div class="muted">${adj.map(([a, x]) => a + ' ' + (x > 0 ? '+' : '') + fmt(x)).join(' · ')}</div>` : ''}${f.exposure ? `<div class="muted">exposure ≤ ${fmt(f.exposure[1])}</div>` : ''}</span></summary>
   <div class="body">
     <div><h3>Why the sources disagree</h3><ul class="why">${f.why.map(w => `<li><span>${pill('test', w.test)}</span><span>${esc(w.text)}${(w.evidence || []).map(evBtn).join(' ')}</span></li>`).join('')}</ul></div>

@@ -318,7 +318,7 @@ svg text { font-family: var(--font-body); }
       <div>
         <h3>The key numbers have a second witness</h3>
         <ul>
-          <li>45 checks run on every run. Four of them cover the human review.</li>
+          <li>46 checks run on every run. Four of them cover the human review.</li>
           <li>The Python recompute shares no code with the engine. It agrees on 240 of 240 key numbers (usage, platform revenue, 1160) for October and for the faulty test package. Platform billing periods are checked by the engine only.</li>
           <li><code>break_test/</code> injects 5 faults. All 5 fire and mark the run Not ready.</li>
         </ul>
@@ -347,14 +347,14 @@ svg text { font-family: var(--font-body); }
           <thead><tr><th>Check</th><th>What it asks</th><th>Why it matters</th><th>October</th></tr></thead>
           <tbody>
             <tr><td>Quote in the PDF</td><td>Is each quote found word for word in the text of its PDF?</td><td>Neither the parser nor Claude can paraphrase or invent a term.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
-            <tr><td>Value in the quote</td><td>Does the value appear in its own quote as a whole number, for example 0.16 in “$0.16 / excess run”? For a change “from X to Y”, the value must be Y.</td><td>Catches a misread number, even when the quote itself is right. <code>gate1_misread_test.py</code> proves it: 6 misreads, 6 stops.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
+            <tr><td>Value in the quote</td><td>Does the value appear in its own quote as a complete number, for example 0.16 in “$0.16 / excess run” (0.05 would not match)? For a change “from X to Y”, the value must be Y.</td><td>Catches a misread number, even when the quote itself is right. <code>gate1_misread_test.py</code> proves it: 6 misreads, 6 stops.</td><td class="res"><span class="tag ok">pass</span>135 of 135 lines</td></tr>
             <tr><td>Every document covered</td><td>Does each document in the contract register have term lines?</td><td>No order form or amendment can be skipped.</td><td class="res"><span class="tag ok">pass</span>32 of 32 documents</td></tr>
           </tbody></table></div>
         <p class="note">While the build was made, this gate caught a real slip: a quote that joined a word the PDF splits across two lines.</p>
       </div>
 
       <div class="card" id="gate-2">
-        <h3>Gate 2 · Checks on the exports<span class="where">engine · C01–C18 and C22 · runs before any finding</span></h3>
+        <h3>Gate 2 · Checks on the exports<span class="where">engine · C01–C18, C22 and C23 · runs before any finding</span></h3>
         <p>These checks ask whether the supplied files are complete and consistent. A failure marks the run Not ready, and every number on the page is labelled provisional.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it catches</th><th>October</th></tr></thead>
@@ -382,6 +382,7 @@ svg text { font-family: var(--font-body); }
             <tr><td class="id">C16</td><td>Opening balances complete</td><td>A customer missing an opening row for 1100, 1150, 1160 or 2200, or a row with both sides nonzero.</td><td class="res"><span class="tag ok">pass</span>120 rows</td></tr>
             <tr><td class="id">C17</td><td>Revenue plans join the GL</td><td>An October revenue-plan row with no posted journal, or a different amount.</td><td class="res"><span class="tag ok">pass</span>30 of 30 rows</td></tr>
             <tr><td class="id">C18</td><td>September accruals released</td><td>A September usage accrual in 1150 that the October 1 invoices did not fully release. A residual would mean the starting point is wrong.</td><td class="res"><span class="tag ok">pass</span>all 30 customers</td></tr>
+            <tr><td class="id">C23</td><td>Stripe posts to NetSuite</td><td>A Stripe invoice or issued credit note with no AR posting, more than one, a different amount or a different customer; a void credit note that posts; a GL line that points to a Stripe document not in the export.</td><td class="res"><span class="tag ok">pass</span>95 documents; the void credit posts nothing</td></tr>
           </tbody></table></div>
       </div>
 
@@ -449,7 +450,7 @@ svg text { font-family: var(--font-body); }
           <tbody>
             <tr><td>B1 · Deleted one Cedar Harbor Labs usage record (2,618 runs)</td><td class="res"><span class="tag bad">fail</span>C07: 1,923 unique records. C09: Oct 20 differs from its batch control</td></tr>
             <tr><td>B2 · Repeated a record with 2,896 runs instead of 2,396</td><td class="res"><span class="tag bad">fail</span>C06: a conflicting repeat</td></tr>
-            <tr><td>B3 · Lowered Kestrel Bridge's October price from 6¢ to 5¢ a run</td><td class="res"><span class="tag find">finding</span>T03 and T04: underbilled $458.37</td></tr>
+            <tr><td>B3 · Lowered Kestrel Bridge's October price from 6¢ to 5¢ a run</td><td class="res"><span class="tag find">finding</span>T03 and T04: underbilled $458.37. <span class="tag bad">fail</span>C23: the Stripe invoice no longer matches its NetSuite posting</td></tr>
             <tr><td>B4 · Blanked Highwater Studio's product-account mapping</td><td class="res"><span class="tag warn">warning</span>C04 and C05, plus two open items. Nothing is booked</td></tr>
             <tr><td>B5 · Deleted one leg of a reclass journal</td><td class="res"><span class="tag bad">fail</span>C02: 339 GL rows, 340 stated. C14: the journal does not balance</td></tr>
           </tbody></table></div>

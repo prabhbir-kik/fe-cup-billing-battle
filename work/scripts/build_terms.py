@@ -1,8 +1,10 @@
-"""Draft reference/contract_terms.csv from the contract PDFs' extracted text.
+"""Parse the standard order forms into contract_terms.csv rows.
 
-Order forms follow one template, so a deterministic parser reads them.
-Amendments are bespoke; their rows are written below by hand from the PDF text
-(AI-read, quote copied verbatim) and must be reviewed before use.
+Order forms follow one template, so this deterministic parser reads them from the PDF text.
+Amendments are bespoke and are not parsed here: Claude reads each amendment PDF and adds one row
+per term it changes, with the sentence quoted verbatim (see .claude/skills/billing-review/SKILL.md).
+October's amendment rows are in reference/contract_terms.csv, marked "AI-read from PDF (Claude)".
+Usage: python3 -I work/scripts/build_terms.py <text_dir> <contract_register.csv> <out.csv>
 """
 import csv, re, sys, pathlib
 from decimal import Decimal as D
@@ -40,20 +42,6 @@ for p in sorted(text_dir.glob("OF-*.txt")):
     add(doc, "platform_invoice", fee, "USD/invoice", frm, to, f"{q_fee} | {q_bill}", by, freq, anchor)
     add(doc, "usage_allowance", re.search(r"([\d,]+) included", q_allow).group(1).replace(",", ""), "runs/calendar month", frm, to, q_allow, by)
     add(doc, "overage_rate", money(re.search(r"\$([\d.]+)", q_rate).group(1)), "USD/run", frm, to, q_rate, by)
-
-ai = "AI-read from PDF (Claude); quote verbatim"
-# AM-OF-2026-157 Cedar Harbor Labs: changes the allowance only.
-add("AM-OF-2026-157", "usage_allowance", "45000", "runs/calendar month", "2026-10-16", "2027-09-01",
-    "Monthly included workflow runs increase from 30,000 to 45,000 effective October 16, 2026 at 00:00 America/Denver.", ai)
-# AM-OF-2026-164 Meridian Process Systems: platform upgrade.
-add("AM-OF-2026-164", "platform_annual_fee_increment", "12000.00", "USD/year", "2026-10-16", "2027-09-01",
-    "Annual platform subscription rate increases from USD 48,000 to USD 60,000 effective October 16, 2026 at 00:00 America/Denver, for the remainder of the original term.", ai)
-add("AM-OF-2026-164", "platform_invoice", "5000.00", "USD/invoice", "2026-11-01", "2027-09-01",
-    "Monthly platform invoices are USD 5,000.00 from November 2026 through August 2027.", ai, "monthly", "1")
-add("AM-OF-2026-164", "platform_one_time_charge", "526.03", "USD", "2026-10-16", "2026-11-01",
-    "October upgrade catch-up: USD 526.03, using USD 12,000 x 16 / 365, rounded half up. This additional October-service charge may be invoiced separately.", ai)
-add("AM-OF-2026-164", "platform_one_time_charge", "-5.48", "USD", "2027-08-01", "2027-09-01",
-    "The final platform invoice includes a USD 5.48 credit to reconcile the monthly billing convention to that amount.", ai)
 
 with open(out_csv, "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=cols); w.writeheader(); w.writerows(rows)

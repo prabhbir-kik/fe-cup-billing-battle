@@ -1,4 +1,8 @@
-"""Draft reference/approvals.csv from billing_followups.pdf (AI-read by Claude; quotes verbatim).
+"""Record of the first October 2026 draft: the message rows Claude wrote after reading billing_followups.pdf.
+
+Kept for the record only; the monthly run does not use it. The reviewed file is reference/approvals.csv, and
+Gate 1 (verify_reference.py) checks every quote and amount there against the PDF text. For a new month, Claude
+drafts approvals.csv directly from that month's messages (see .claude/skills/billing-review/SKILL.md).
 
 Each row is one message that changes how the review treats a customer or workspace.
 verify_reference.py checks every quote against the PDF text before the engine uses it.
