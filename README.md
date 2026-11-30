@@ -26,7 +26,7 @@ For October, steps 1 and 2 are done. A judge starts at step 3. The last line of 
 | **Four-way match** | 12 tests (T01–T12) for each customer. The billing test compares what the contract and metering support with what Stripe billed. The books test compares it with what NetSuite booked. Both cover usage and the platform billing periods that cover October. | A disagreement becomes a finding. |
 | **Gate 3 · Recompute** | A separate Python program recomputes 240 key numbers from the exports and the PDF text, without the engine or the terms file. Platform billing periods are checked by the engine only. | The run stops. |
 
-Four more checks (C11, C19, C20, C21) follow steps 4 and 5. They never stop the run. They decide which approvals count. `outputs/checks.csv` lists all 46 checks. The flow chart `outputs/billing-battle-flow.html` draws the six steps and explains every check.
+Four more checks (C11, C19, C20, C21) follow steps 4 and 5. They never stop the run. They decide which approvals count. `outputs/checks.csv` lists all 46 checks. The flow chart `outputs/billing-battle-flow.html` shows what is at stake, draws the six steps, lists where people decide and the accounting rules the code applies, and explains every check.
 
 ## Run it
 

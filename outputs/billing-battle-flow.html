@@ -90,6 +90,20 @@ svg a:hover .node rect, svg a:focus-visible .node rect { stroke-width: 2.6; }
 svg a:focus { outline: none; }
 svg a:focus-visible .node rect { stroke: var(--ink); }
 
+.ask { margin: 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 16px; max-width: 80ch; }
+.ask span { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.stat p { margin: 0; }
+.stat .k { font-size: 13px; color: var(--muted); }
+.stat .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; overflow-wrap: anywhere; }
+.stat .d { font-size: 13px; color: var(--muted); }
+.stat.off { border-style: dashed; }
+.stat.off .v { color: var(--muted); }
+.after { color: var(--muted); max-width: 80ch; font-size: 14px; margin: 14px 0 0; }
+.lead.tight { margin-top: 12px; }
+figure h3 { margin: 0; }
+
 .fig1 { display: block; width: 100%; min-width: 1000px; height: auto; }
 .fig2 { display: block; width: 100%; max-width: 1080px; min-width: 820px; height: auto; margin: 0 auto; }
 
@@ -103,6 +117,7 @@ svg text { font-family: var(--font-body); }
 .ll { font-size: 12px; font-weight: 600; fill: var(--ink); }
 .ls { font-size: 11px; fill: var(--muted); }
 .ls.ai { fill: var(--ai); }
+.ls.who { fill: var(--ink); font-weight: 500; }
 .node rect { fill: var(--surface); stroke: var(--node-stroke); stroke-width: 1.2; }
 .node.ai rect { stroke: var(--ai); }
 .node.gate rect { stroke: var(--accent); stroke-width: 1.6; }
@@ -133,8 +148,22 @@ svg text { font-family: var(--font-body); }
     <p class="lead">A parser reads the standard order forms, and Claude reads the amendments and the messages. Code checks what they read and does all of the math. A separate Python program recomputes 240 key numbers. People sign off the terms and approve each finding. Nothing is posted or issued by the build. The review has six steps: 1 Load, 2 Read, 3 Run, 4 Sign off, 5 Approve, 6 Rerun and post. Every check is explained at the end of the page.</p>
   </header>
 
+  <section id="impact">
+    <h2>What is at stake</h2>
+    <blockquote class="ask">“Sales has flagged a customer whose invoice doesn't reflect their amended contract. I don't know whether that's an isolated issue.”<span>Priya, Controller (challenge brief)</span></blockquote>
+    <p class="lead tight">It is not isolated. Checking all 30 customers four ways found five errors at five customers. Three of them appear in no message: Juniper Signal Works' price, Yarrow Ridge's missing usage invoice and Beacon Marsh's late usage.</p>
+    <div class="stats">
+      <div class="stat"><p class="k">Underbilled, October service</p><p class="v">$6,835.53</p><p class="d">4 customers. Billing fixes with November issue dates.</p></div>
+      <div class="stat"><p class="k">Overbilled, October service</p><p class="v">$3,096.80</p><p class="d">Cedar Harbor Labs. A credit note.</p></div>
+      <div class="stat"><p class="k">October revenue, net adjustment</p><p class="v">+$3,638.73</p><p class="d">4010 +$3,112.70 · 4000 +$526.03, plus a 1160 reclass of $526.03</p></div>
+      <div class="stat"><p class="k">Repeats every month until fixed</p><p class="v">3 errors</p><p class="d">At October volume: Cedar Harbor overbilled $6,000.00, Juniper underbilled $3,135.22, Meridian underbilled $1,000.00</p></div>
+      <div class="stat off"><p class="k">Not booked: owner unverified</p><p class="v">$0.00–$19,904.80</p><p class="d">49,762 runs on one workspace, kept apart from the confirmed corrections</p></div>
+    </div>
+    <p class="after">Today the team checks the invoice register, compares totals with the prior month and spot-checks large customers (challenge brief). That does not connect what each customer agreed to, used, was billed and was booked. The process below does, for every customer, every month.</p>
+  </section>
+
   <section>
-    <h2>Monthly run</h2>
+    <h2>The ideal process: six steps</h2>
     <figure>
       <div class="scroll">
         <svg class="fig1" viewBox="0 0 1300 550" role="img" aria-label="The monthly run in six steps across four lanes. Step 1, Load: the reviewer puts the month's package in its own folder. Step 2, Read: a parser and Claude draft contract terms and message approvals with verbatim quotes. Step 3, Run: code runs Gate 1, which stops the run if a quote is not in its PDF; Gate 2, which marks the run Not ready if a data check fails; the four-way match, which produces findings; and Gate 3, which stops the run if the Python recompute disagrees. Step 4, Sign off: the reviewer signs off the terms behind the findings (R1). Step 5, Approve: the Controller approves each finding or sends it back (R2). Step 6, Rerun and post: the reviewer reruns, books the approved October JEs and issues the approved November billing documents. Next month uses the same code with new exports.">
@@ -165,14 +194,18 @@ svg text { font-family: var(--font-body); }
           <text class="col" x="1095" y="26">STEPS 4–6 · REVIEW AND POST</text>
 
           <!-- lane labels -->
-          <text class="ll" x="14" y="99">Reviewer</text>
+          <text class="ll" x="14" y="92">Reviewer</text>
+          <text class="ls who" x="14" y="107">decides: are the</text>
+          <text class="ls who" x="14" y="121">terms read right?</text>
           <text class="ll" x="14" y="201">Claude</text>
           <text class="ls ai" x="14" y="216">reads, never</text>
           <text class="ls ai" x="14" y="230">calculates</text>
           <text class="ll" x="14" y="325">Code</text>
           <text class="ls" x="14" y="340">same result</text>
           <text class="ls" x="14" y="354">every run</text>
-          <text class="ll" x="14" y="459">Controller</text>
+          <text class="ll" x="14" y="452">Controller</text>
+          <text class="ls who" x="14" y="467">decides: approve</text>
+          <text class="ls who" x="14" y="481">each fix?</text>
 
           <!-- intake -->
           <path class="edge" d="M241 95 H315 V177" marker-end="url(#f1a)"/>
@@ -220,7 +253,7 @@ svg text { font-family: var(--font-body); }
           <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">6 · Rerun + post</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
         </svg>
       </div>
-      <figcaption>Three gates stand between the documents and a finding. Two sign-offs, by two different people, stand between a finding and the books. Claude never produces a number that reaches a finding or a JE. Select a gate or step 4 or 5 to jump to its checks.</figcaption>
+      <figcaption>Claude reads and code calculates; people make the judgment calls. Three gates stand between the documents and a finding. Two sign-offs, by two different people, stand between a finding and the books. Claude never produces a number that reaches a finding or a JE. Select a gate or step 4 or 5 to jump to its checks.</figcaption>
       <ul class="legend">
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge" x1="0" y1="5" x2="40" y2="5"/></svg>hand-off</li>
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge go" x1="0" y1="5" x2="40" y2="5"/></svg>gate passed</li>
@@ -229,6 +262,39 @@ svg text { font-family: var(--font-body); }
         <li><svg viewBox="0 0 40 10" aria-hidden="true"><line class="edge loop" x1="0" y1="5" x2="40" y2="5"/></svg>next month</li>
       </ul>
     </figure>
+  </section>
+
+  <section id="judgment">
+    <h2>Where judgment sits</h2>
+    <div class="stack">
+      <figure>
+        <h3>People decide</h3>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>Who</th><th>Decides</th><th>October</th><th>Until they decide</th></tr></thead>
+          <tbody>
+            <tr><td>Reviewer · step 4 (R1)</td><td>Is each term read right: the term, value, unit and dates?</td><td>31 lines: every line a finding relies on, and every line Claude read</td><td>The finding is Provisional and cannot be approved</td></tr>
+            <tr><td>Controller · step 5 (R2)</td><td>Approve or reject each finding, or ask for more. Must not be the reviewer.</td><td>5 errors and 1 open item</td><td>Every JE and billing document stays Proposed</td></tr>
+            <tr><td>Controller · in the messages</td><td>Is a concession or credit approved?</td><td>Zephyr Grove's $100 is approved (MSG-2026-109). Willow Passage's $250 is only requested (MSG-2026-132).</td><td>A request has no effect</td></tr>
+            <tr><td>Product Operations</td><td>Who owns workspace pa_676b6b455e0887?</td><td>49,762 runs with no verified owner (MSG-2026-131)</td><td>No invoice and no JE. The exposure is shown as a range.</td></tr>
+            <tr><td>Billing and Sales</td><td>Fix the billing setup before the Dec 1 run</td><td>Load both amendments. Correct Juniper's price to $0.16.</td><td>The priority 1 errors repeat on November service</td></tr>
+          </tbody></table></div>
+      </figure>
+      <figure>
+        <h3>Accounting judgment the code applies</h3>
+        <div class="scroll"><table class="outcomes">
+          <thead><tr><th>Rule</th><th>October example</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>A billing fix is not always a revenue fix. Billing and books are tested separately.</td><td>Beacon Marsh: 1,000 runs arrived after the Nov 1 invoice, but the Nov 5 accrual already includes them.</td><td>A $100.00 supplemental invoice and no October JE</td></tr>
+            <tr><td>A mid-month amendment is weighted by days.</td><td>Cedar Harbor: allowance 30,000 → 45,000 from Oct 16</td><td>October allowance 37,742 runs. Overbilled $3,096.80.</td></tr>
+            <tr><td>Platform revenue is service days ÷ 365, base kept and increment added. An invoice amount is not revenue.</td><td>Meridian: $48K → $60K a year from Oct 16</td><td>$526.03 of October revenue, and a $526.03 catch-up invoice</td></tr>
+            <tr><td>Only the increment over the existing contract-asset reclass is proposed. Customers are never netted.</td><td>Meridian</td><td>1160 reclass of $526.03</td></tr>
+            <tr><td>Only issued credit notes and Controller-approved concessions count.</td><td>Zephyr Grove's approved $100, Alder Fieldworks' void credit, Willow Passage's request</td><td>Zephyr's $100 counts once. The other two have no effect.</td></tr>
+            <tr><td>Usage is added up across a customer's verified product accounts before one allowance.</td><td>Silver Current and Timberline Insights: two accounts each</td><td>Billing agrees. No finding.</td></tr>
+            <tr><td>Usage with no verified owner is never billed or booked, and never assigned by elimination.</td><td>Workspace pa_676b6b455e0887</td><td>$0.00 to $19,904.80, kept apart from the confirmed corrections</td></tr>
+            <tr><td>Billing documents get November issue dates. October-service JEs post to October.</td><td>All five errors</td><td>A November credit note reduces AR and 1150, not revenue a second time</td></tr>
+          </tbody></table></div>
+      </figure>
+    </div>
   </section>
 
   <section>
