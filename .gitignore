@@ -13,3 +13,4 @@ LOOM_SCRIPT.md
 
 # Local Python environment for reading new PDFs
 .venv/
+loom/
