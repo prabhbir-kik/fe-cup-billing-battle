@@ -104,6 +104,13 @@ svg a:focus-visible .node rect { stroke: var(--ink); }
 .lead.tight { margin-top: 12px; }
 figure h3 { margin: 0; }
 
+.where-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.where-tag.claude { color: var(--ai); }
+.where-tag.app { color: var(--accent); }
+.where-tag.plain { color: var(--muted); }
+.where-tag.ext { color: var(--ok); }
+.outcomes td.step { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; color: var(--muted); }
+
 .fig1 { display: block; width: 100%; min-width: 1000px; height: auto; }
 .fig2 { display: block; width: 100%; max-width: 1080px; min-width: 820px; height: auto; margin: 0 auto; }
 
@@ -159,6 +166,23 @@ svg text { font-family: var(--font-body); }
       <div class="stat"><p class="k">Repeats every month until fixed</p><p class="v">3 errors</p><p class="d">At October volume: Cedar Harbor overbilled $6,000.00, Juniper underbilled $3,135.22, Meridian underbilled $1,000.00</p></div>
     </div>
     <p class="after">Today the team checks the invoice register, compares totals with the prior month and spot-checks large customers (challenge brief). That does not connect what each customer agreed to, used, was billed and was booked. The process below does, for every customer, every month.</p>
+  </section>
+
+  <section id="practice">
+    <h2>In practice: one month-end</h2>
+    <p class="lead tight">Three places, in this order: Claude Code prepares and runs the review, the browser app is where people review and approve, and NetSuite and Stripe are where people post. The review works from the exports. It never connects to a live system and never posts anything.</p>
+    <figure style="margin-top:16px">
+      <div class="scroll"><table class="outcomes">
+        <thead><tr><th>Step</th><th>When</th><th>Who</th><th>Where</th><th>What they do</th><th>What comes out</th></tr></thead>
+        <tbody>
+          <tr><td class="step">1</td><td>After the billing run and the close cutoff</td><td>Revenue accountant</td><td><span class="where-tag plain">A month folder</span></td><td>Put the month's exports, new contracts and messages in a new month folder.</td><td>The month's package, untouched</td></tr>
+          <tr><td class="step">2–3</td><td>Same day</td><td>Revenue accountant</td><td><span class="where-tag claude">Claude Code</span></td><td>Ask <i>“Run the billing review on months/2026-11.”</i> Claude reads only the new documents, then runs <code>sh run.sh</code>: the three gates and the four-way match, in seconds.</td><td>Findings, proposed JEs and billing corrections, follow-ups. Or the checks that failed, to fix and rerun.</td></tr>
+          <tr><td class="step">4</td><td>Next</td><td>Revenue accountant</td><td><span class="where-tag app">Browser app</span></td><td>Read each finding and its evidence. Sign off the extracted lines that need it, each against its PDF.</td><td>Signed-off terms</td></tr>
+          <tr><td class="step">5</td><td>Next</td><td>Controller</td><td><span class="where-tag app">Browser app</span></td><td>Approve or reject each finding, or ask for more. Must not be the person who signed off its terms.</td><td>Decisions</td></tr>
+          <tr><td class="step">6</td><td>Then</td><td>Revenue accountant</td><td><span class="where-tag plain">Terminal</span></td><td>Run <code>sh run.sh</code> again.</td><td>Only approved items read “Approved by”</td></tr>
+          <tr><td class="step">6</td><td>Then</td><td>Accounting and Billing Ops</td><td><span class="where-tag ext">NetSuite and Stripe</span></td><td>Book the approved October JEs. Issue the approved November invoices and credit notes. Send each follow-up to its owner.</td><td>Books and billing corrected</td></tr>
+        </tbody></table></div>
+    </figure>
   </section>
 
   <section>
