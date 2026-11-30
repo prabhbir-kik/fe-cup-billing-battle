@@ -267,10 +267,10 @@ svg text { font-family: var(--font-body); }
           <!-- nodes -->
           <g class="node"><rect x="129" y="67" width="112" height="56" rx="6"/><text class="t" x="185" y="91">1 · Load</text><text class="s" x="185" y="108">package, own folder</text></g>
           <g class="node ai"><rect x="259" y="177" width="112" height="56" rx="6"/><text class="t" x="315" y="201">2 · Read</text><text class="s" x="315" y="218">contracts + messages</text></g>
-          <a href="#gate-1" aria-label="Gate 1 checks"><g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311">Gate 1 · Quotes</text><text class="s" x="445" y="328">167 checks</text></g></a>
+          <a href="#gate-1" aria-label="Gate 1 checks"><g class="node gate"><rect x="389" y="287" width="112" height="56" rx="6"/><text class="t" x="445" y="311" style="font-size:11px">Gate 1 · Contract</text><text class="s" x="445" y="328">167 checks</text></g></a>
           <a href="#gate-2" aria-label="Gate 2 checks"><g class="node gate"><rect x="519" y="287" width="112" height="56" rx="6"/><text class="t" x="575" y="311">Gate 2 · Data</text><text class="s" x="575" y="328">42 checks</text></g></a>
           <a href="#match-tests" aria-label="Four-way match tests"><g class="node"><rect x="649" y="287" width="112" height="56" rx="6"/><text class="t" x="705" y="311">Four-way match</text><text class="s" x="705" y="328">12 tests per customer</text></g></a>
-          <a href="#gate-3" aria-label="Gate 3 recompute"><g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311" style="font-size:11px">Gate 3 · Recompute</text><text class="s" x="835" y="328">240 numbers</text></g></a>
+          <a href="#gate-3" aria-label="Gate 3 math check"><g class="node gate"><rect x="779" y="287" width="112" height="56" rx="6"/><text class="t" x="835" y="311">Gate 3 · Math</text><text class="s" x="835" y="328">240 numbers</text></g></a>
           <a href="#review" aria-label="Sign-off checks"><g class="node"><rect x="909" y="67" width="112" height="56" rx="6"/><text class="t" x="965" y="91">4 · Sign off</text><text class="s" x="965" y="108">31 lines (R1)</text></g></a>
           <a href="#review" aria-label="Approval checks"><g class="node"><rect x="1039" y="427" width="112" height="56" rx="6"/><text class="t" x="1095" y="451">5 · Approve</text><text class="s" x="1095" y="468">each finding (R2)</text></g></a>
           <g class="node out"><rect x="1169" y="67" width="112" height="56" rx="6"/><text class="t" x="1225" y="91">6 · Rerun + post</text><text class="s" x="1225" y="108">Oct JEs · Nov bills</text></g>
@@ -429,7 +429,7 @@ svg text { font-family: var(--font-body); }
     <div class="stack" style="margin-top:16px">
 
       <div class="card" id="gate-1">
-        <h3>Gate 1 · Quotes<span class="where">verify_reference.py · 167 checks · runs before the engine</span></h3>
+        <h3>Gate 1 · Contract check<span class="where">verify_reference.py · 167 checks · runs before the engine</span></h3>
         <p>In step 2, a parser and Claude read the PDFs and write each contract term and message to a CSV, with the page and the exact words relied on. This script checks that work against the PDF text. One failure stops the run.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>Check</th><th>What it asks</th><th>Why it matters</th><th>October</th></tr></thead>
@@ -442,7 +442,7 @@ svg text { font-family: var(--font-body); }
       </div>
 
       <div class="card" id="gate-2">
-        <h3>Gate 2 · Data checks<span class="where">engine · 42 checks: C01–C10, C12–C18, C22 and C23 · runs before any finding</span></h3>
+        <h3>Gate 2 · Data check<span class="where">engine · 42 checks: C01–C10, C12–C18, C22 and C23 · runs before any finding</span></h3>
         <p>These checks ask whether the supplied files are complete and consistent. A failure marks the run Not ready, and every number on the page is labelled provisional.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>ID</th><th>Check</th><th>What it catches</th><th>October</th></tr></thead>
@@ -498,7 +498,7 @@ svg text { font-family: var(--font-body); }
       </div>
 
       <div class="card" id="gate-3">
-        <h3>Gate 3 · Recompute<span class="where">oracle_check.py · 240 numbers · runs after the engine</span></h3>
+        <h3>Gate 3 · Math check<span class="where">oracle_check.py · 240 numbers · runs after the engine</span></h3>
         <p>A second program, written separately in Python, recomputes the numbers from the CSVs and the PDF text. It does not use the engine or Claude's term file. If any number differs, the run stops.</p>
         <div class="scroll"><table class="outcomes">
           <thead><tr><th>Number recomputed</th><th class="n">Compared</th><th>Note</th></tr></thead>

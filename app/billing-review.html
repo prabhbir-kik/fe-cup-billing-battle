@@ -42,6 +42,9 @@ header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; j
 .pick label { font-weight: 600; }
 .pick input[type=file] { font: inherit; color: var(--muted); max-width: 100%; }
 .pick small { color: var(--muted); }
+.pkg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.pkg[hidden] { display: none; }
+.pkg button { padding: 9px 18px; font-weight: 600; }
 button, .btn { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
@@ -125,7 +128,11 @@ dialog .db { padding: 12px 16px; max-height: 70vh; overflow: auto; }
 
   <section class="panel" aria-labelledby="loadH">
     <h2 id="loadH">1. Load the month</h2>
-    <p class="sub" style="margin-bottom:12px">Choose the <code>source</code> folder and the <code>reference</code> folder. If the browser asks "Upload files to this site?", say yes: the page reads the files in this browser only. Nothing is sent anywhere or changed.</p>
+    <div id="pkgRow" class="pkg" hidden>
+      <button id="pkgLoad" class="primary"></button>
+      <span class="sub" id="pkgNote"></span>
+    </div>
+    <p class="sub" style="margin-bottom:12px" id="pickNote">Choose the <code>source</code> folder and the <code>reference</code> folder. If the browser asks "Upload files to this site?", say yes: the page reads the files in this browser only. Nothing is sent anywhere or changed.</p>
     <div class="load">
       <div class="pick"><label for="exportsPick">Exports folder</label><input id="exportsPick" type="file" webkitdirectory directory multiple><small>The 12 CSV exports, for example <code>source/</code></small></div>
       <div class="pick"><label for="refPick">Reference folder</label><input id="refPick" type="file" webkitdirectory directory multiple><small><code>contract_terms.csv</code>, <code>approvals.csv</code>, <code>decisions.csv</code>, <code>run_config.json</code></small></div>
@@ -139,6 +146,8 @@ dialog .db { padding: 12px 16px; max-height: 70vh; overflow: auto; }
 <dialog id="rowDlg"><div class="dh"><h3 id="dlgTitle">Source row</h3><button id="dlgClose">Close</button></div><div class="db" id="dlgBody"></div></dialog>
 
 <script src="engine.js"></script>
+<!-- October's source/ and reference/ files, copied by run.sh so the page can load them with one click. -->
+<script src="october-package.js"></script>
 <script>
 (function () {
 'use strict';
@@ -157,8 +166,31 @@ const stateCls = s => ({ 'Needs information': 'NeedsInfo', 'n/a': 'na' }[s] || s
 const editCount = () => Object.keys(edits.terms).length + Object.keys(edits.appr).length + Object.keys(edits.dec).length;
 const saveEdits = () => { if (editsFor) store.set('edits|' + editsFor, edits); };
 
+// The packaged month and picked folders are never mixed: picking a folder after loading the package starts again.
+// loadId makes a folder that is still being read when the package loads (or another folder is picked) drop its files.
+const PKG = window.BILLING_PACKAGE; let fromPkg = false, loadId = 0;
+const clearFiles = () => { Object.keys(files).forEach(k => delete files[k]); results = null; $('#out').innerHTML = '<div class="empty">No results yet. Load the exports and the reference files to run the review.</div>'; };
+if (PKG) {
+  $('#pkgRow').hidden = false;
+  $('#pkgLoad').textContent = `Load the ${PKG.label} package`;
+  $('#pkgNote').innerHTML = `The files in <code>${esc(PKG.exports)}/</code> and <code>${esc(PKG.reference)}/</code> as of the last <code>sh run.sh</code>. No folder picking needed.`;
+  $('#pickNote').innerHTML = `For another month, or after you change <code>${esc(PKG.exports)}/</code> or <code>${esc(PKG.reference)}/</code> without rerunning, choose the two folders instead. If the browser asks "Upload files to this site?", say yes: the page reads the files in this browser only. Nothing is sent anywhere or changed.`;
+  $('#pkgLoad').addEventListener('click', () => {
+    loadId++; clearFiles(); ['#exportsPick', '#refPick'].forEach(id => { $(id).value = ''; });
+    Object.keys(PKG.files).forEach(n => { if (NEED.includes(n) || OPT.includes(n)) files[n] = PKG.files[n]; });
+    fromPkg = true; status();
+    if (results) $('#loadState').innerHTML = `Loaded the ${esc(PKG.label)} package (${Object.keys(files).length} files from <code>${esc(PKG.exports)}/</code> and <code>${esc(PKG.reference)}/</code>).`;
+  });
+}
 async function take(list) {
-  for (const f of list) { const n = f.name; if (NEED.includes(n) || OPT.includes(n)) files[n] = await f.text(); }
+  const id = ++loadId;
+  if (fromPkg) { fromPkg = false; clearFiles(); }
+  const got = {};
+  for (const f of list) { const n = f.name; if (NEED.includes(n) || OPT.includes(n)) got[n] = await f.text(); }
+  if (id !== loadId) return;
+  Object.assign(files, got); status();
+}
+function status() {
   const have = NEED.filter(n => n in files), miss = NEED.filter(n => !(n in files));
   const REF = ['contract_terms.csv', 'approvals.csv', 'run_config.json'];
   const needRef = miss.some(n => REF.includes(n)), needExp = miss.some(n => !REF.includes(n));

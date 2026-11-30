@@ -21,10 +21,10 @@ For October, steps 1 and 2 are done. A judge starts at step 3. The last line of 
 
 | Stage | What it checks | If it fails |
 |---|---|---|
-| **Gate 1 · Quotes** | Each sentence is word for word in the text of its PDF. Each value is in its sentence as a complete number (0.16 matches "$0.16"; 0.05 does not). For a change "from X to Y", the value must be Y. 167 checks. | The run stops. |
-| **Gate 2 · Data checks** | 42 checks that the exports are complete and consistent: row counts against START_HERE, duplicates, late records, mappings, batch controls, GL balance, opening balances, and each Stripe document's posting to NetSuite. | The run finishes but is **Not ready**. Every JE and billing document says "do not post". |
+| **Gate 1 · Contract check** | Each sentence is word for word in the text of its PDF. Each value is in its sentence as a complete number (0.16 matches "$0.16"; 0.05 does not). For a change "from X to Y", the value must be Y. 167 checks. | The run stops. |
+| **Gate 2 · Data check** | 42 checks that the exports are complete and consistent: row counts against START_HERE, duplicates, late records, mappings, batch controls, GL balance, opening balances, and each Stripe document's posting to NetSuite. | The run finishes but is **Not ready**. Every JE and billing document says "do not post". |
 | **Four-way match** | 12 tests (T01–T12) for each customer. The billing test compares what the contract and metering support with what Stripe billed. The books test compares it with what NetSuite booked. Both cover usage and the platform billing periods that cover October. | A disagreement becomes a finding. |
-| **Gate 3 · Recompute** | A separate Python program recomputes 240 key numbers from the exports and the PDF text, without the engine or the terms file. Platform billing periods are checked by the engine only. | The run stops. |
+| **Gate 3 · Math check** | A separate Python program recomputes 240 key numbers from the exports and the PDF text, without the engine or the terms file. Platform billing periods are checked by the engine only. | The run stops. |
 
 Four more checks (C11, C19, C20, C21) follow steps 4 and 5. They never stop the run. They decide which approvals count. `outputs/checks.csv` lists all 46 checks. The flow chart `outputs/billing-battle-flow.html` shows what is at stake, draws the six steps, lists where people decide and the accounting rules the code applies, and explains every check.
 
@@ -55,7 +55,7 @@ Claude never signs off a line, never approves a finding and never edits an expor
 | 1 | Gate 1 or Gate 3 stopped the run. |
 | 2 | No JavaScript runtime. Macs have one built in. On Linux, install Node. |
 
-**In a browser (Mac or Windows, nothing to install).** Open `app/billing-review.html`. Choose the `source` folder, then the `reference` folder. The page runs the same engine, so it runs Gate 2 and the four-way match, but not Gate 1 or Gate 3. Run `sh run.sh` before anyone books an entry. The tabs are Summary, Four-way match, Findings, Review terms, Proposed fixes and Checks.
+**In a browser (Mac or Windows, nothing to install).** Open `app/billing-review.html` and click **Load the October 2026 package**. The button loads `app/october-package.js`, a copy of `source/` and `reference/` that `sh run.sh` rebuilds on every October run. For another month, or after you change `reference/` without rerunning, choose the exports folder and the reference folder instead. The page runs the same engine, so it runs Gate 2 and the four-way match, but not Gate 1 or Gate 3. Run `sh run.sh` before anyone books an entry. The tabs are Summary, Four-way match, Findings, Review terms, Proposed fixes and Checks.
 
 ## October 2026 results
 
@@ -98,7 +98,7 @@ The files in `outputs/` are `findings.csv`, `proposed_jes.csv`, `proposed_billin
 The code does not do the review. It enforces it.
 
 4. **Sign off (reviewer).** Open the app and go to **Review terms**. Enter your initials. The tab lists the 31 lines that need sign-off: every line a finding relies on, and every line Claude read. The other 104 lines are parser-read terms of customers whose four sources agree, and Gates 1 and 3 cover them. For each line, open the PDF link, check the term, value and dates, and tick the box. Download the changed file from the yellow banner and replace it in `reference/`.
-5. **Approve (Controller, a different person).** Reload the app. On each finding, choose a decision and enter your initials. Download `decisions.csv` from the banner and replace it in `reference/`.
+5. **Approve (Controller, a different person).** Run `sh run.sh` so the October package holds the new file, then reload the app and load the month. On each finding, choose a decision and enter your initials. Download `decisions.csv` from the banner and replace it in `reference/`.
 6. **Rerun and post (reviewer).** Run `sh run.sh` again. A JE or billing document shows **Approved by XX on date** only when all four rules hold. Book those JEs to October and issue those documents with a November date.
 
 | Rule | If it fails |
@@ -164,7 +164,7 @@ Each price has more than one witness. T03 compares the contract with Stripe. T04
 - `source/`: the October package, untouched (step 1).
 - `reference/`: the reviewed inputs: contract terms, message approvals, Controller decisions and `run_config.json` (steps 2, 4 and 5).
 - `run.sh`: the one command (step 3).
-- `app/`: `billing-review.html` (the review page), `engine.js` (the engine) and `cli.js` (runs the engine from the command line).
+- `app/`: `billing-review.html` (the review page), `engine.js` (the engine), `cli.js` (runs the engine from the command line) and `october-package.js` (October's `source/` and `reference/` files for the page's Load button; built by `work/scripts/build_app_package.py`, which `run.sh` calls).
 - `outputs/`: the October results and the flow chart page.
 - `work/scripts/`: the gates, the recompute, the tests, the order-form parser (`build_terms.py`) and the PDF text extractor. `work/contract_text/` and `work/source_text/` hold October's PDF text. `work/explore/` holds the one-off data profiling scripts and the record of Claude's first October message draft.
 - `break_test/`: the package with 5 injected faults.

@@ -3,10 +3,10 @@
 #   sh run.sh [exports_dir] [reference_dir] [out_dir] [text_dir]      defaults: source reference outputs work
 #   text_dir holds the text extracted from that month's PDFs (contracts and billing_followups). One folder per month,
 #   for example: sh run.sh months/2026-11/exports months/2026-11/reference months/2026-11/outputs months/2026-11/text
-# Gate 1 · Quotes       every extracted value is in its verbatim quote, and every quote is in its PDF's text. Fails: stop.
-# Gate 2 · Data checks  the engine's completeness and ledger checks, then the four-way match -> results.json + CSVs.
-#                       Fails: the run finishes but is NOT READY.
-# Gate 3 · Recompute    a separate Python program recomputes 240 key numbers. Differs: stop.
+# Gate 1 · Contract check  every extracted value is in its verbatim quote, and every quote is in its PDF's text. Fails: stop.
+# Gate 2 · Data check      the engine's completeness and ledger checks, then the four-way match -> results.json + CSVs.
+#                          Fails: the run finishes but is NOT READY.
+# Gate 3 · Math check      a separate Python program recomputes 240 key numbers. Differs: stop.
 # Exit codes: 0 = ready; 3 = finished but NOT READY (numbers are provisional); 1 = Gate 1 or Gate 3 stopped the run;
 #             2 = no JavaScript runtime found.
 set -u
@@ -16,10 +16,15 @@ mkdir -p "$OUT"
 JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc
 if command -v node >/dev/null 2>&1; then RUNJS="node app/cli.js"; elif [ -x "$JSC" ]; then RUNJS="$JSC app/engine.js app/cli.js --"; else echo "Needs node, or macOS (built-in jsc). Or open app/billing-review.html in a browser."; exit 2; fi
 
-echo "Gate 1 · Quotes: every extracted term and message against the text of its PDF ($TXT/)"
+echo "Gate 1 · Contract check: every extracted term and message against the text of its PDF ($TXT/)"
 python3 -I work/scripts/verify_reference.py "$TXT" "$EXP/contract_register.csv" "$REF/contract_terms.csv" "$REF/approvals.csv" "$OUT/reference_verification.csv" || { echo "STOP at Gate 1: a quote or value does not match its PDF. Fix the line in $REF/ and rerun."; exit 1; }
 
-echo "Gate 2 · Data checks, then the four-way match ($EXP/)"
+# October only: copy source/ and reference/ into app/october-package.js, so the review page loads them with one click.
+if [ "$EXP" = source ] && [ "$REF" = reference ]; then
+  python3 -I work/scripts/build_app_package.py source reference app/october-package.js >/dev/null || echo "     Note: app/october-package.js was not rebuilt. In the review page, choose the two folders instead."
+fi
+
+echo "Gate 2 · Data check, then the four-way match ($EXP/)"
 $RUNJS "$EXP" "$REF" json > "$OUT/results.json" || exit 1
 rm -f "$OUT/proposed_october_jes.csv"   # renamed to proposed_jes.csv
 for f in summary.csv findings.csv proposed_jes.csv proposed_billing_corrections.csv four_way_match.csv checks.csv followups.csv unverified_usage_scenarios.csv; do
@@ -43,7 +48,7 @@ sys.exit(10 if not s["ready"] else 11 if done else 0)
 PY
 STATE=$?
 
-echo "Gate 3 · Recompute: a separate Python program, from the exports and the PDF text (not the engine or contract_terms.csv)"
+echo "Gate 3 · Math check: a separate Python program recomputes, from the exports and the PDF text (not the engine or contract_terms.csv)"
 python3 -I work/scripts/oracle_check.py "$EXP" "$TXT" "$OUT/results.json" "$OUT/oracle_comparison.csv" "$REF/run_config.json" || { echo "STOP at Gate 3: the engine and the recompute differ. See $OUT/oracle_comparison.csv."; exit 1; }
 case "$STATE" in
   0)  echo "Done. Ready: all three gates passed. Results in $OUT/."

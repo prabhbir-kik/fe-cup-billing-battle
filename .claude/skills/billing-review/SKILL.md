@@ -34,9 +34,9 @@ October's are already read. Skip this step for October.
 
 ## Step 3 · Run
 Run `sh run.sh` for October, or `sh run.sh months/<YYYY-MM>/exports months/<YYYY-MM>/reference months/<YYYY-MM>/outputs months/<YYYY-MM>/text` for any other month.
-- Gate 1 · Quotes stops the run if any quote is not verbatim in its source, or any value is not in its quote.
-- Gate 2 · Data checks, then the four-way match: writes `outputs/results.json` and the CSVs. A failed data check marks the run NOT READY.
-- Gate 3 · Recompute stops the run if the independent recompute differs.
+- Gate 1 · Contract check stops the run if any quote is not verbatim in its source, or any value is not in its quote.
+- Gate 2 · Data check, then the four-way match: writes `outputs/results.json` and the CSVs. A failed data check marks the run NOT READY.
+- Gate 3 · Math check stops the run if the independent recompute differs.
 - Exit code 3 means the run finished but is NOT READY: report the failing checks it printed and **do not** present the findings as final. Every JE then says "Not ready: do not post" and no approval counts. Exit code 1 means Gate 1 or Gate 3 stopped the run.
 
 ## Report
