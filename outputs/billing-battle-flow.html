@@ -151,7 +151,7 @@ svg text { font-family: var(--font-body); }
   <section id="impact">
     <h2>What is at stake</h2>
     <blockquote class="ask">“Sales has flagged a customer whose invoice doesn't reflect their amended contract. I don't know whether that's an isolated issue.”<span>Priya, Controller (challenge brief)</span></blockquote>
-    <p class="lead tight">It is not isolated. Checking all 30 customers four ways found five errors at five customers. Three of them appear in no message: Juniper Signal Works' price, Yarrow Ridge's missing usage invoice and Beacon Marsh's late usage.</p>
+    <p class="lead tight">It is not isolated. Checking all 30 customers four ways found five errors at five customers. Nobody had flagged three of them. No Sales, Billing or Controller message mentions Juniper Signal Works' price, Yarrow Ridge's missing usage invoice or Beacon Marsh's late usage. The data alone found them.</p>
     <div class="stats">
       <div class="stat"><p class="k">Underbilled, October service</p><p class="v">$6,835.53</p><p class="d">4 customers. Billing fixes with November issue dates.</p></div>
       <div class="stat"><p class="k">Overbilled, October service</p><p class="v">$3,096.80</p><p class="d">Cedar Harbor Labs. A credit note.</p></div>
@@ -274,7 +274,6 @@ svg text { font-family: var(--font-body); }
             <tr><td>Reviewer · step 4 (R1)</td><td>Is each term read right: the term, value, unit and dates?</td><td>31 lines: every line a finding relies on, and every line Claude read</td><td>The finding is Provisional and cannot be approved</td></tr>
             <tr><td>Controller · step 5 (R2)</td><td>Approve or reject each finding, or ask for more. Must not be the reviewer.</td><td>5 errors and 1 open item</td><td>Every JE and billing document stays Proposed</td></tr>
             <tr><td>Controller · in the messages</td><td>Is a concession or credit approved?</td><td>Zephyr Grove's $100 is approved (MSG-2026-109). Willow Passage's $250 is only requested (MSG-2026-132).</td><td>A request has no effect</td></tr>
-            <tr><td>Product Operations</td><td>Who owns workspace pa_676b6b455e0887?</td><td>49,762 runs with no verified owner (MSG-2026-131)</td><td>No invoice and no JE. The exposure is shown as a range.</td></tr>
             <tr><td>Billing and Sales</td><td>Fix the billing setup before the Dec 1 run</td><td>Load both amendments. Correct Juniper's price to $0.16.</td><td>The priority 1 errors repeat on November service</td></tr>
           </tbody></table></div>
       </figure>
@@ -361,7 +360,7 @@ svg text { font-family: var(--font-body); }
             <tr><td><span class="tag ok">agrees</span></td><td><span class="tag ok">agrees</span></td><td>Nothing</td><td class="n">24</td></tr>
             <tr><td><span class="tag bad">differs</span></td><td><span class="tag bad">differs</span></td><td>Billing document and October JE</td><td>Juniper Signal Works (price), Cedar Harbor Labs and Meridian Process Systems (amendments not loaded), Yarrow Ridge (no usage invoice)</td></tr>
             <tr><td><span class="tag bad">differs</span></td><td><span class="tag ok">agrees</span></td><td>Billing document only, $100.00</td><td>Beacon Marsh: a record arrived after the Nov 1 invoice, but the accrual already includes it</td></tr>
-            <tr><td><span class="tag na">not measurable</span></td><td><span class="tag na">not measurable</span></td><td>No entry until Product Operations verifies ownership</td><td>Willow Passage usage: no verified product account. Workspace pa_676b6b455e0887 is kept apart, with conditional exposure of $0.00 to $19,904.80</td></tr>
+            <tr><td><span class="tag na">not measurable</span></td><td><span class="tag na">not measurable</span></td><td>No entry until someone verifies ownership</td><td>Willow Passage usage: no verified product account. Workspace pa_676b6b455e0887 is kept apart, with conditional exposure of $0.00 to $19,904.80</td></tr>
           </tbody>
         </table>
       </div>
